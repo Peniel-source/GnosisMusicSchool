@@ -11,7 +11,9 @@ interface Instructor {
   role: string;
   instrument: string;
   image: string;
+  objectPosition?: string;
   bio: string;
+  tags: string[];
 }
 
 const instructors: Instructor[] = [
@@ -20,56 +22,72 @@ const instructors: Instructor[] = [
     role: "Founder & CEO · Principal Instructor",
     instrument: "Piano & Voicing",
     image: "/ceo-img.jpeg",
-    bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing."
+    objectPosition: "top",
+    bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing.",
+    tags: ["ABRSM Certified", "15+ Years", "Piano · Voicing"],
   },
   {
     name: "Mr. Benjamin Bill Camara-Williams",
     role: "Bass Guitar & Voicing Instructor",
     instrument: "Bass Guitar & Voicing",
-    image: "/studio-main.png",
-    bio: "Born in Liberia and raised in Ghana's vibrant musical culture, Benjamin brings over two decades of experience as a Bassist, Music Producer, Songwriter, Music Director, and Studio Engineer. His teaching blends academic precision with musical soul, moving students beyond 'playing by ear' across Jazz, Pop, Reggae, and traditional styles."
+    image: "/bass4-inst.jpeg",
+    objectPosition: "center",
+    bio: "Born in Liberia and raised in Ghana's vibrant musical culture, Benjamin brings over two decades of experience as a Bassist, Music Producer, Songwriter, Music Director, and Studio Engineer. His teaching blends academic precision with musical soul, moving students beyond 'playing by ear' across Jazz, Pop, Reggae, and traditional styles.",
+    tags: ["20+ Years", "Bass · Voicing", "Producer & Songwriter"],
   },
   {
-    name: "Mr. M. J",
+    name: "Mr. Moses Jonathan - M. J.",
     role: "Lead Guitar Instructor",
     instrument: "Lead Guitar",
     image: "/guitar-instructor.jpeg",
-    bio: "Raised in Nigeria with over 10 years as a recording and performing musician, Mr. M.J is a singer, songwriter, and creative collaborator. His experience across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife creates a dynamic, supportive learning environment. He believes music is a powerful tool for communicating and connecting cultures."
+    objectPosition: "top",
+    bio: "Raised in Nigeria with over 10 years as a recording and performing musician, Mr. M.J is a singer, songwriter, and creative collaborator. His experience across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife creates a dynamic, supportive learning environment. He believes music is a powerful tool for communicating and connecting cultures.",
+    tags: ["10+ Years", "Lead Guitar", "Multi-Genre"],
   },
   {
-    name: "Mr. Branham Gyamfi",
+    name: "Mr. Kojo Branham",
     role: "Drums Instructor",
     instrument: "Drums",
     image: "/instructor-imgg.jpeg",
-    bio: "A skilled drummer with deep experience in live performance and music education. Mr. Gyamfi brings dedication and rhythmic mastery to every session, helping students develop coordination, timing, and a strong sense of groove — from complete beginners through to advanced players."
+    objectPosition: "top",
+    bio: "A skilled drummer with deep experience in live performance and music education. Mr. Branham brings dedication and rhythmic mastery to every session, helping students develop coordination, timing, and a strong sense of groove — from complete beginners through to advanced players.",
+    tags: ["Live Performer", "Drums", "All Levels"],
   },
   {
     name: "Mr. Mattex Dee",
     role: "Saxophone Instructor",
     instrument: "Saxophone",
-    image: "/studio-main.png",
-    bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists."
+    image: "/instrument-brass.jpeg",
+    objectPosition: "center",
+    bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists.",
+    tags: ["Saxophone", "Breath & Tone", "Multi-Style"],
   },
   {
     name: "Mr. Savior Tunyo",
     role: "Voicing Instructor",
     instrument: "Voicing",
-    image: "/studio-main.png",
-    bio: "Mr. Savior Tunyo is a dedicated vocal instructor who helps students discover and develop their natural voice. Specialising in voicing and singing technique, he nurtures confidence, range, and expressiveness in students across all age groups and experience levels."
+    image: "/instrument-vocals.jpeg",
+    objectPosition: "center",
+    bio: "A dedicated vocal instructor who helps students discover and develop their natural voice. Mr. Tunyo nurtures confidence, range, and expressiveness in students across all age groups and experience levels.",
+    tags: ["Voicing", "All Ages", "Stage Confidence"],
   },
   {
     name: "Mr. Elijah Opoku",
     role: "Piano Instructor",
     instrument: "Piano",
-    image: "/studio-main.png",
-    bio: "Mr. Elijah Opoku is an experienced piano instructor at Gnosis Music School, dedicated to developing strong foundational technique and musical understanding in his students. His patient, structured approach ensures consistent progress from the very first lesson."
+    image: "/instrument-piano.jpeg",
+    objectPosition: "center",
+    bio: "An experienced piano instructor at Gnosis, dedicated to developing strong foundational technique and musical understanding. His patient, structured approach ensures consistent progress from the very first lesson.",
+    tags: ["Piano", "Foundational", "All Levels"],
   },
   {
     name: "Mr. Matthew Odamptten",
     role: "Piano Instructor",
     instrument: "Piano",
-    image: "/studio-main.png",
-    bio: "Mr. Matthew Odamptten brings enthusiasm and expertise to the piano studio at Gnosis. His teaching covers scales, theory, repertoire, and sight-reading, helping students at every level grow into confident, well-rounded pianists."
+    image: "/instrument-piano.jpeg",
+    objectPosition: "center",
+    bio: "Mr. Matthew Odamptten covers scales, theory, repertoire, and sight-reading — helping students at every level grow into confident, well-rounded pianists through an enthusiastic and methodical teaching style.",
+    tags: ["Piano", "Theory & Repertoire", "Sight-Reading"],
   },
 ];
 
@@ -83,8 +101,9 @@ export default function InstructorSlider() {
 
   return (
     <div className="relative w-full max-w-6xl mx-auto px-4 py-8 sm:py-14 lg:py-20 overflow-hidden">
-      <div className="grid lg:grid-cols-[1fr_400px] gap-8 lg:gap-12 items-center">
-        {/* Card Stack / Active Card */}
+      <div className="grid lg:grid-cols-[1fr_420px] gap-8 lg:gap-14 items-center">
+
+        {/* Image card */}
         <div className="relative">
           <AnimatePresence mode="wait">
             <motion.div
@@ -101,60 +120,71 @@ export default function InstructorSlider() {
                 fill
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 className="object-cover"
+                style={{ objectPosition: current.objectPosition ?? "center" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 sm:bottom-10 left-4 sm:left-10 text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+              {/* Counter badge */}
+              <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-background/30 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-white text-xs font-bold tracking-widest">
+                {String(index + 1).padStart(2, "0")} / {String(instructors.length).padStart(2, "0")}
+              </div>
+
+              {/* Bottom overlay: instrument + role */}
+              <div className="absolute bottom-4 sm:bottom-8 left-4 sm:left-8 right-16 sm:right-20 text-white">
                 <motion.h3
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="font-heading font-black text-2xl sm:text-4xl lg:text-6xl mb-1 sm:mb-2"
+                  className="font-heading font-black text-2xl sm:text-4xl lg:text-5xl mb-1 leading-tight"
                 >
                   {current.instrument}
                 </motion.h3>
-                <motion.p 
+                <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-white/80 text-lg"
+                  className="text-white/75 text-sm sm:text-base"
                 >
                   {current.role}
                 </motion.p>
               </div>
-              
-              {/* Play-like Button Decoration */}
-              <div className="absolute bottom-4 sm:bottom-10 right-4 sm:right-10 w-10 h-10 sm:w-16 sm:h-16 rounded-full bg-background/20 backdrop-blur-md border border-white/20 flex items-center justify-center">
-                <ArrowRight className="w-6 h-6 text-white" />
-              </div>
             </motion.div>
           </AnimatePresence>
 
-          {/* Navigation Dots/Buttons */}
-          <div className="flex items-center gap-4 mt-8">
-             <button 
+          {/* Navigation */}
+          <div className="flex items-center gap-3 mt-6">
+            <button
               onClick={prev}
-              className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center hover:bg-primary/10 hover:border-primary/40 transition-all"
-             >
-               <ChevronLeft className="w-5 h-5" />
-             </button>
-             <button 
+              aria-label="Previous instructor"
+              className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center hover:bg-primary/10 hover:border-primary/40 transition-all"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
               onClick={next}
-              className="w-12 h-12 rounded-full bg-surface border border-border flex items-center justify-center hover:bg-primary/10 hover:border-primary/40 transition-all"
-             >
-               <ChevronRight className="w-5 h-5" />
-             </button>
-             <div className="flex gap-2 ml-4">
-               {instructors.map((_, i) => (
-                 <div 
-                  key={i} 
-                  className={`h-1.5 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-primary" : "w-2 bg-border"}`}
-                 />
-               ))}
-             </div>
+              aria-label="Next instructor"
+              className="w-11 h-11 rounded-full bg-surface border border-border flex items-center justify-center hover:bg-primary/10 hover:border-primary/40 transition-all"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            {/* Clickable dots */}
+            <div className="flex gap-1.5 ml-3">
+              {instructors.map((inst, i) => (
+                <button
+                  key={i}
+                  onClick={() => setIndex(i)}
+                  aria-label={`Go to ${inst.name}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i === index ? "w-8 bg-primary" : "w-2 bg-border hover:bg-primary/40"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Content Side */}
+        {/* Content side */}
         <div className="flex flex-col justify-center">
           <AnimatePresence mode="wait">
             <motion.div
@@ -164,16 +194,35 @@ export default function InstructorSlider() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-              <h4 className="font-heading font-bold text-2xl text-foreground mb-1">{current.name}</h4>
-              <p className="text-primary font-semibold mb-6 uppercase tracking-widest text-xs">{current.role}</p>
-              <p className="text-muted-foreground leading-relaxed text-base sm:text-lg mb-6 sm:mb-8">
+              <h4 className="font-heading font-bold text-2xl sm:text-3xl text-foreground mb-1 leading-tight">
+                {current.name}
+              </h4>
+              <p className="text-primary font-semibold mb-5 uppercase tracking-widest text-xs">
+                {current.role}
+              </p>
+
+              {/* Tags */}
+              <div className="flex flex-wrap gap-2 mb-5">
+                {current.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs font-semibold bg-primary/10 border border-primary/25 text-primary px-3 py-1 rounded-full"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <p className="text-muted-foreground leading-relaxed text-sm sm:text-base mb-6 sm:mb-8">
                 {current.bio}
               </p>
-              <Link 
-                href="/about#instructors" 
+
+              <Link
+                href="/about#instructors"
                 className="inline-flex items-center gap-2 text-foreground font-bold hover:text-primary transition-colors group"
               >
-                View Case <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Meet All Instructors{" "}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </motion.div>
           </AnimatePresence>
