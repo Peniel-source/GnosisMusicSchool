@@ -36,7 +36,10 @@
       "Bash(node -e ' *)",
       "Bash(Get-ChildItem \"C:\\\\dev\\\\GnosisMusicSchool\\\\music-school-app\\\\public\")",
       "Bash(Select-Object Name)",
-      "Bash(Sort-Object Name)"
+      "Bash(Sort-Object Name)",
+      "Bash(netlify unlink *)",
+      "Bash(netlify link *)",
+      "Bash(netlify deploy *)"
     ]
   }
 }
