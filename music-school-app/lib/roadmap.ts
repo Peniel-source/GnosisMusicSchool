@@ -361,6 +361,135 @@ const roadmaps: Record<string, InstrumentRoadmap> = {
       },
     ],
   },
+
+  "Lead Guitar": {
+    instrument: "Lead Guitar",
+    tagline: "From your first riff to commanding the stage — find your voice on the fretboard.",
+    phases: [
+      {
+        number: 1, name: "Foundation", level: "Beginner", duration: "Months 1–3",
+        milestones: [
+          { title: "Guitar Setup & Posture", skills: ["Sitting and standing posture", "Fretting hand position", "Picking hand relaxation"] },
+          { title: "Open Chords & Notes", skills: ["E minor, A minor, D major", "Single-note melodies on one string", "Fret-hand finger independence"] },
+          { title: "Pick Technique", skills: ["Downstroke control", "Alternate picking basics", "Pick angle and tone"] },
+          { title: "Basic Riffs", skills: ["Simple iconic riffs", "Blues shuffle patterns", "Playing along to a song"] },
+        ],
+      },
+      {
+        number: 2, name: "Development", level: "Elementary", duration: "Months 4–9",
+        milestones: [
+          { title: "Pentatonic Scales", skills: ["Minor pentatonic box 1", "Scale sequences", "Playing over a backing track"] },
+          { title: "String Bending & Vibrato", skills: ["Half and whole-step bends", "Vibrato on sustained notes", "Bend intonation"] },
+          { title: "Barre Chords", skills: ["E-shape barre", "A-shape barre", "Moving cleanly up the neck"] },
+          { title: "Genre Vocabulary", skills: ["Gospel riffs", "Highlife licks", "Afrobeats rhythm guitar"] },
+        ],
+      },
+      {
+        number: 3, name: "Proficiency", level: "Intermediate", duration: "Months 10–18",
+        milestones: [
+          { title: "Lead Techniques", skills: ["Legato (hammer-ons & pull-offs)", "Tapping introduction", "Sweep picking basics"] },
+          { title: "Scale System", skills: ["CAGED system", "Five pentatonic positions", "Modal awareness"] },
+          { title: "Genre Fluency", skills: ["Rock soloing", "Reggae lead lines", "Jazz chord-melody basics"] },
+          { title: "Music Theory on Guitar", skills: ["Intervals across the neck", "Chord-scale relationships", "Building solos with intention"] },
+        ],
+      },
+      {
+        number: 4, name: "Mastery", level: "Advanced", duration: "Month 19+",
+        milestones: [
+          { title: "Improvisation", skills: ["Ear-based soloing", "Motif development", "Dynamic storytelling in solos"] },
+          { title: "Original Composition", skills: ["Song structure writing", "Riff-based composition", "Melody over chord changes"] },
+          { title: "Live Performance", skills: ["Full set of 5+ songs", "Stage presence", "Working with a band"] },
+          { title: "Recording Basics", skills: ["Mic placement for amps", "DI recording", "Guitar production fundamentals"] },
+        ],
+      },
+    ],
+  },
+
+  Saxophone: {
+    instrument: "Saxophone",
+    tagline: "One breath, infinite expression — your journey on the horn begins here.",
+    phases: [
+      {
+        number: 1, name: "Foundation", level: "Beginner", duration: "Months 1–3",
+        milestones: [
+          { title: "Embouchure & Posture", skills: ["Correct reed placement", "Lip position on mouthpiece", "Relaxed jaw and neck"] },
+          { title: "Breath Control", skills: ["Diaphragmatic breathing", "Steady air stream", "Long tone exercises"] },
+          { title: "First Notes", skills: ["Low D, E, F on alto", "Octave key introduction", "Tone production basics"] },
+          { title: "Basic Tonguing", skills: ["Single tonguing (ta)", "Legato vs staccato", "Tongue placement and clarity"] },
+        ],
+      },
+      {
+        number: 2, name: "Development", level: "Elementary", duration: "Months 4–9",
+        milestones: [
+          { title: "Scales & Fingering", skills: ["C, G, D major scales", "Chromatic scale", "Crossing the break (Bb–B)"] },
+          { title: "Articulation Variety", skills: ["Slurred passages", "Accented notes", "Tongued vs slurred contrast"] },
+          { title: "Ear Training", skills: ["Matching pitches by ear", "Simple melodic dictation", "Listening to great saxophonists"] },
+          { title: "Repertoire Building", skills: ["Gospel hymns", "Simple pop melodies", "Familiar Ghanaian tunes"] },
+        ],
+      },
+      {
+        number: 3, name: "Proficiency", level: "Intermediate", duration: "Months 10–17",
+        milestones: [
+          { title: "Range Extension", skills: ["Upper register comfort", "Altissimo introduction", "Low register fullness"] },
+          { title: "Style & Genre", skills: ["Gospel saxophone lines", "Highlife feel", "Jazz ballad phrasing"] },
+          { title: "Improvisation Intro", skills: ["Blues scale on saxophone", "Playing over a 12-bar blues", "Call and response"] },
+          { title: "Ensemble Skills", skills: ["Blending in a horn section", "Tuning with other instruments", "Dynamic awareness"] },
+        ],
+      },
+      {
+        number: 4, name: "Mastery", level: "Advanced", duration: "Month 18+",
+        milestones: [
+          { title: "Jazz Improvisation", skills: ["Chord tone soloing", "Bebop vocabulary", "Trading phrases with other musicians"] },
+          { title: "Performance Repertoire", skills: ["Full songs from memory", "Stage presence", "Managing performance nerves"] },
+          { title: "Advanced Technique", skills: ["Overtones and multiphonics", "Sub-tone control", "Circular breathing intro"] },
+          { title: "Original Expression", skills: ["Developing personal tone", "Writing your own lines", "Cross-genre composition"] },
+        ],
+      },
+    ],
+  },
+
+  Voicing: {
+    instrument: "Voicing",
+    tagline: "Discover the power in your voice — built for worship, performance, and beyond.",
+    phases: [
+      {
+        number: 1, name: "Foundation", level: "Beginner", duration: "Months 1–3",
+        milestones: [
+          { title: "Breathing & Posture", skills: ["Diaphragmatic breathing", "Correct standing posture", "Relaxed jaw and neck"] },
+          { title: "Pitch & Ear Training", skills: ["Matching single pitches", "Singing simple intervals", "Ear training basics"] },
+          { title: "Vocal Warm-Ups", skills: ["Lip trills and sirens", "5-note scale warm-ups", "Resonance exercises"] },
+          { title: "Voice Care", skills: ["Hydration habits", "Vocal rest principles", "Recognising strain vs. healthy effort"] },
+        ],
+      },
+      {
+        number: 2, name: "Development", level: "Elementary", duration: "Months 4–8",
+        milestones: [
+          { title: "Chest & Head Voice", skills: ["Identifying your registers", "Smooth register transitions", "Exercises for each register"] },
+          { title: "Dynamics & Expression", skills: ["Crescendo and decrescendo", "Emotional phrasing", "Consonant clarity"] },
+          { title: "Vibrato Foundations", skills: ["Natural vs forced vibrato", "Oscillation exercises", "Controlled application"] },
+          { title: "Song Interpretation", skills: ["Storytelling through lyrics", "Breath marks and phrasing", "Genre awareness (gospel, contemporary)"] },
+        ],
+      },
+      {
+        number: 3, name: "Proficiency", level: "Intermediate", duration: "Months 9–15",
+        milestones: [
+          { title: "Mixed Voice Mastery", skills: ["Blending chest and head voice", "High note access without strain", "Power without tension"] },
+          { title: "Style & Worship", skills: ["Gospel runs and riffs", "Contemporary worship leads", "Choir section blending"] },
+          { title: "Microphone Technique", skills: ["Distance and proximity", "Feedback avoidance", "Stage monitoring use"] },
+          { title: "Performance Skills", skills: ["Stage presence", "Eye contact and movement", "Managing nerves"] },
+        ],
+      },
+      {
+        number: 4, name: "Mastery", level: "Advanced", duration: "Month 16+",
+        milestones: [
+          { title: "Harmony & Arrangement", skills: ["Vocal harmonies", "A cappella arrangement", "Part-writing for small groups"] },
+          { title: "Studio Recording", skills: ["Headphone mix awareness", "Multiple takes and comping", "Booth etiquette"] },
+          { title: "Live Performance", skills: ["Full song set", "Crowd engagement", "Improvisation in context"] },
+          { title: "Leading Worship", skills: ["Song leading technique", "Encouraging a congregation", "Key selection and transitions"] },
+        ],
+      },
+    ],
+  },
 };
 
 export function getRoadmap(instrument: string): InstrumentRoadmap | undefined {

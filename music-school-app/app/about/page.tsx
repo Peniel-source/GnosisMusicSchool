@@ -8,15 +8,14 @@ import SectionWrapper from "@/components/SectionWrapper";
 import InstructorCard from "@/components/InstructorCard";
 
 const instructors = [
-  { name: "Dr. Amara Nkosi", role: "Lead Vocal Coach", instrument: "Vocals", bio: "Dr. Nkosi holds a Doctorate in Music Performance from Berklee College of Music and has performed in over 20 countries. She brings a nurturing, technique-first approach to every student, specializing in classical, gospel, and contemporary styles.", image: "/instructor-amara.png" },
-  { name: "James Harrington", role: "Piano Instructor", instrument: "Piano", bio: "A graduate of the Royal Conservatory of Music, James has 15 years of teaching experience spanning classical theory, jazz improvisation, and modern composition. His students consistently advance to competitive recitals.", image: "/instructor-james.png" },
-  { name: "Sofia Reyes", role: "Guitar Specialist", instrument: "Guitar / Bass", bio: "Sofia is a session musician with credits on over 40 commercial albums. She teaches acoustic, electric, and bass guitar with a genre-inclusive approach that keeps students motivated and progressing quickly.", image: "/instructor-sofia.png" },
-  { name: "Kojo Braham", role: "Drum & Percussion", instrument: "Drums", bio: "With a background in jazz, funk, and orchestral percussion, Kojo is one of the city's most sought-after rhythm educators. His curriculum builds rock-solid fundamentals while making every lesson feel like a jam session.", image: "/instructor-imgg.jpeg" },
-  { name: "Priya Sundaram", role: "Strings & Theory", instrument: "Violin / Theory", bio: "Priya trained at the Juilliard Pre-College program before completing her degree at Manhattan School of Music. She excels at making complex music theory intuitive and accessible for students at all levels.", image: "/studio-main.png" },
-  { name: "Liam O'Brien", role: "Brass Instructor", instrument: "Trumpet / Brass", bio: "A former first-chair trumpeter with the National Symphony, Liam now dedicates his passion to teaching. He specializes in breath control, range development, and classical-to-jazz transition for brass students.", image: "/studio-main.png" },
-  { name: "Yuki Tanaka", role: "Electronic & Production", instrument: "Production / Synth", bio: "Yuki bridges the gap between traditional musicianship and modern production. She teaches synthesis, DAW production, and music technology alongside core theory — preparing students for the future of music.", image: "/studio-main.png" },
-  { name: "Carlos Mendez", role: "Guitar & Composition", instrument: "Electric Guitar", bio: "With a Masters in Music Composition from UCLA, Carlos specializes in electric guitar technique, original songwriting, and music theory for guitarists. His students have placed in national songwriting competitions.", image: "/studio-main.png" },
-  { name: "Fatima Al-Hassan", role: "Early Childhood Music", instrument: "Kids Programs", bio: "Fatima holds a dual certification in Music Education and Early Childhood Development. Her play-based curriculum has introduced hundreds of children aged 3–8 to the joy of music through movement, storytelling, and discovery.", image: "/studio-main.png" },
+  { name: "Dr. Elisha Opoku Adams", role: "Founder & CEO · Principal Instructor", instrument: "Piano & Voicing", bio: "With over 15 years of experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA, and an ABRSM Grade 5 Music Theory certificate. He teaches piano from beginner to advanced, prepares students for ABRSM exams, and is versatile in music theory, ear training, timing, and harmonization.", image: "/ceo-img.jpeg" },
+  { name: "Mr. Benjamin Bill Camara-Williams", role: "Bass Guitar & Voicing Instructor", instrument: "Bass Guitar & Voicing", bio: "Born in Liberia and raised in Ghana, Benjamin has over two decades of experience as a Bassist, Music Producer, Songwriter, and Studio Engineer. His teaching blends academic precision with musical soul across Jazz, Pop, Reggae, contemporary and traditional styles.", image: "/bass-instructor.jpeg" },
+  { name: "Mr. Moses Jonathan - M. J.", role: "Lead Guitar Instructor", instrument: "Lead Guitar", bio: "Raised in Nigeria with 10+ years as a recording and performing musician, Mr. M.J creates a dynamic learning environment spanning gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife. He believes music is a powerful tool for connecting cultures.", image: "/guitar-instructor.jpeg" },
+  { name: "Mr. Branham Gyamfi", role: "Drums Instructor", instrument: "Drums", bio: "A dedicated drummer with deep experience in live performance and teaching. Mr. Gyamfi develops coordination, timing, and groove in students from beginners through to advanced players, bringing energy and mastery to every session.", image: "/instructor-imgg.jpeg" },
+  { name: "Mr. Mattex Dee", role: "Saxophone Instructor", instrument: "Saxophone", bio: "Gnosis’s resident saxophone specialist, Mr. Mattex Dee guides students through breath control, tone development, and musical expression — covering a range of styles to nurture confident, well-rounded saxophonists.", image: "/studio-main.png" },
+  { name: "Mr. Savior Tunyo", role: "Voicing Instructor", instrument: "Voicing", bio: "A dedicated vocal instructor who helps students discover and develop their natural voice. Mr. Tunyo nurtures confidence, range, and expressiveness in students across all age groups and experience levels.", image: "/studio-main.png" },
+  { name: "Mr. Elijah Opoku", role: "Piano Instructor", instrument: "Piano", bio: "An experienced piano instructor at Gnosis, dedicated to developing strong foundational technique and musical understanding. His patient, structured approach ensures consistent progress from the very first lesson.", image: "/studio-main.png" },
+  { name: "Mr. Matthew Odamptten", role: "Piano Instructor", instrument: "Piano", bio: "Mr. Matthew Odamptten covers scales, theory, repertoire, and sight-reading — helping students at every level grow into confident, well-rounded pianists through an enthusiastic and methodical teaching style.", image: "/studio-main.png" },
 ];
 
 const whyUs = [
@@ -73,16 +72,16 @@ export default function AboutPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <h2 className="font-heading font-bold text-3xl sm:text-4xl text-foreground mb-6 text-balance">From a Basement Studio to a Community Institution</h2>
+            <h2 className="font-heading font-bold text-3xl sm:text-4xl text-foreground mb-6 text-balance">Raising Skilful Musicians with Integrity for the Next Generation</h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Gnosis Fundamental Music Academy was founded over a decade ago by a small group of professional musicians who shared a frustration: most music schools taught students to pass tests, not to truly play. They set out to build something different.
+                Gnosis Music School was founded by Dr. Elisha Opoku Adams in Teshie, Accra, with a clear mandate: to convert ordinary people&apos;s raw interest in music into actual skill — in an environment of discipline and hard work.
               </p>
               <p>
-                What began in a single basement studio with three students and two instructors has grown into a thriving community of over 500 active students, 9 world-class instructors, and a performance venue that hosts dozens of public events each year.
+                We have trained many students for schools and churches across Ghana, presented students to locally organised reality shows, and host annual programs — Children in Worship (June) and Carol Service (December) — where students exhibit their skills before the community.
               </p>
               <p>
-                Our name — Gnosis — means deep, experiential knowledge. It reflects our belief that music must be felt, not just learned. Every curriculum we design, every instructor we hire, and every class we teach is guided by that principle.
+                Our name — Gnosis — means deep, experiential knowledge. It reflects our belief that music must be felt, not just learned. Every instructor we hire is themselves a performer and educator, ensuring that what students receive goes far beyond textbook teaching.
               </p>
             </div>
             <div className="flex gap-4 mt-8">
@@ -263,7 +262,7 @@ export default function AboutPage() {
                 {[
                   { icon: Award,         label: "ABRSM Certified",       sub: "Royal Schools of Music" },
                   { icon: Music,         label: "Piano Specialist",       sub: "Primary instrument" },
-                  { icon: GraduationCap, label: "500+ Students",          sub: "Taught & mentored" },
+                  { icon: GraduationCap, label: "35+ Students",           sub: "Active & mentored" },
                   { icon: Trophy,        label: "Recital Director",       sub: "Bi-annual performances" },
                   { icon: BookOpen,      label: "Curriculum Author",      sub: "Proprietary syllabus" },
                   { icon: Heart,         label: "Faith-Centred",          sub: "Godly musical values" },
@@ -316,7 +315,7 @@ export default function AboutPage() {
         >
           <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">Meet Your Instructors</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Nine dedicated musicians with deep expertise, genuine passion, and a gift for bringing out the best in every student.
+            Eight dedicated musicians — all active performers and educators — with deep expertise and a genuine passion for bringing out the best in every student.
           </p>
         </motion.div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -368,12 +367,12 @@ export default function AboutPage() {
           viewport={{ once: true }}
         >
           <h2 className="font-heading font-bold text-3xl sm:text-4xl text-foreground mb-4 text-balance">Ready to Begin?</h2>
-          <p className="text-muted-foreground mb-8 max-w-md mx-auto">Book your GH₵47 intro lesson and experience the Gnosis difference firsthand.</p>
+          <p className="text-muted-foreground mb-8 max-w-md mx-auto">Enrol today and begin your musical journey with Gnosis — where passion meets discipline.</p>
           <Link
             href="/registration"
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-10 py-4 rounded-full teal-glow hover:opacity-90 transition-all text-base"
           >
-            Book Intro Lesson — GH₵47 <ArrowRight className="w-5 h-5" />
+            Enrol Now <ArrowRight className="w-5 h-5" />
           </Link>
         </motion.div>
       </section>

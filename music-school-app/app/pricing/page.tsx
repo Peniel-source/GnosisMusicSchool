@@ -13,78 +13,68 @@ import SectionWrapper from "@/components/SectionWrapper";
 
 const tiers = [
   {
-    name: "Starter",
-    price: 156,
+    name: "Once a Week",
+    price: 450,
+    usd: "$39.34",
     badge: null,
-    description: "Perfect for beginners finding their rhythm and exploring a new instrument.",
+    description: "Ideal for students building consistent habits and steady musical progress.",
     features: [
-      "2 x 30-minute lessons per month",
-      "Access to group theory classes",
-      "Practice portal & lesson recordings",
-      "Email support from instructor",
-      "Bi-annual recital participation",
+      "One 2-hour session per week",
+      "All instruments (Piano, Guitar, Bass, Drums, Saxophone, Voicing)",
+      "One-on-one & group class options",
+      "Weekend studio or weekday home tuition",
+      "Online classes available",
+      "Annual performance showcases",
     ],
-    cta: "Get Started",
+    cta: "Enrol Now",
     href: "/registration",
     highlight: false,
   },
   {
-    name: "Academy",
-    price: 249,
-    badge: "Most Popular",
-    description: "Our most popular plan for committed students ready to make real progress.",
+    name: "Twice a Week",
+    price: 700,
+    usd: "$61.19",
+    badge: "Most Progress",
+    description: "For students who are serious about their musical journey and want to advance faster.",
     features: [
-      "4 x 45-minute lessons per month",
-      "Group ensemble workshops",
-      "Priority scheduling",
-      "Monthly progress reports",
-      "All recitals + open mic access",
-      "Studio recording session (1/qtr)",
+      "Two 2-hour sessions per week",
+      "All instruments (Piano, Guitar, Bass, Drums, Saxophone, Voicing)",
+      "One-on-one & group class options",
+      "Weekend studio or weekday home tuition",
+      "Online classes available",
+      "Annual performance showcases",
+      "Faster skill development",
     ],
-    cta: "Join Academy",
+    cta: "Enrol Now",
     href: "/registration",
     highlight: true,
-  },
-  {
-    name: "Performance",
-    price: 389,
-    badge: "For Serious Students",
-    description: "Designed for advanced students pursuing auditions, competitions, or professional goals.",
-    features: [
-      "8 x 60-minute lessons per month",
-      "Masterclass access",
-      "Competition & audition coaching",
-      "Unlimited studio time",
-      "One-on-one theory tutoring",
-      "Dedicated performance coaching",
-      "VIP event seating",
-    ],
-    cta: "Level Up",
-    href: "/registration",
-    highlight: false,
   },
 ];
 
 const faqs = [
   {
-    q: "What's included in the GH₵47 intro lesson?",
-    a: "Your intro lesson is a full 45-minute one-on-one session with a specialist instructor in your chosen instrument. It's a real lesson — not a sales call. We'll assess your current level, discuss your goals, and create a personalized plan. If you decide to join a membership, the GH₵47 is credited toward your first month.",
+    q: "What age can students start at Gnosis?",
+    a: "We admit students from age six (6) and above. Our classes are grouped by age: Special Class (ages 6–12), Royal Class (ages 13–20), and Executive Class (21 and above), so every student learns alongside peers at a similar stage.",
   },
   {
-    q: "Can I cancel my membership at any time?",
-    a: "Yes. All memberships are month-to-month with no long-term contracts. Simply give us 30 days' written notice before your next billing date and your membership will not renew. We believe you stay because you love it, not because you're locked in.",
+    q: "What instruments do you teach?",
+    a: "We teach Piano, Lead Guitar, Bass Guitar, Drums, Saxophone, and Voicing (singing). All instruments are offered at the same monthly fee — there is no premium for one instrument over another.",
   },
   {
-    q: "What happens if I miss a lesson?",
-    a: "Life happens. Academy and Performance members get one makeup lesson per month at no extra charge. Starter members can purchase additional makeup slots at a discounted rate. We ask for at least 24 hours' notice to reschedule.",
+    q: "What are the class schedule options?",
+    a: "We offer Weekend School at our Teshie studio — Saturdays 8am–6pm and Sundays 12:30pm–5pm. Home Tuition is available on weekdays, and Online Classes are available both weekdays and weekends. Students attend once or twice (or more) per week.",
   },
   {
-    q: "Can I switch instruments after joining?",
-    a: "Absolutely. Many of our students explore multiple instruments over time. You can switch instruments at the start of any new billing cycle. There's no penalty or administrative fee for switching.",
+    q: "How long is each session?",
+    a: "Each session spans two hours. We engage learners in one-on-one sessions as well as group classes, giving students both personalised attention and the benefit of learning alongside peers.",
   },
   {
-    q: "Do you offer family discounts?",
-    a: "Yes! Families with two or more students enrolled receive 10% off each additional membership. Contact us directly to set up a family account and we'll apply the discount automatically.",
+    q: "Are there performance opportunities?",
+    a: "Yes. Our annual programs — Children in Worship (June) and Carol Service (December) — are major opportunities for students to exhibit their skills and gain stage experience. Students also participate in periodic workshops alongside experienced musicians.",
+  },
+  {
+    q: "Why are the fees so moderate?",
+    a: "Our mandate is sacrificial — Gnosis is not a profit-making venture. We are privileged to partner in developing musical talent in our community, and we believe imparting skills changes lives. We also welcome partners and sponsors who share our vision.",
   },
 ];
 
@@ -123,7 +113,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* Intro Lesson Card */}
+      {/* Philosophy Card */}
       <SectionWrapper variant="surface">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -133,18 +123,14 @@ export default function PricingPage() {
         >
           <div className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-5">
             <Sparkles className="w-3.5 h-3.5" />
-            Most Popular First Step
+            Our Pricing Philosophy
           </div>
-          <h2 className="font-heading font-black text-4xl text-foreground mb-2">Intro Lesson</h2>
-          <div className="flex items-end justify-center gap-1 mb-4">
-            <span className="font-heading font-black text-7xl text-primary">GH₵47</span>
-            <span className="text-muted-foreground mb-3">/ one-time</span>
-          </div>
+          <h2 className="font-heading font-black text-3xl text-foreground mb-4">Moderate Fees with a Sacrificial Heart</h2>
           <p className="text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-            A full 45-minute private lesson with a specialist instructor. Real instruction, honest feedback, and a personalized plan — no pressure to commit. The GH₵47 credits toward your first month if you join.
+            Our fees are kept moderate because our mandate is sacrificial — this is not about profit. We are privileged to be a partner in God&apos;s kingdom, and we find greater fulfilment in imparting musical skills to people than in anything else. We also welcome partners and sponsors who share our vision.
           </p>
           <ul className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center mb-8">
-            {["Any instrument", "Any skill level", "Any age", "45 minutes 1-on-1", "Personalized plan"].map((f) => (
+            {["All instruments same price", "Ages 6 and above", "Weekend studio classes", "Weekday home tuition", "Online available"].map((f) => (
               <li key={f} className="flex items-center gap-1.5 text-sm text-foreground/80">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" /> {f}
               </li>
@@ -154,7 +140,7 @@ export default function PricingPage() {
             href="/registration"
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold text-lg px-10 py-4 rounded-full hover:opacity-90 transition-all"
           >
-            Book My Intro Lesson <ArrowRight className="w-5 h-5" />
+            Enrol Now <ArrowRight className="w-5 h-5" />
           </Link>
         </motion.div>
       </SectionWrapper>
@@ -167,11 +153,11 @@ export default function PricingPage() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <h2 className="font-heading font-bold text-4xl lg:text-5xl text-foreground mb-4">Monthly Memberships</h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">Choose the plan that fits your goals. Upgrade, downgrade, or cancel anytime.</p>
+          <h2 className="font-heading font-bold text-4xl lg:text-5xl text-foreground mb-4">Monthly Fees</h2>
+          <p className="text-muted-foreground max-w-xl mx-auto">Same price for all instruments. Choose how many times a week you&apos;d like to attend.</p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch max-w-3xl mx-auto w-full">
           {tiers.map((tier, i) => (
             <motion.div
               key={tier.name}
@@ -195,10 +181,11 @@ export default function PricingPage() {
               <div className="mb-6">
                 <h3 className="font-heading font-bold text-2xl text-foreground mb-1">{tier.name}</h3>
                 <p className="text-sm text-muted-foreground mb-4">{tier.description}</p>
-                <div className="flex items-end gap-1">
+                <div className="flex items-end gap-1 flex-wrap">
                   <span className="font-heading font-black text-5xl text-primary">GH₵{tier.price}</span>
                   <span className="text-muted-foreground mb-1.5">/month</span>
                 </div>
+                <p className="text-xs text-muted-foreground mt-1">≈ {tier.usd} USD/month</p>
               </div>
               <ul className="space-y-2.5 mb-8 flex-1">
                 {tier.features.map((f) => (

@@ -45,37 +45,35 @@ const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),
 /* ── data ─────────────────────────────────────────────── */
 
 const instruments = [
-  { icon: Mic2,         name: "Vocals",               image: "/instrument-vocals.jpeg",       description: "Build confidence, range, and stage presence with expert vocal coaching." },
-  { icon: Piano,        name: "Piano",                 image: "/instrument-piano.jpeg",        description: "From classical foundations to modern improvisation and songwriting." },
-  { icon: Guitar,       name: "Guitar (Acoustic)",     image: "/instrument-guitar.jpeg",       description: "Fingerpicking, chords, and music theory for beginners to advanced players." },
-  { icon: Guitar,       name: "Bass Guitar",           image: "/instrument-bass.jpeg",         description: "Groove-focused instruction covering rhythm, timing, and band dynamics." },
-  { icon: Music2,       name: "Electric Guitar",       image: "/instrument-electric.jpeg",     description: "Rock, blues, jazz, and everything in between with tone-shaping technique." },
-  { icon: Waves,        name: "Trumpet / Brass",       image: "/instrument-brass.jpeg",        description: "Breath control, embouchure, and repertoire for orchestral and jazz settings." },
-  { icon: Drum,         name: "Drums",                 image: "/instrument-drum.jpeg",        description: "Coordination, independence, and pocket — from rudiments to full kit performance." },
-  { icon: GraduationCap, name: "After-School Programs", image: "/instrument-afterschool.jpeg", description: "Structured music enrichment designed for school-age learners in a fun group setting." },
+  { icon: Piano,        name: "Piano",       image: "/instrument-piano.jpeg",   description: "From classical foundations to modern improvisation. Lessons from beginner to advanced, with ABRSM exam preparation." },
+  { icon: Guitar,       name: "Lead Guitar", image: "/instrument-guitar.jpeg",  description: "Master lead guitar across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife — genre-inclusive learning." },
+  { icon: Guitar,       name: "Bass Guitar", image: "/instrument-bass.jpeg",    description: "Groove-focused instruction covering rhythm, timing, and band dynamics — moving students beyond 'playing by ear'." },
+  { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
+  { icon: Music2,       name: "Saxophone",   image: "/instrument-electric.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
+  { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
 ];
 
 const events = [
   {
-    title: "Spring Recital 2025",
-    date: "Saturday, May 17, 2025 · 3:00 PM",
-    location: "Gnosis Main Hall",
-    type: "Performance",
-    description: "Watch our students shine on stage in our beloved bi-annual recital showcasing all instruments and skill levels.",
+    title: "Children in Worship",
+    date: "June 2025",
+    location: "Gnosis Music School, Teshie",
+    type: "Annual Performance",
+    description: "Our beloved annual showcase where students exhibit the skills they have developed — a celebration of musical growth, faith, and community.",
   },
   {
-    title: "Summer Music Intensive",
-    date: "July 7–11, 2025 · 9:00 AM",
-    location: "Gnosis Studio Complex",
+    title: "Carol Service",
+    date: "December 2025",
+    location: "Gnosis Music School, Teshie",
+    type: "Annual Performance",
+    description: "A beautiful year-end celebration where students from all classes come together to perform carols and seasonal pieces for family and the wider community.",
+  },
+  {
+    title: "Periodic Workshops",
+    date: "Throughout the Year",
+    location: "Gnosis Music School, Teshie",
     type: "Workshop",
-    description: "A five-day deep-dive camp covering theory, ensemble playing, recording techniques, and live performance skills.",
-  },
-  {
-    title: "Jazz Night Open Mic",
-    date: "Friday, June 6, 2025 · 7:00 PM",
-    location: "The Grove Lounge",
-    type: "Open Mic",
-    description: "Students and alumni gather for an evening of improvisation, collaboration, and community in a relaxed venue setting.",
+    description: "Students have the opportunity to interact and learn alongside experienced musicians in our regular workshops — gaining real-world insight and inspiration.",
   },
 ];
 
@@ -90,27 +88,27 @@ const whyUs = [
 
 const programs = {
   kids: {
-    title: "Kids (Ages 4–9)",
-    description: "Our youngest musicians discover the joy of music through play-based learning, movement, and creativity. We nurture curiosity, build foundational rhythm and pitch skills, and instill a lifelong love of music in a safe, encouraging environment built specifically for little learners.",
-    features: ["30-minute individual lessons", "Group rhythm classes", "Twice-yearly recitals", "Take-home practice guides"],
+    title: "Special Class (Ages 6–12)",
+    description: "Our youngest musicians are immersed in a structured, nurturing environment that converts raw musical interest into real skill. Two-hour sessions designed to build technique, confidence, and a lifelong love of music — in an atmosphere of discipline and encouragement.",
+    features: ["One-on-one & group sessions", "2-hour meetings per session", "Weekend & weekday options", "Annual performance showcase"],
     image: "/program-kids.jpeg",
   },
   teens: {
-    title: "Kids & Teens (Ages 10–17)",
-    description: "Pre-teens and teens thrive in our dynamic program that balances technical mastery with creative freedom. Students explore genres they love, work in ensembles, record original music, and build real-world performance confidence.",
-    features: ["45-minute individual lessons", "Ensemble & band workshops", "Studio recording sessions", "Competition prep support"],
+    title: "Royal Class (Ages 13–20)",
+    description: "Teens develop serious musical skill with sessions tailored to their energy and creativity. We prepare students for school, church, and competitive performance environments — building real confidence on stage and off it.",
+    features: ["Individual & group classes", "2-hour sessions", "Performance preparation", "Theory & ear training"],
     image: "/program-teens.jpeg",
   },
   adults: {
-    title: "Adults (18+)",
-    description: "Whether you're picking up an instrument for the first time or returning after years away, our adult program meets you exactly where you are. No judgment, no pressure — just skilled guidance and genuine progress at your own pace.",
-    features: ["60-minute individual lessons", "Adult ensemble groups", "Flexible weeknight hours", "Theory workshops"],
+    title: "Executive Class (21+)",
+    description: "It's never too late to learn. Our adult program meets you exactly where you are, converting your passion for music into real skill, confidence, and creativity. Flexible scheduling fits your lifestyle — including home tuition and online classes.",
+    features: ["One-on-one lessons", "Flexible weekday & weekend hours", "Home tuition available", "Online classes available"],
     image: "/program-adults.jpeg",
   },
   private: {
-    title: "Private Lessons",
-    description: "Our flagship one-on-one lessons are fully customized to your goals, timeline, and learning style. Work directly with a specialist instructor in a dedicated weekly session, track your progress with milestone reviews, and accelerate toward your musical ambitions.",
-    features: ["Any instrument, any level", "Customized curriculum", "Monthly progress reviews", "Priority scheduling"],
+    title: "Private & Online Lessons",
+    description: "Our one-on-one lessons are fully customised to your goals, timeline, and learning style. Whether in-person at our Teshie studio, in your home, or online — your dedicated instructor builds a curriculum around you.",
+    features: ["Any instrument, any level", "Customised curriculum", "Home tuition weekdays", "Online — weekdays & weekends"],
     image: "/program-private.jpeg",
   },
 };
@@ -183,7 +181,7 @@ export default function HomePage() {
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              Enrolling Now · Summer 2025
+              Enrolling Now · Ages 6 and Above
             </span>
           </motion.div>
 
@@ -222,7 +220,7 @@ export default function HomePage() {
               href="/registration"
               className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
             >
-              Book Intro Lesson — GH₵47
+              Enrol Now — From GH₵450/mo
               <ArrowRight className="w-5 h-5" />
             </Link>
             <Link
@@ -261,10 +259,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
             {[
-              { value: "9", label: "Instructors" },
-              { value: "8", label: "Instruments" },
-              { value: "500+", label: "Students" },
-              { value: "10+", label: "Years of Excellence" },
+              { value: "8", label: "Instructors" },
+              { value: "6", label: "Instruments" },
+              { value: "35+", label: "Active Students" },
+              { value: "15+", label: "Years of Experience" },
             ].map((item, i) => (
               <div key={item.label} className="flex items-center gap-2">
                 <span className="font-heading font-bold text-xl text-primary">{item.value}</span>
@@ -305,9 +303,9 @@ export default function HomePage() {
           <ScrollScaleWrapper>
             <div className="flex flex-col md:flex-row items-stretch gap-4">
               {[
-                { step: "01", title: "Register Free", desc: "Create your free student profile and tell us about your goals and experience level. It takes under 2 minutes." },
-                { step: "02", title: "Book Your GH₵47 Intro Lesson", desc: "Choose your instrument, pick a time that works, and meet your instructor for a personalized 45-minute session." },
-                { step: "03", title: "Join a Membership", desc: "Love your intro lesson? Lock in your spot with a monthly membership starting at just GH₵156/month." },
+                { step: "01", title: "Register", desc: "Fill in the enrolment form with your details, your chosen instrument, and preferred schedule. It takes just a few minutes." },
+                { step: "02", title: "Choose Your Schedule", desc: "Pick once or twice a week — at our Teshie studio on weekends, via home tuition on weekdays, or online anytime." },
+                { step: "03", title: "Start Learning", desc: "Join your class and begin your journey. Two-hour sessions with expert instructors who are themselves performers." },
               ].map((item, i) => (
                 <div key={i} className="flex flex-col md:flex-row items-center flex-1">
                   <motion.div
@@ -454,10 +452,10 @@ export default function HomePage() {
         {/* Category pills */}
         <div className="flex flex-wrap justify-center gap-3 mb-10">
           {[
-            { value: "kids" as const, label: "Kids (4–9)" },
-            { value: "teens" as const, label: "Kids & Teens (10–17)" },
-            { value: "adults" as const, label: "Adults (18+)" },
-            { value: "private" as const, label: "Private Lessons" },
+            { value: "kids" as const, label: "Special Class (6–12)" },
+            { value: "teens" as const, label: "Royal Class (13–20)" },
+            { value: "adults" as const, label: "Executive Class (21+)" },
+            { value: "private" as const, label: "Private & Online" },
           ].map((tab) => (
             <button
               key={tab.value}
@@ -520,10 +518,10 @@ export default function HomePage() {
       <div className="bg-surface border-y border-border py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
-            <AnimatedCounter target={9} label="Expert Instructors" />
-            <AnimatedCounter target={10} suffix="+" label="Years of Excellence" />
-            <AnimatedCounter target={8} label="Instruments Offered" />
-            <AnimatedCounter target={500} suffix="+" label="Students Taught" />
+            <AnimatedCounter target={8} label="Expert Instructors" />
+            <AnimatedCounter target={15} suffix="+" label="Years of Experience" />
+            <AnimatedCounter target={6} label="Instruments Offered" />
+            <AnimatedCounter target={35} suffix="+" label="Active Students" />
           </div>
         </div>
       </div>
@@ -548,14 +546,14 @@ export default function HomePage() {
                 </span>
               </h2>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                One GH₵47 intro lesson is all it takes to discover your potential. No commitment required.
+                Enrol today — once or twice a week, at our studio, at home, or online. Fees from GH₵450/month.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <Link
                   href="/registration"
                   className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold text-lg px-10 py-4 rounded-full teal-glow hover:opacity-90 transition-all"
                 >
-                  Book Your Intro Lesson <ArrowRight className="w-5 h-5" />
+                  Enrol Now <ArrowRight className="w-5 h-5" />
                 </Link>
                 <a href="tel:+233265410878" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-medium">
                   <CalendarDays className="w-5 h-5 text-primary" />

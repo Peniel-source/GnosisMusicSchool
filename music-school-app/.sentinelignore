@@ -1,0 +1,13 @@
+# SentinelCLI ignore file
+# Paths listed here will be skipped during scans.
+
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+__pycache__/
+*.min.js
+*.map
+*.lock

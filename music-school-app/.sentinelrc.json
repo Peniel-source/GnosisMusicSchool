@@ -1,0 +1,19 @@
+{
+  "minSeverity": "low",
+  "aiProvider": "anthropic",
+  "outputDir": "./sentinel-reports",
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    ".next",
+    ".nuxt",
+    "__pycache__",
+    "*.min.js",
+    "*.map"
+  ],
+  "rules": {
+    "disable": []
+  }
+}

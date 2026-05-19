@@ -48,3 +48,6 @@ next-env.d.ts
 node_modules_tmp/
 node_modules_tmp2/
 test-deploy/
+
+# SentinelCLI
+sentinel-reports/

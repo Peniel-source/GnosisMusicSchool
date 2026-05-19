@@ -180,9 +180,9 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Studio Hours</p>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-foreground">
-                      <span className="text-muted-foreground">Mon – Fri</span><span>9:00 AM – 8:00 PM</span>
-                      <span className="text-muted-foreground">Saturday</span><span>10:00 AM – 6:00 PM</span>
-                      <span className="text-muted-foreground">Sunday</span><span>12:00 PM – 5:00 PM</span>
+                      <span className="text-muted-foreground">Mon – Fri</span><span>Home Tuition Available</span>
+                      <span className="text-muted-foreground">Saturday</span><span>8:00 AM – 6:00 PM</span>
+                      <span className="text-muted-foreground">Sunday</span><span>12:30 PM – 5:00 PM</span>
                     </div>
                   </div>
                 </div>

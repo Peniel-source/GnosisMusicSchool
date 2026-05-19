@@ -15,33 +15,61 @@ interface Instructor {
 }
 
 const instructors: Instructor[] = [
-  { 
-    name: "Dr. Amara Nkosi", 
-    role: "Lead Vocal Coach", 
-    instrument: "Vocals", 
-    image: "/instructor-amara.png",
-    bio: "Dr. Nkosi holds a Doctorate in Music Performance from Berklee College of Music and has performed in over 20 countries. She brings a nurturing, technique-first approach to every student, specializing in classical, gospel, and contemporary styles." 
+  {
+    name: "Dr. Elisha Opoku Adams",
+    role: "Founder & CEO · Principal Instructor",
+    instrument: "Piano & Voicing",
+    image: "/ceo-img.jpeg",
+    bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing."
   },
-  { 
-    name: "James Harrington", 
-    role: "Piano Instructor", 
-    instrument: "Piano", 
-    image: "/instructor-james.png",
-    bio: "A graduate of the Royal Conservatory of Music, James has 15 years of teaching experience spanning classical theory, jazz improvisation, and modern composition. His students consistently advance to competitive recitals." 
+  {
+    name: "Mr. Benjamin Bill Camara-Williams",
+    role: "Bass Guitar & Voicing Instructor",
+    instrument: "Bass Guitar & Voicing",
+    image: "/studio-main.png",
+    bio: "Born in Liberia and raised in Ghana's vibrant musical culture, Benjamin brings over two decades of experience as a Bassist, Music Producer, Songwriter, Music Director, and Studio Engineer. His teaching blends academic precision with musical soul, moving students beyond 'playing by ear' across Jazz, Pop, Reggae, and traditional styles."
   },
-  { 
-    name: "Sofia Reyes", 
-    role: "Guitar Specialist", 
-    instrument: "Guitar / Bass", 
-    image: "/instructor-sofia.png",
-    bio: "Sofia is a session musician with credits on over 40 commercial albums. She teaches acoustic, electric, and bass guitar with a genre-inclusive approach that keeps students motivated and progressing quickly." 
+  {
+    name: "Mr. M. J",
+    role: "Lead Guitar Instructor",
+    instrument: "Lead Guitar",
+    image: "/guitar-instructor.jpeg",
+    bio: "Raised in Nigeria with over 10 years as a recording and performing musician, Mr. M.J is a singer, songwriter, and creative collaborator. His experience across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife creates a dynamic, supportive learning environment. He believes music is a powerful tool for communicating and connecting cultures."
   },
-  { 
-    name: "Marcus Webb", 
-    role: "Drum & Percussion", 
-    instrument: "Drums", 
-    image: "/instructor-marcus.png",
-    bio: "With a background in jazz, funk, and orchestral percussion, Marcus is one of the city's most sought-after rhythm educators. His curriculum builds rock-solid fundamentals while making every lesson feel like a jam session." 
+  {
+    name: "Mr. Branham Gyamfi",
+    role: "Drums Instructor",
+    instrument: "Drums",
+    image: "/instructor-imgg.jpeg",
+    bio: "A skilled drummer with deep experience in live performance and music education. Mr. Gyamfi brings dedication and rhythmic mastery to every session, helping students develop coordination, timing, and a strong sense of groove — from complete beginners through to advanced players."
+  },
+  {
+    name: "Mr. Mattex Dee",
+    role: "Saxophone Instructor",
+    instrument: "Saxophone",
+    image: "/studio-main.png",
+    bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists."
+  },
+  {
+    name: "Mr. Savior Tunyo",
+    role: "Voicing Instructor",
+    instrument: "Voicing",
+    image: "/studio-main.png",
+    bio: "Mr. Savior Tunyo is a dedicated vocal instructor who helps students discover and develop their natural voice. Specialising in voicing and singing technique, he nurtures confidence, range, and expressiveness in students across all age groups and experience levels."
+  },
+  {
+    name: "Mr. Elijah Opoku",
+    role: "Piano Instructor",
+    instrument: "Piano",
+    image: "/studio-main.png",
+    bio: "Mr. Elijah Opoku is an experienced piano instructor at Gnosis Music School, dedicated to developing strong foundational technique and musical understanding in his students. His patient, structured approach ensures consistent progress from the very first lesson."
+  },
+  {
+    name: "Mr. Matthew Odamptten",
+    role: "Piano Instructor",
+    instrument: "Piano",
+    image: "/studio-main.png",
+    bio: "Mr. Matthew Odamptten brings enthusiasm and expertise to the piano studio at Gnosis. His teaching covers scales, theory, repertoire, and sight-reading, helping students at every level grow into confident, well-rounded pianists."
   },
 ];
 
