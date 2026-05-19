@@ -28,7 +28,9 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
+        menuOpen
+          ? "bg-background border-b border-border"
+          : scrolled
           ? "bg-background/90 backdrop-blur-md border-b border-border shadow-lg"
           : "bg-transparent"
       }`}
@@ -97,8 +99,7 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "tween", duration: 0.25 }}
-            className="lg:hidden fixed inset-0 top-16 z-40"
-            style={{ backgroundColor: "oklch(0.07 0.012 258)" }}
+            className="lg:hidden fixed inset-0 top-16 z-40 bg-background"
           >
             <nav className="flex flex-col p-6 gap-2">
               {navLinks.map((link, i) => (
