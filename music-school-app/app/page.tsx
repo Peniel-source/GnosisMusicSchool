@@ -204,7 +204,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
+            className="text-lg sm:text-xl text--foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
             Private lessons, group workshops, and live performances for kids, teens, and adults.
             Start your musical journey with a single intro lesson.

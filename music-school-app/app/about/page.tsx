@@ -188,7 +188,7 @@ export default function AboutPage() {
                 whileInView={{ opacity: 1, y: 0, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.5, duration: 0.5 }}
-                className="absolute -bottom-6 -right-4 sm:-right-8 bg-background border border-border rounded-2xl p-4 shadow-2xl max-w-[200px]"
+                className="hidden sm:block absolute -bottom-6 -right-8 bg-background border border-border rounded-2xl p-4 shadow-2xl max-w-[200px]"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
