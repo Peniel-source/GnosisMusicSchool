@@ -54,7 +54,7 @@ export default function Navbar() {
                 GNOSIS
               </p>
               <p className="text-[10px] tracking-widest text-primary uppercase leading-none font-semibold">
-                Fundamental Music Academy
+                Music Academy
               </p>
             </div>
           </Link>

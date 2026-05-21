@@ -48,7 +48,7 @@ export default function Footer() {
               </div>
               <div>
                 <p className="font-heading font-bold text-base text-foreground leading-tight">GNOSIS</p>
-                <p className="text-[9px] tracking-widest text-primary uppercase">Fundamental Music Academy</p>
+                <p className="text-[9px] tracking-widest text-primary uppercase">Music Academy</p>
               </div>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
@@ -125,7 +125,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Gnosis Fundamental Music Academy. All rights reserved.
+            © {new Date().getFullYear()} Gnosis Music Academy. All rights reserved.
           </p>
           <div className="flex gap-4">
             <Link href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
