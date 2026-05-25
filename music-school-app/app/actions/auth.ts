@@ -17,14 +17,20 @@ export async function signUp(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({ email, password })
 
   if (error) {
-    // Already registered — try signing in instead
+    // Map Supabase errors to user-friendly messages
     if (error.message.toLowerCase().includes('already registered')) {
-      return { error: 'An account with this email already exists. Please sign in.' }
+      return { error: 'An account with this email already exists. Please sign in instead.' }
     }
-    return { error: error.message }
+    if (error.message.toLowerCase().includes('password')) {
+      return { error: 'Password must be at least 6 characters.' }
+    }
+    if (error.message.toLowerCase().includes('email')) {
+      return { error: 'Please enter a valid email address.' }
+    }
+    return { error: 'Unable to create account. Please try again.' }
   }
 
-  if (!data.user) return { error: 'Signup failed' }
+  if (!data.user) return { error: 'Signup failed. Please try again.' }
 
   try {
     const existingUser = await prisma.user.findUnique({ where: { email } })
@@ -50,7 +56,7 @@ export async function signUp(formData: FormData) {
     }
   } catch (err) {
     console.error('DB error during signup:', err)
-    return { error: 'Account created but profile setup failed. Please contact support.' }
+    return { error: 'We had trouble setting up your profile. Please try again or contact support.' }
   }
 
   revalidatePath('/', 'layout')
@@ -66,7 +72,15 @@ export async function signIn(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
-    return { error: error.message }
+    // Map Supabase errors to user-friendly messages
+    if (error.message.toLowerCase().includes('invalid login credentials') || 
+        error.message.toLowerCase().includes('email not confirmed')) {
+      return { error: 'Invalid email or password. Please try again.' }
+    }
+    if (error.message.toLowerCase().includes('user not found')) {
+      return { error: 'No account found with this email. Please sign up.' }
+    }
+    return { error: 'Unable to sign in. Please try again.' }
   }
 
   // Fetch user role and redirect accordingly

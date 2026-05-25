@@ -44,25 +44,14 @@ export async function submitEnrollment(formData: FormData) {
     })
     if (!instrument) return { error: 'Selected instrument not found.' }
 
-    // Check if email already has a pending enrollment
+    // Check if email already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email: data.email },
-      include: {
-        student: {
-          include: {
-            enrollments: {
-              where: {
-                status: { in: ['SUBMITTED', 'INTRO_BOOKED', 'ENROLLED', 'ACTIVE'] }
-              }
-            }
-          }
-        }
-      }
+      where: { email: data.email }
     })
 
-    if (existingUser?.student?.enrollments.length) {
+    if (existingUser) {
       return {
-        error: 'An enrollment already exists for this email address. Please contact the school.'
+        error: 'This email is already registered. Please use a different email or contact the school.'
       }
     }
 
@@ -91,7 +80,7 @@ export async function submitEnrollment(formData: FormData) {
           email: data.email,
           phone: data.phone,
           role:  'STUDENT',
-          supabaseUid: '',
+          supabaseUid: null,
           student: {
             create: {
               firstName:   data.firstName,
@@ -121,8 +110,27 @@ export async function submitEnrollment(formData: FormData) {
     // await notifyAdmin(data)
 
   } catch (err) {
-    console.error(err)
-    return { error: 'Something went wrong. Please try again.' }
+    console.error('Enrollment error:', err)
+    
+    // Map technical errors to user-friendly messages
+    if (err instanceof Error) {
+      const message = err.message.toLowerCase()
+      
+      if (message.includes('unique constraint') || message.includes('p2002')) {
+        return { error: 'This email is already registered. Please use a different email.' }
+      }
+      if (message.includes('not found') || message.includes('p2025')) {
+        return { error: 'Something is missing in our system. Please try again or contact us.' }
+      }
+      if (message.includes('timeout') || message.includes('transaction')) {
+        return { error: 'The submission took too long. Please try again.' }
+      }
+      if (message.includes('database') || message.includes('connection')) {
+        return { error: "We're having trouble connecting to our system. Please try again in a moment." }
+      }
+    }
+    
+    return { error: 'We encountered an issue processing your enrollment. Please try again or contact us for help.' }
   }
 
   redirect('/registration/success')

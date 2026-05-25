@@ -11,13 +11,13 @@ export const enrollmentSchema = z.object({
   // Guardian info (required if under 18)
   guardianFirstName: z.string().optional(),
   guardianLastName:  z.string().optional(),
-  guardianEmail:     z.string().email().optional().or(z.literal('')),
+  guardianEmail:     z.union([z.string().email(), z.literal('')]).optional(),
   guardianPhone:     z.string().optional(),
 
   // Lesson preferences
   instrumentId: z.string().min(1, 'Please select an instrument'),
-  plan:         z.enum(['1', '2']),
-  mode:         z.enum(['STUDIO', 'HOME_TUITION', 'ONLINE']),
+  plan:         z.enum(['1', '2'], { message: 'Please select a lesson plan' }),
+  mode:         z.enum(['STUDIO', 'HOME_TUITION', 'ONLINE'], { message: 'Please select a lesson mode' }),
 
   // How they found us
   referral: z.string().optional(),

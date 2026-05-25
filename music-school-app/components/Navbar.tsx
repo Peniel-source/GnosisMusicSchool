@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type SVGProps } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/lib/hooks/use-auth";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -15,9 +15,42 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+function Menu(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function X(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M18 6 6 18M6 6 18 18" />
+    </svg>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -74,12 +107,23 @@ export default function Navbar() {
 
           {/* CTA + theme toggle + hamburger */}
           <div className="flex items-center gap-3">
-            <Link
-              href="/registration"
-              className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
-            >
-              Book Intro — GH₵47
-            </Link>
+            {!loading && (
+              user ? (
+                <Link
+                  href="/portal"
+                  className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
+                >
+                  Go to Portal
+                </Link>
+              ) : (
+                <Link
+                  href="/registration"
+                  className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
+                >
+                  Book Intro — GH₵47
+                </Link>
+              )
+            )}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               className="lg:hidden p-2 rounded-md text-foreground/70 hover:text-foreground hover:bg-surface-2"
@@ -124,13 +168,25 @@ export default function Navbar() {
                 transition={{ delay: navLinks.length * 0.06 }}
                 className="mt-4"
               >
-                <Link
-                  href="/registration"
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
-                >
-                  Book Intro Lesson — GH₵47
-                </Link>
+                {!loading && (
+                  user ? (
+                    <Link
+                      href="/portal"
+                      onClick={() => setMenuOpen(false)}
+                      className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
+                    >
+                      Go to Portal
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/registration"
+                      onClick={() => setMenuOpen(false)}
+                      className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
+                    >
+                      Book Intro Lesson — GH₵47
+                    </Link>
+                  )
+                )}
               </motion.div>
             </nav>
           </motion.div>

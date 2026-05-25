@@ -36,6 +36,7 @@ import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
 import { blogPosts } from "@/lib/blog";
 import { instrumentToSlug } from "@/lib/roadmap";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/hooks/use-auth";
 
 const AnimeWaveform    = dynamic(() => import("@/components/AnimeWaveform"),    { ssr: false });
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
@@ -130,6 +131,7 @@ export default function HomePage() {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
   const router = useRouter();
+  const { user, loading } = useAuth();
 
   return (
     <>
@@ -191,13 +193,22 @@ export default function HomePage() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="font-heading font-black text-4xl sm:text-5xl lg:text-7xl xl:text-8xl text-foreground leading-[1.05] mb-6"
           >
-            <AntigravityTextReveal text="Learn Music From " />
-            <br className="hidden sm:block" />
-            <span className="gradient-text">
-              <AntigravityTextReveal text="World-Class" delay={0.5} />
-            </span>{" "}
-            <br className="hidden sm:block" />
-            <AntigravityTextReveal text="Instructors" delay={0.8} />
+            {!loading && user ? (
+              <>
+                Welcome to Your <br className="hidden sm:block" />
+                <span className="gradient-text">Musical Journey</span>
+              </>
+            ) : (
+              <>
+                <AntigravityTextReveal text="Learn Music From " />
+                <br className="hidden sm:block" />
+                <span className="gradient-text">
+                  <AntigravityTextReveal text="World-Class" delay={0.5} />
+                </span>{" "}
+                <br className="hidden sm:block" />
+                <AntigravityTextReveal text="Instructors" delay={0.8} />
+              </>
+            )}
           </motion.h1>
 
           <motion.p
@@ -206,8 +217,16 @@ export default function HomePage() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="text-lg sm:text-xl text--foreground max-w-2xl mx-auto mb-10 leading-relaxed"
           >
-            Private lessons, group workshops, and live performances for kids, teens, and adults.
-            Start your musical journey with a single intro lesson.
+            {!loading && user ? (
+              <>
+                You're enrolled! Check your portal to track your progress and connect with your instructor.
+              </>
+            ) : (
+              <>
+                Private lessons, group workshops, and live performances for kids, teens, and adults.
+                Start your musical journey with a single intro lesson.
+              </>
+            )}
           </motion.p>
 
           <motion.div
@@ -216,19 +235,39 @@ export default function HomePage() {
             transition={{ duration: 0.6, delay: 0.35 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
-            <Link
-              href="/registration"
-              className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
-            >
-              Enrol Now — From GH₵450/mo
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              href="/#instruments"
-              className="inline-flex items-center justify-center gap-2 border border-border text-foreground font-semibold text-base px-8 py-4 rounded-full hover:border-primary/50 hover:text-primary transition-all duration-200"
-            >
-              Explore Programs
-            </Link>
+            {!loading && user ? (
+              <>
+                <Link
+                  href="/portal"
+                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
+                >
+                  Go to Your Portal
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+                <Link
+                  href="/#instruments"
+                  className="inline-flex items-center justify-center gap-2 border border-border text-foreground font-semibold text-base px-8 py-4 rounded-full hover:border-primary/50 hover:text-primary transition-all duration-200"
+                >
+                  Explore More Programs
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/registration"
+                  className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
+                >
+                  Enrol Now — From GH₵450/mo
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+                <Link
+                  href="/#instruments"
+                  className="inline-flex items-center justify-center gap-2 border border-border text-foreground font-semibold text-base px-8 py-4 rounded-full hover:border-primary/50 hover:text-primary transition-all duration-200"
+                >
+                  Explore Programs
+                </Link>
+              </>
+            )}
           </motion.div>
 
           <motion.div
