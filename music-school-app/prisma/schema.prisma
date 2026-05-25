@@ -1,0 +1,195 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  PARENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum EnrollmentStatus {
+  SUBMITTED
+  INTRO_BOOKED
+  ENROLLED
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum SessionMode {
+  STUDIO
+  HOME_TUITION
+  ONLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  MOBILE_MONEY
+  CARD
+  CASH
+}
+
+model User {
+  id          String   @id @default(cuid())
+  supabaseUid String?  @unique
+  email       String   @unique
+  phone       String?
+  role        Role
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  student    Student?
+  instructor Instructor?
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  firstName   String
+  lastName    String
+  dateOfBirth DateTime?
+  guardianId  String?
+  guardian    Guardian? @relation(fields: [guardianId], references: [id])
+
+  enrollments        Enrollment[]
+  attendance         Attendance[]
+  progressNotes      ProgressNote[]
+  eventRegistrations EventRegistration[]
+}
+
+model Guardian {
+  id        String    @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String    @unique
+  phone     String
+  students  Student[]
+}
+
+model Instructor {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  firstName   String
+  lastName    String
+  bio         String?
+  instruments Instrument[]
+  sessions    LessonSession[]
+  progressNotes ProgressNote[]
+}
+
+model Instrument {
+  id          String       @id @default(cuid())
+  name        String       @unique  // piano, guitar, bass, drums, saxophone, vocals
+  instructors Instructor[]
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id           String           @id @default(cuid())
+  studentId    String
+  student      Student          @relation(fields: [studentId], references: [id])
+  instrumentId String
+  instrument   Instrument       @relation(fields: [instrumentId], references: [id])
+  plan         Int              // sessions per week: 1 or 2
+  mode         SessionMode
+  status       EnrollmentStatus @default(SUBMITTED)
+  startDate    DateTime?
+  monthlyFee   Decimal
+  createdAt    DateTime         @default(now())
+
+  payments  Payment[]
+  sessions  LessonSession[]
+}
+
+model LessonSession {
+  id           String      @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment  @relation(fields: [enrollmentId], references: [id])
+  instructorId String
+  instructor   Instructor  @relation(fields: [instructorId], references: [id])
+  scheduledAt  DateTime
+  durationMins Int         @default(120)
+  mode         SessionMode
+  location     String?     // room name, address, or meeting link
+  status       String      @default("scheduled") // scheduled | completed | cancelled
+
+  attendance Attendance[]
+}
+
+model Attendance {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   LessonSession @relation(fields: [sessionId], references: [id])
+  studentId String
+  student   Student       @relation(fields: [studentId], references: [id])
+  present   Boolean
+  note      String?
+
+  @@unique([sessionId, studentId])
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment    @relation(fields: [enrollmentId], references: [id])
+  amount       Decimal
+  currency     String        @default("GHS")
+  method       PaymentMethod
+  status       PaymentStatus @default(PENDING)
+  paidAt       DateTime?
+  dueDate      DateTime
+  reference    String?       // mobile money or card transaction ref
+  createdAt    DateTime      @default(now())
+}
+
+model ProgressNote {
+  id           String     @id @default(cuid())
+  studentId    String
+  student      Student    @relation(fields: [studentId], references: [id])
+  instructorId String
+  instructor   Instructor @relation(fields: [instructorId], references: [id])
+  term         String?    // e.g. "Term 1 2025"
+  content      String
+  createdAt    DateTime   @default(now())
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // annual_performance | workshop | open_mic
+  description String?
+  date        DateTime
+  location    String
+  createdAt   DateTime @default(now())
+
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id])
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  slot      String?  // performance slot or group assignment
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, studentId])
+}
