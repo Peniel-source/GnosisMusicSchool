@@ -23,14 +23,24 @@ export type BlogPost = {
 };
 
 export async function getBlogPosts() {
-  return prisma.blogPost.findMany({
-    where: { isPublished: true },
-    orderBy: { publishedAt: 'desc' }
-  });
+  try {
+    return await prisma.blogPost.findMany({
+      where: { isPublished: true },
+      orderBy: { publishedAt: 'desc' }
+    });
+  } catch (error) {
+    console.error('Failed to fetch blog posts:', error);
+    return []; // Return empty array on database error
+  }
 }
 
 export async function getPostBySlug(slug: string) {
-  return prisma.blogPost.findUnique({
-    where: { slug }
-  });
+  try {
+    return await prisma.blogPost.findUnique({
+      where: { slug }
+    });
+  } catch (error) {
+    console.error('Failed to fetch blog post:', error);
+    return null; // Return null on database error
+  }
 }

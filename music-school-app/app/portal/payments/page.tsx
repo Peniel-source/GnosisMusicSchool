@@ -3,6 +3,7 @@ import { getStudentByUserId } from '@/lib/data/student'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import PaymentsPageView from '@/components/portal/PaymentsPageView'
+import { serialize } from '@/lib/utils'
 
 async function getStudentPayments(studentId: string) {
   return prisma.payment.findMany({
@@ -21,7 +22,7 @@ export default async function PaymentsPage() {
   const student = await getStudentByUserId(user.id)
   if (!student) redirect('/login')
 
-  const payments = await getStudentPayments(student.id)
+  const payments = serialize(await getStudentPayments(student.id))
 
   const totalPaid = payments
     .filter(p => p.status === 'PAID')
