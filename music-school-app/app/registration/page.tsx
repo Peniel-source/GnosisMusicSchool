@@ -4,9 +4,15 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 
 export default async function RegistrationPage() {
-  const instruments = await prisma.instrument.findMany({
-    orderBy: { name: 'asc' }
-  })
+  let instruments = []
+
+  try {
+    instruments = await prisma.instrument.findMany({
+      orderBy: { name: 'asc' }
+    })
+  } catch (error) {
+    console.error('Registration page DB connection error:', error)
+  }
 
   let isAuthenticated = false
   let currentEmail: string | undefined = undefined
