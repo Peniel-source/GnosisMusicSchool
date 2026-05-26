@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target } from "lucide-react";
 import Link from "next/link";
@@ -31,7 +31,7 @@ const MODES = [
   { value: "ONLINE",       label: "Online",          desc: "Via Zoom or Google Meet" },
 ];
 
-export default function RegistrationForm({ instruments }: { instruments: Instrument[] }) {
+export default function RegistrationForm({ instruments, isAuthenticated = false, currentEmail }: { instruments: Instrument[]; isAuthenticated?: boolean; currentEmail?: string }) {
   const [step, setStep]     = useState(0);
   const [done, setDone]     = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,14 +39,21 @@ export default function RegistrationForm({ instruments }: { instruments: Instrum
   const [isMinor, setIsMinor] = useState(false);
 
   const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", phone: "",
+    firstName: "", lastName: "", email: currentEmail ?? "", phone: "",
     dateOfBirth: "",
+    password: "", passwordConfirm: "",
     guardianFirstName: "", guardianLastName: "",
     guardianEmail: "", guardianPhone: "",
     instrumentId: "", instrumentName: "",
     plan: "", mode: "",
     experience: "", goals: [] as string[], notes: "",
   });
+
+  useEffect(() => {
+    if (currentEmail) {
+      setForm((prev) => ({ ...prev, email: currentEmail }))
+    }
+  }, [currentEmail]);
 
   function update(field: string, value: string | string[]) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -83,6 +90,13 @@ export default function RegistrationForm({ instruments }: { instruments: Instrum
     formData.append("email",             form.email);
     formData.append("phone",             form.phone);
     formData.append("dateOfBirth",       form.dateOfBirth);
+    
+    // Only append password if not already authenticated
+    if (!isAuthenticated) {
+      formData.append("password",          form.password);
+      formData.append("passwordConfirm",   form.passwordConfirm);
+    }
+    
     formData.append("instrumentId",      form.instrumentId);
     formData.append("plan",              form.plan);
     formData.append("mode",              form.mode);
@@ -112,19 +126,23 @@ export default function RegistrationForm({ instruments }: { instruments: Instrum
             <CheckCircle2 className="w-10 h-10 text-primary" />
           </div>
           <h2 className="font-heading font-black text-4xl text-foreground mb-4">
-            You&apos;re Registered!
+            {isAuthenticated ? "Enrollment Submitted!" : "Almost There!"}
           </h2>
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            Welcome to the Gnosis family,{" "}
-            <strong className="text-foreground">{form.firstName}</strong>! We&apos;ve
-            received your enrollment. Our team will reach out within 24 hours to
-            schedule your intro lesson.
+          <p className="text-muted-foreground mb-3 leading-relaxed">
+            {isAuthenticated 
+              ? "Your enrollment has been received. Our team will review it and contact you soon."
+              : "Your enrollment has been received."}
           </p>
+          {!isAuthenticated && (
+            <p className="text-amber-600 font-medium mb-8 leading-relaxed text-sm bg-amber-50 p-4 rounded-lg">
+              📧 Check your email to <strong>confirm your account</strong> before logging in.
+            </p>
+          )}
           <Link
-            href="/"
+            href={isAuthenticated ? "/portal" : "/"}
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
           >
-            Back to Homepage
+            {isAuthenticated ? "Go to Portal" : "Back to Homepage"}
           </Link>
         </motion.div>
       </div>
@@ -138,13 +156,15 @@ export default function RegistrationForm({ instruments }: { instruments: Instrum
         {/* Header */}
         <div className="text-center mb-10">
           <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-4">
-            Book Intro Lesson — GH₵47
+            {isAuthenticated ? "Complete Your Enrollment" : "Book Intro Lesson — GH₵47"}
           </span>
           <h1 className="font-heading font-black text-4xl text-foreground mb-2">
-            Start Your Journey
+            {isAuthenticated ? "Tell Us About Your Musical Goals" : "Start Your Journey"}
           </h1>
           <p className="text-muted-foreground">
-            Complete the form below and we&apos;ll match you with the perfect instructor.
+            {isAuthenticated 
+              ? "Let's match you with the perfect instructor for your goals."
+              : "Complete the form below and we'll match you with the perfect instructor."}
           </p>
         </div>
 
@@ -206,11 +226,37 @@ export default function RegistrationForm({ instruments }: { instruments: Instrum
                       onChange={(v) => update("lastName", v)} placeholder="Smith" required />
                   </div>
 
-                  <Field label="Email Address *" name="email" type="email" value={form.email}
-                    onChange={(v) => update("email", v)} placeholder="jane@example.com" required />
+                  {isAuthenticated ? (
+                    <div>
+                      <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        value={form.email}
+                        disabled
+                        className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors"
+                      />
+                      <p className="text-xs text-muted-foreground mt-2">
+                        You are logged in with this email.
+                      </p>
+                    </div>
+                  ) : (
+                    <Field label="Email Address *" name="email" type="email" value={form.email}
+                      onChange={(v) => update("email", v)} placeholder="jane@example.com" required />
+                  )}
 
                   <Field label="Phone Number *" name="phone" type="tel" value={form.phone}
                     onChange={(v) => update("phone", v)} placeholder="026 000 0000" required />
+
+                  {!isAuthenticated && (
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <Field label="Password *" name="password" type="password" value={form.password}
+                        onChange={(v) => update("password", v)} placeholder="At least 6 characters" required />
+                      <Field label="Confirm Password *" name="passwordConfirm" type="password" value={form.passwordConfirm}
+                        onChange={(v) => update("passwordConfirm", v)} placeholder="Repeat your password" required />
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">

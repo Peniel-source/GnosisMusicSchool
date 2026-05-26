@@ -84,3 +84,11 @@ export async function getStudentByUserId(userId: string) {
     where: { userId }
   })
 }
+
+export async function getLatestEnrollment(studentId: string) {
+  return prisma.enrollment.findFirst({
+    where: { studentId },
+    include: { instrument: true },
+    orderBy: { createdAt: 'desc' }
+  })
+}

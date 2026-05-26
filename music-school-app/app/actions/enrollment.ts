@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma'
 import { enrollmentSchema } from '@/lib/validations/enrollment'
+import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -38,6 +39,20 @@ export async function submitEnrollment(formData: FormData) {
   }
 
   try {
+    const supabase = await createClient()
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    const userEmail = authUser?.email
+    if (authUser && data.email && data.email !== userEmail) {
+      return {
+        error: 'You are already logged in with a different email. Please use your logged in account or log out to enroll with another email.'
+      }
+    }
+
+    const emailToUse = userEmail || data.email
+
     // Check if instrument exists
     const instrument = await prisma.instrument.findUnique({
       where: { id: data.instrumentId }
@@ -46,13 +61,121 @@ export async function submitEnrollment(formData: FormData) {
 
     // Check if email already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email: data.email }
+      where: { email: emailToUse },
+      include: { student: true }
     })
+
+    const loggedInStudentUser = authUser
+      ? await prisma.user.findUnique({
+          where: { supabaseUid: authUser.id },
+          include: { student: true }
+        })
+      : null
+
+    const targetUser = existingUser ?? loggedInStudentUser
+
+    if (authUser && !data.password) {
+      await prisma.$transaction(async (tx) => {
+        let studentId = targetUser?.student?.id
+        let userId = targetUser?.id
+
+        if (!userId) {
+          const createdUser = await tx.user.create({
+            data: {
+              supabaseUid: authUser.id,
+              email:       emailToUse,
+              phone:       data.phone,
+              role:        'STUDENT',
+              student: {
+                create: {
+                  firstName:   data.firstName,
+                  lastName:    data.lastName,
+                  dateOfBirth: new Date(data.dateOfBirth),
+                }
+              }
+            },
+            include: { student: true }
+          })
+          userId = createdUser.id
+          studentId = createdUser.student.id
+        }
+
+        if (!studentId) {
+          const student = await tx.student.create({
+            data: {
+              userId:      userId!,
+              firstName:   data.firstName,
+              lastName:    data.lastName,
+              dateOfBirth: new Date(data.dateOfBirth),
+            }
+          })
+          studentId = student.id
+        }
+
+        let guardianId: string | undefined
+        if (isMinor && data.guardianFirstName) {
+          const guardian = await tx.guardian.upsert({
+            where: { email: data.guardianEmail || `${data.guardianPhone}@placeholder.com` },
+            update: {},
+            create: {
+              firstName: data.guardianFirstName!,
+              lastName:  data.guardianLastName || '',
+              email:     data.guardianEmail || `${data.guardianPhone}@placeholder.com`,
+              phone:     data.guardianPhone!,
+            }
+          })
+          guardianId = guardian.id
+        }
+
+        if (guardianId && isMinor) {
+          await tx.student.update({
+            where: { id: studentId },
+            data: { guardianId }
+          })
+        }
+
+        await tx.enrollment.create({
+          data: {
+            studentId,
+            instrumentId: data.instrumentId,
+            plan:         parseInt(data.plan),
+            mode:         data.mode as any,
+            status:       'SUBMITTED',
+            monthlyFee:   MONTHLY_FEES[data.plan],
+          }
+        })
+      })
+
+      redirect('/registration/success')
+    }
+
+    if (!data.password) {
+      return { error: 'Password is required for new enrollment.' }
+    }
 
     if (existingUser) {
       return {
         error: 'This email is already registered. Please use a different email or contact the school.'
       }
+    }
+
+    const { data: authData, error: signUpError } = await supabase.auth.signUp({
+      email: data.email,
+      password: data.password
+    })
+
+    if (signUpError) {
+      if (signUpError.message.toLowerCase().includes('already registered')) {
+        return { error: 'An account with this email already exists.' }
+      }
+      if (signUpError.message.toLowerCase().includes('password')) {
+        return { error: 'Password must be at least 6 characters.' }
+      }
+      return { error: 'Unable to create account. Please try again.' }
+    }
+
+    if (!authData.user) {
+      return { error: 'Failed to create account. Please try again.' }
     }
 
     // Create everything in a transaction
@@ -74,13 +197,13 @@ export async function submitEnrollment(formData: FormData) {
         guardianId = guardian.id
       }
 
-      // 2. Create user + student
+      // 2. Create user + student with Supabase UID
       const user = await tx.user.create({
         data: {
+          supabaseUid: authData.user.id,
           email: data.email,
           phone: data.phone,
           role:  'STUDENT',
-          supabaseUid: null,
           student: {
             create: {
               firstName:   data.firstName,
@@ -118,6 +241,9 @@ export async function submitEnrollment(formData: FormData) {
       
       if (message.includes('unique constraint') || message.includes('p2002')) {
         return { error: 'This email is already registered. Please use a different email.' }
+      }
+      if (message.includes('auth') || message.includes('supabase')) {
+        return { error: 'There was an issue creating your account. Please try again.' }
       }
       if (message.includes('not found') || message.includes('p2025')) {
         return { error: 'Something is missing in our system. Please try again or contact us.' }

@@ -62,6 +62,27 @@ export default function SuccessPage() {
           Thank you for your interest in Gnosis Music Academy
         </motion.p>
 
+        {/* Email Confirmation Alert */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45 }}
+          className="mb-12 p-6 bg-amber-50 border-2 border-amber-200 rounded-lg"
+        >
+          <div className="flex items-start gap-4">
+            <Mail className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="text-left">
+              <p className="font-semibold text-amber-900 text-lg">Check Your Email</p>
+              <p className="text-sm text-amber-800 mt-2">
+                We've sent a confirmation email to the address you provided. <strong>You must confirm your email before you can log in.</strong>
+              </p>
+              <p className="text-xs text-amber-700 mt-2">
+                Check your inbox and spam folder. If you don't receive it within a few minutes, contact us at adamselisha2015@yahoo.com
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
         {/* Info Cards */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -124,25 +145,21 @@ export default function SuccessPage() {
           </div>
         </motion.div>
 
-        {/* Contact Info */}
+        {/* Contact Info - moved below */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="mb-12 p-6 bg-primary/5 rounded-lg border border-primary/10"
+          transition={{ delay: 0.65 }}
+          className="mb-12 p-6 bg-blue-50 rounded-lg border border-blue-200"
         >
-          <div className="flex items-start gap-3 mb-4">
-            <Mail className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-            <div className="text-left">
-              <p className="font-semibold text-foreground">Check your email</p>
-              <p className="text-sm text-muted-foreground">
-                We've sent a confirmation to the email you provided. If you don't see it, check your spam folder.
-              </p>
-            </div>
-          </div>
+          <p className="font-semibold text-blue-900 mb-2">Questions?</p>
+          <p className="text-sm text-blue-800">
+            Contact us at <a href="tel:+233265410878" className="font-medium hover:underline">026 541 0878</a> or{" "}
+            <a href="mailto:adamselisha2015@yahoo.com" className="font-medium hover:underline">adamselisha2015@yahoo.com</a>
+          </p>
         </motion.div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons - removed duplicate */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

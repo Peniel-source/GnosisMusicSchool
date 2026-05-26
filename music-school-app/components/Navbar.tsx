@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { signOut } from "@/app/actions/auth";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -109,19 +110,35 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             {!loading && (
               user ? (
-                <Link
-                  href="/portal"
-                  className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
-                >
-                  Go to Portal
-                </Link>
+                <div className="hidden sm:flex items-center gap-3">
+                  <Link
+                    href="/portal"
+                    className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
+                  >
+                    Go to Portal
+                  </Link>
+                  <button
+                    onClick={() => signOut()}
+                    className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors px-4 py-2"
+                  >
+                    Log Out
+                  </button>
+                </div>
               ) : (
-                <Link
-                  href="/registration"
-                  className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
-                >
-                  Book Intro — GH₵47
-                </Link>
+                <div className="hidden sm:flex items-center gap-2">
+                  <Link
+                    href="/login"
+                    className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors px-4 py-2"
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    href="/registration"
+                    className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
+                  >
+                    Book Intro — GH₵47
+                  </Link>
+                </div>
               )
             )}
             <button
@@ -166,25 +183,45 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: navLinks.length * 0.06 }}
-                className="mt-4"
+                className="mt-4 space-y-3"
               >
                 {!loading && (
                   user ? (
-                    <Link
-                      href="/portal"
-                      onClick={() => setMenuOpen(false)}
-                      className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
-                    >
-                      Go to Portal
-                    </Link>
+                    <>
+                      <Link
+                        href="/portal"
+                        onClick={() => setMenuOpen(false)}
+                        className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
+                      >
+                        Go to Portal
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          signOut();
+                        }}
+                        className="block w-full text-center border border-foreground/20 text-foreground font-semibold py-3 rounded-full hover:border-red-500 hover:text-red-500 transition-colors"
+                      >
+                        Log Out
+                      </button>
+                    </>
                   ) : (
-                    <Link
-                      href="/registration"
-                      onClick={() => setMenuOpen(false)}
-                      className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
-                    >
-                      Book Intro Lesson — GH₵47
-                    </Link>
+                    <>
+                      <Link
+                        href="/login"
+                        onClick={() => setMenuOpen(false)}
+                        className="block w-full text-center border border-foreground/20 text-foreground font-semibold py-3 rounded-full hover:border-primary hover:text-primary transition-colors"
+                      >
+                        Log In
+                      </Link>
+                      <Link
+                        href="/registration"
+                        onClick={() => setMenuOpen(false)}
+                        className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
+                      >
+                        Book Intro Lesson — GH₵47
+                      </Link>
+                    </>
                   )
                 )}
               </motion.div>

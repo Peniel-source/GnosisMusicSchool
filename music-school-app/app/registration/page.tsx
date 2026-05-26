@@ -1,10 +1,49 @@
 import RegistrationForm from './RegistrationForm'
 import { prisma } from '@/lib/prisma'
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 
 export default async function RegistrationPage() {
   const instruments = await prisma.instrument.findMany({
     orderBy: { name: 'asc' }
   })
 
-  return <RegistrationForm instruments={instruments} />
+  let isAuthenticated = false
+  let currentEmail: string | undefined = undefined
+  let hasEnrollment = false
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (user) {
+    isAuthenticated = true
+    currentEmail = user.email ?? undefined
+
+    const dbUser = await prisma.user.findUnique({
+      where: { supabaseUid: user.id },
+      include: { student: true }
+    })
+
+    if (dbUser?.student) {
+      const enrollment = await prisma.enrollment.findFirst({
+        where: { studentId: dbUser.student.id },
+        orderBy: { createdAt: 'desc' }
+      })
+      if (enrollment) {
+        hasEnrollment = true
+      }
+    }
+  }
+
+  if (isAuthenticated && hasEnrollment) {
+    redirect('/portal')
+  }
+
+  return (
+    <RegistrationForm
+      instruments={instruments}
+      isAuthenticated={isAuthenticated}
+      currentEmail={currentEmail}
+    />
+  )
 }

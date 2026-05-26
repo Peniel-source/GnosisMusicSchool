@@ -8,6 +8,10 @@ export const enrollmentSchema = z.object({
   phone:       z.string().min(10, 'Valid phone number required'),
   dateOfBirth: z.string().min(1, 'Date of birth is required'),
 
+  // Authentication (optional for already-authenticated users)
+  password:            z.string().min(6, 'Password must be at least 6 characters').optional(),
+  passwordConfirm:     z.string().min(6, 'Please confirm your password').optional(),
+
   // Guardian info (required if under 18)
   guardianFirstName: z.string().optional(),
   guardianLastName:  z.string().optional(),
@@ -21,6 +25,15 @@ export const enrollmentSchema = z.object({
 
   // How they found us
   referral: z.string().optional(),
+}).refine((data) => {
+  // Only validate password match if password is provided
+  if (data.password && data.password !== data.passwordConfirm) {
+    return false
+  }
+  return true
+}, {
+  message: "Passwords don't match",
+  path: ["passwordConfirm"],
 })
 
 export type EnrollmentFormData = z.infer<typeof enrollmentSchema>

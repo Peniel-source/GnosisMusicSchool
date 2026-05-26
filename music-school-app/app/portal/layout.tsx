@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import PortalNav from '@/components/portal/PortalNav'
+import PortalHeader from '@/components/portal/PortalHeader'
 
 export default async function PortalLayout({
   children
@@ -12,10 +13,16 @@ export default async function PortalLayout({
   if (user.role !== 'STUDENT') redirect('/')
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#F4F7F6]">
       <PortalNav user={user} />
-      <main className="max-w-5xl mx-auto px-4 py-8">
-        {children}
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0">
+        <PortalHeader userEmail={user.email} />
+
+        <div className="p-10 max-w-[1600px] mx-auto w-full">
+          {children}
+        </div>
       </main>
     </div>
   )

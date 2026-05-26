@@ -17,8 +17,8 @@ export async function getCurrentUser() {
   })
 
   // No DB row yet — this happens if signup created Supabase auth
-  // but Prisma insert failed. Show a setup page instead of looping.
-  if (!dbUser) redirect('/setup')
+  // but Prisma insert failed. Redirect to registration to complete enrollment.
+  if (!dbUser) redirect('/registration')
 
   return dbUser
 }
