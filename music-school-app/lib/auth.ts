@@ -5,6 +5,8 @@ import type { Prisma } from './generated/prisma'
 
 type Database = typeof prisma | Prisma.TransactionClient
 
+type RedirectError = Error & { digest?: string }
+
 type EnsureUserProfileOptions = {
   supabaseUid?: string
   email: string
@@ -22,17 +24,28 @@ export async function getCurrentUser() {
 
   if (error || !user) redirect('/login')
 
-  const dbUser = await prisma.user.findUnique({
-    where: { supabaseUid: user.id },
-    include: {
-      student: true,
-      instructor: true,
+  try {
+    const dbUser = await prisma.user.findUnique({
+      where: { supabaseUid: user.id },
+      include: {
+        student: true,
+        instructor: true,
+      }
+    })
+
+    if (!dbUser) redirect('/registration')
+
+    return dbUser
+  } catch (dbErr) {
+    const redirectError = dbErr as RedirectError
+
+    if (redirectError.digest?.includes('NEXT_REDIRECT')) {
+      throw dbErr
     }
-  })
-
-  if (!dbUser) redirect('/registration')
-
-  return dbUser
+    console.error('getCurrentUser database error:', dbErr)
+    // For server components, throwing an error will trigger the nearest error boundary
+    throw new Error('Database connection failed. Please check your internet connection or database status.')
+  }
 }
 
 export async function ensureUserProfile(
@@ -50,29 +63,16 @@ export async function ensureUserProfile(
     guardianId,
   } = options
 
-  const userByUid = supabaseUid
-    ? await db.user.findUnique({
-        where: { supabaseUid },
-        include: { student: true }
-      })
-    : null
-
-  const userByEmail = await db.user.findUnique({
-    where: { email },
+  // Find the user by Supabase UID or Email. We only need the ID and student info.
+  let user = await db.user.findFirst({
+    where: {
+      OR: [
+        ...(supabaseUid ? [{ supabaseUid }] : []),
+        { email }
+      ]
+    },
     include: { student: true }
   })
-
-  let user = userByUid ?? userByEmail
-
-  if (userByUid && userByEmail && userByUid.id !== userByEmail.id) {
-    if (!userByEmail.supabaseUid && userByUid.supabaseUid) {
-      user = await db.user.update({
-        where: { id: userByEmail.id },
-        data: { supabaseUid: userByUid.supabaseUid },
-        include: { student: true }
-      })
-    }
-  }
 
   if (user) {
     const updateData: Partial<Prisma.UserUpdateInput> = {}
@@ -89,26 +89,50 @@ export async function ensureUserProfile(
       })
     }
 
-    if (!user.student && firstName && lastName) {
-      user = await db.user.update({
-        where: { id: user.id },
-        data: {
-          student: {
-            create: {
-              firstName,
-              lastName,
-              dateOfBirth,
-              guardianId,
+    if (firstName && lastName) {
+      if (!user.student) {
+        user = await db.user.update({
+          where: { id: user.id },
+          data: {
+            student: {
+              create: {
+                firstName,
+                lastName,
+                dateOfBirth,
+                guardianId,
+              }
             }
-          }
-        },
-        include: { student: true }
-      })
+          },
+          include: { student: true }
+        })
+      } else {
+        // Update existing student record if new info provided
+        const studentUpdate: Prisma.StudentUpdateInput = {}
+        if (firstName) studentUpdate.firstName = firstName
+        if (lastName) studentUpdate.lastName = lastName
+        if (dateOfBirth) studentUpdate.dateOfBirth = dateOfBirth
+        if (guardianId) {
+          studentUpdate.guardian = { connect: { id: guardianId } }
+        }
+
+        if (Object.keys(studentUpdate).length > 0) {
+          user = await db.user.update({
+            where: { id: user.id },
+            data: {
+              student: {
+                update: studentUpdate
+              }
+            },
+            include: { student: true }
+          })
+        }
+      }
     }
 
     return user
   }
 
+  // Create new user if not found
   return await db.user.create({
     data: {
       supabaseUid,
@@ -146,13 +170,38 @@ export async function signUpWithSupabaseAndProfile({
   role?: 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
 }) {
   const supabase = await createClient()
-  const { data, error } = await supabase.auth.signUp({ email, password })
+  let result;
+  
+  try {
+    result = await supabase.auth.signUp({ email, password })
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (message.includes('getaddrinfo') || message.includes('fetch failed')) {
+      return { error: new Error('Network error: Unable to reach authentication server. Please check your internet connection.') }
+    }
+    return { error: err }
+  }
+
+  const { data, error } = result
 
   if (error) return { error }
 
   const authUser = data.user ?? data.session?.user
+  
   if (!authUser) {
-    return { error: new Error('Signup returned no authenticated user.') }
+    // This happens if email confirmation is enabled and the user might already exist.
+    // We check our DB to see if we have a record.
+    try {
+      const existing = await prisma.user.findUnique({ where: { email } })
+      if (existing) {
+        return { error: new Error('An account with this email already exists. Please sign in.') }
+      }
+    } catch (dbErr) {
+      console.error('Database connection error during signup check:', dbErr)
+      return { error: new Error('Database connection error. Please ensure your internet is stable and your database credentials are correct.') }
+    }
+    
+    return { error: new Error('Signup successful! Please check your email to confirm your account before signing in.') }
   }
 
   const user = await ensureUserProfile(prisma, {

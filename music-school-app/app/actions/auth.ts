@@ -7,8 +7,6 @@ import { prisma } from '@/lib/prisma'
 import { signUpWithSupabaseAndProfile } from '@/lib/auth'
 
 export async function signUp(formData: FormData) {
-  const supabase = await createClient()
-
   const email     = formData.get('email') as string
   const password  = formData.get('password') as string
   const firstName = formData.get('firstName') as string
@@ -45,7 +43,9 @@ export async function signUp(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/portal')
+  
+  // New users should go to registration to complete their profile/enrollment
+  redirect('/registration')
 }
 
 export async function signIn(formData: FormData) {
@@ -57,25 +57,21 @@ export async function signIn(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
-    // Map Supabase errors to user-friendly messages
     if (error.message.toLowerCase().includes('invalid login credentials') || 
         error.message.toLowerCase().includes('email not confirmed')) {
       return { error: 'Invalid email or password. Please try again.' }
     }
-    if (error.message.toLowerCase().includes('user not found')) {
-      return { error: 'No account found with this email. Please sign up.' }
-    }
     return { error: 'Unable to sign in. Please try again.' }
   }
 
-  // Fetch user role and redirect accordingly
+  // Fetch user role and profile status
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { role: true }
+    include: { student: true, instructor: true }
   })
 
   if (!user) {
-    // User authenticated with Supabase but the DB profile is not yet created.
+    // User exists in Supabase but not in Prisma (should not happen with refactor, but for safety)
     redirect('/registration')
   }
 
@@ -83,6 +79,11 @@ export async function signIn(formData: FormData) {
 
   if (user.role === 'ADMIN') redirect('/admin')
   else if (user.role === 'INSTRUCTOR') redirect('/instructor')
+  else if (user.role === 'STUDENT') {
+    // If student has no profile or enrollment, they might need registration
+    // For now, portal handles "no enrollment" state
+    redirect('/portal')
+  }
   else redirect('/portal')
 }
 

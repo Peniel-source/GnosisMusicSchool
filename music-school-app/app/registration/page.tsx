@@ -25,19 +25,28 @@ export default async function RegistrationPage() {
     isAuthenticated = true
     currentEmail = user.email ?? undefined
 
-    const dbUser = await prisma.user.findUnique({
-      where: { supabaseUid: user.id },
-      include: { student: true }
-    })
-
-    if (dbUser?.student) {
-      const enrollment = await prisma.enrollment.findFirst({
-        where: { studentId: dbUser.student.id },
-        orderBy: { createdAt: 'desc' }
+    try {
+      const dbUser = await prisma.user.findUnique({
+        where: { supabaseUid: user.id },
+        include: { student: true }
       })
-      if (enrollment) {
-        hasEnrollment = true
+
+      if (dbUser?.student) {
+        const enrollment = await prisma.enrollment.findFirst({
+          where: { studentId: dbUser.student.id },
+          orderBy: { createdAt: 'desc' }
+        })
+        if (enrollment) {
+          hasEnrollment = true
+        }
       }
+    } catch (dbErr) {
+      if (dbErr instanceof Error && (dbErr as any).digest?.includes('NEXT_REDIRECT')) {
+        throw dbErr
+      }
+      console.error('Registration page user check error:', dbErr)
+      // We continue as "not having enrollment" so they can at least see the form,
+      // though submission might fail later if the DB stays down.
     }
   }
 

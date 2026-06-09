@@ -1,14 +1,51 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target, Clock, AlertCircle } from "lucide-react";
+import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
-import { submitEnrollment, initiateEnrollment, completeEnrollment, cancelUnconfirmedSignup } from "@/app/actions/enrollment";
+import { submitEnrollment } from "@/app/actions/enrollment";
 
 type Instrument = { id: string; name: string };
+
+type RegistrationFormValues = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  guardianFirstName: string;
+  guardianLastName: string;
+  guardianEmail: string;
+  guardianPhone: string;
+  instrumentId: string;
+  instrumentName: string;
+  plan: string;
+  mode: string;
+  experience: string;
+  goals: string[];
+  notes: string;
+};
+
+const createInitialForm = (currentEmail = ""): RegistrationFormValues => ({
+  firstName: "",
+  lastName: "",
+  email: currentEmail,
+  phone: "",
+  dateOfBirth: "",
+  guardianFirstName: "",
+  guardianLastName: "",
+  guardianEmail: "",
+  guardianPhone: "",
+  instrumentId: "",
+  instrumentName: "",
+  plan: "",
+  mode: "",
+  experience: "",
+  goals: [],
+  notes: "",
+});
 
 const goals = [
   "Learn for fun", "Play at events / recitals",
@@ -33,14 +70,6 @@ const MODES = [
   { value: "ONLINE",       label: "Online",          desc: "Via Zoom or Google Meet" },
 ];
 
-const CONFIRMATION_SECS = 120;
-
-function fmt(secs: number) {
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
-
 export default function RegistrationForm({
   instruments,
   isAuthenticated = false,
@@ -53,166 +82,79 @@ export default function RegistrationForm({
   const router = useRouter();
 
   const [step, setStep]       = useState(0);
-  const [done, setDone]       = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
-  const [isMinor, setIsMinor] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  // Email-confirmation flow states
-  const [pendingConfirmation, setPendingConfirmation] = useState(false);
-  const [emailConfirmed, setEmailConfirmed]           = useState(false);
-  const [expired, setExpired]                         = useState(false);
-  const [supabaseUid, setSupabaseUid]                 = useState<string | null>(null);
-  const [countdown, setCountdown]                     = useState(CONFIRMATION_SECS);
-  const [enrollmentComplete, setEnrollmentComplete]   = useState(false);
+  const [form, setForm] = useState<RegistrationFormValues>(() => {
+    const initial = createInitialForm(currentEmail);
 
-  const [form, setForm] = useState({
-    firstName: "", lastName: "", email: currentEmail ?? "", phone: "",
-    dateOfBirth: "",
-    password: "", passwordConfirm: "",
-    guardianFirstName: "", guardianLastName: "",
-    guardianEmail: "", guardianPhone: "",
-    instrumentId: "", instrumentName: "",
-    plan: "", mode: "",
-    experience: "", goals: [] as string[], notes: "",
+    if (typeof window === "undefined") {
+      return initial;
+    }
+
+    const saved = localStorage.getItem("enrollment_form");
+    if (!saved) {
+      return initial;
+    }
+
+    try {
+      const parsed = JSON.parse(saved) as Partial<RegistrationFormValues>;
+      return { ...initial, ...parsed, email: currentEmail ?? parsed.email ?? initial.email };
+    } catch (e) {
+      console.error("Failed to parse saved form", e);
+      return initial;
+    }
   });
 
-  useEffect(() => {
-    if (currentEmail) setForm((prev) => ({ ...prev, email: currentEmail }));
-  }, [currentEmail]);
-
-  // ── Countdown ticker ──────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!pendingConfirmation || emailConfirmed || expired) return;
-    if (countdown <= 0) {
-      if (supabaseUid) cancelUnconfirmedSignup(supabaseUid).finally(() => setExpired(true));
-      else setExpired(true);
-      return;
+  const isMinor = useMemo(() => {
+    if (!form.dateOfBirth) {
+      return false;
     }
-    const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [countdown, pendingConfirmation, emailConfirmed, expired, supabaseUid]);
 
-  // ── Detect email confirmation via Supabase auth state change ─────────────
-  // Fires when the user clicks the confirmation link in any tab in the browser.
-  // We match session.user.id === supabaseUid so a stale session from a previous
-  // login doesn't immediately skip the countdown (onAuthStateChange fires
-  // SIGNED_IN with the existing session on first subscribe).
+    const dob = new Date(form.dateOfBirth);
+    const age = Math.floor((Date.now() - dob.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+    return age < 18;
+  }, [form.dateOfBirth]);
+
   useEffect(() => {
-    if (!pendingConfirmation || emailConfirmed || expired || !supabaseUid) return;
-    const supabase = createSupabaseClient();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session?.user?.id === supabaseUid) {
-        setEmailConfirmed(true);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [pendingConfirmation, supabaseUid, emailConfirmed, expired]);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("enrollment_form", JSON.stringify(form));
+    }
+  }, [form]);
 
-  function update(field: string, value: string | string[]) {
-    setForm((p) => ({ ...p, [field]: value }));
+  const emailValue = currentEmail ?? form.email;
+
+  function update(field: keyof RegistrationFormValues, value: string | string[]) {
+    setForm((prev: RegistrationFormValues) => ({
+      ...prev,
+      [field]: value,
+    } as RegistrationFormValues));
   }
 
   function toggleGoal(g: string) {
-    setForm((p) => ({
-      ...p,
-      goals: p.goals.includes(g) ? p.goals.filter((x) => x !== g) : [...p.goals, g],
+    setForm((prev: RegistrationFormValues) => ({
+      ...prev,
+      goals: prev.goals.includes(g)
+        ? prev.goals.filter((x: string) => x !== g)
+        : [...prev.goals, g],
     }));
   }
 
   function handleDobChange(value: string) {
     update("dateOfBirth", value);
-    const age = Math.floor((Date.now() - new Date(value).getTime()) / (1000 * 60 * 60 * 24 * 365.25));
-    setIsMinor(age < 18);
   }
 
   function next() { setStep((s) => Math.min(s + 1, 2)); }
-
-  function handleContinue() { next(); }
-
-  // ── Auto-initiate account creation when step 2 is reached ────────────────
-  // Runs once when the user arrives on the Confirm step. For authenticated
-  // users there's nothing to do here — they submit directly.
-  useEffect(() => {
-    if (step !== 2 || isAuthenticated || pendingConfirmation) return;
-
-    let cancelled = false;
-
-    async function initiate() {
-      setLoading(true);
-      setError(null);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      const result = await initiateEnrollment(buildFormData());
-      if (cancelled) return;
-      setLoading(false);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((result as any)?.error) {
-        setError((result as any).error);
-        return;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((result as any)?.supabaseUid) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setSupabaseUid((result as any).supabaseUid);
-        setPendingConfirmation(true);
-        setCountdown(CONFIRMATION_SECS);
-      }
-    }
-
-    initiate();
-    return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
-
-  function back() {
-    setError(null);
-    if (pendingConfirmation && !expired) {
-      // Reset pending state and go back to step 1 to re-trigger account creation
-      setPendingConfirmation(false);
-      setEmailConfirmed(false);
-      setCountdown(CONFIRMATION_SECS);
-      setSupabaseUid(null);
-      setStep(1);
-    } else {
-      setStep((s) => Math.max(s - 1, 0));
-    }
-  }
-
-  function resetAll() {
-    setStep(0);
-    setDone(false);
-    setLoading(false);
-    setError(null);
-    setIsMinor(false);
-    setPendingConfirmation(false);
-    setEmailConfirmed(false);
-    setExpired(false);
-    setSupabaseUid(null);
-    setCountdown(CONFIRMATION_SECS);
-    setEnrollmentComplete(false);
-    setForm({
-      firstName: "", lastName: "", email: currentEmail ?? "", phone: "",
-      dateOfBirth: "",
-      password: "", passwordConfirm: "",
-      guardianFirstName: "", guardianLastName: "",
-      guardianEmail: "", guardianPhone: "",
-      instrumentId: "", instrumentName: "",
-      plan: "", mode: "",
-      experience: "", goals: [],  notes: "",
-    });
-  }
+  function back() { setStep((s) => Math.max(s - 1, 0)); }
 
   function buildFormData() {
     const fd = new FormData();
     fd.append("firstName",         form.firstName);
     fd.append("lastName",          form.lastName);
-    fd.append("email",             form.email);
+    fd.append("email",             emailValue);
     fd.append("phone",             form.phone);
     fd.append("dateOfBirth",       form.dateOfBirth);
-    if (!isAuthenticated) {
-      fd.append("password",        form.password);
-      fd.append("passwordConfirm", form.passwordConfirm);
-    }
     fd.append("instrumentId",      form.instrumentId);
     fd.append("plan",              form.plan);
     fd.append("mode",              form.mode);
@@ -220,125 +162,34 @@ export default function RegistrationForm({
     fd.append("guardianLastName",  form.guardianLastName);
     fd.append("guardianEmail",     form.guardianEmail);
     fd.append("guardianPhone",     form.guardianPhone);
+    fd.append("experience",        form.experience);
+    fd.append("goals",             JSON.stringify(form.goals));
+    fd.append("notes",              form.notes);
     return fd;
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (step < 2) return;
-    if (pendingConfirmation && !emailConfirmed) return;
+    if (!isAuthenticated) {
+      router.push("/signup?returnTo=/registration");
+      return;
+    }
 
     setLoading(true);
     setError(null);
+    setFieldErrors({});
 
-    // ── New user: email confirmed → create DB records → go to portal ──────
-    if (emailConfirmed && supabaseUid) {
-      const result = await completeEnrollment(buildFormData(), supabaseUid);
-      if ((result as any)?.error) {
-        setError((result as any).error);
-        setLoading(false);
-      } else {
-        // Redirect straight to portal after email confirmation and record creation
-        window.location.href = "/portal";
-      }
-      return;
+    const result = await submitEnrollment(buildFormData());
+
+    if (result?.error) {
+      setError(result.error);
+      if (result.fields) setFieldErrors(result.fields);
+      setLoading(false);
+    } else {
+      localStorage.removeItem("enrollment_form");
+      // Success is handled by redirect in server action
     }
-
-    // ── Authenticated user: submit enrollment directly ────────────────────
-    if (isAuthenticated) {
-      const result = await (isAuthenticated ? submitEnrollment(formData) : initiateEnrollment(formData));
-
-      if (result?.error) {
-        setError(result.error);
-        setLoading(false);
-      } else {
-        // Redirect straight to portal for authenticated users
-        window.location.href = "/portal";
-      }
-      return;
-    }
-  }
-
-  // ── Expired screen ────────────────────────────────────────────────────────
-  if (expired) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center pt-20 px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-lg"
-        >
-          <div className="w-20 h-20 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-6">
-            <Clock className="w-10 h-10 text-red-500" />
-          </div>
-          <h2 className="font-heading font-black text-4xl text-foreground mb-4">Confirmation Expired</h2>
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            The 2-minute confirmation window passed without a response. Your registration attempt
-            has been cleared. Please start again — it only takes a moment.
-          </p>
-          <button
-            onClick={resetAll}
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-          >
-            Start Registration Again <ArrowRight className="w-4 h-4" />
-          </button>
-        </motion.div>
-      </div>
-    );
-  }
-
-  // ── Enrollment complete (new user after confirmation) ─────────────────────
-  if (enrollmentComplete) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center pt-20 px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-lg"
-        >
-          <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-6 teal-glow">
-            <CheckCircle2 className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="font-heading font-black text-4xl text-foreground mb-4">You&apos;re Enrolled!</h2>
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            Your enrollment has been received. Log in to access your student portal and track your progress.
-          </p>
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-          >
-            Log In to Portal <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-      </div>
-    );
-  }
-
-  // ── Authenticated success ─────────────────────────────────────────────────
-  if (done) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center pt-20 px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-lg"
-        >
-          <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-6 teal-glow">
-            <CheckCircle2 className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="font-heading font-black text-4xl text-foreground mb-4">Enrollment Submitted!</h2>
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            Your enrollment has been received. Our team will review it and contact you soon.
-          </p>
-          <Link
-            href="/portal"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-          >
-            Go to Portal <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-      </div>
-    );
   }
 
   return (
@@ -348,15 +199,13 @@ export default function RegistrationForm({
         {/* Header */}
         <div className="text-center mb-10">
           <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-4">
-            {isAuthenticated ? "Complete Your Enrollment" : "Book Intro Lesson — GH₵47"}
+            Book Intro Lesson — GH₵47
           </span>
           <h1 className="font-heading font-black text-4xl text-foreground mb-2">
-            {isAuthenticated ? "Tell Us About Your Musical Goals" : "Start Your Journey"}
+            Start Your Journey
           </h1>
           <p className="text-muted-foreground">
-            {isAuthenticated
-              ? "Let's match you with the perfect instructor for your goals."
-              : "Complete the form below and we'll match you with the perfect instructor."}
+            Complete the form below and we&apos;ll match you with the perfect instructor.
           </p>
         </div>
 
@@ -406,22 +255,15 @@ export default function RegistrationForm({
                   {isAuthenticated ? (
                     <div>
                       <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Email Address</label>
-                      <input type="email" value={form.email} disabled
+                      <input type="email" value={emailValue} disabled
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none transition-colors" />
                       <p className="text-xs text-muted-foreground mt-2">You are logged in with this email.</p>
                     </div>
                   ) : (
-                    <Field label="Email Address *" name="email" type="email" value={form.email} onChange={(v) => update("email", v)} placeholder="jane@example.com" required />
+                    <Field label="Email Address *" name="email" type="email" value={emailValue} onChange={(v) => update("email", v)} placeholder="jane@example.com" required />
                   )}
 
                   <Field label="Phone Number *" name="phone" type="tel" value={form.phone} onChange={(v) => update("phone", v)} placeholder="026 000 0000" required />
-
-                  {!isAuthenticated && (
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <Field label="Password *"         name="password"        type="password" value={form.password}        onChange={(v) => update("password", v)}        placeholder="At least 6 characters" required />
-                      <Field label="Confirm Password *" name="passwordConfirm" type="password" value={form.passwordConfirm} onChange={(v) => update("passwordConfirm", v)} placeholder="Repeat your password"    required />
-                    </div>
-                  )}
 
                   <div>
                     <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Date of Birth *</label>
@@ -532,10 +374,19 @@ export default function RegistrationForm({
                     <h2 className="font-heading font-bold text-xl text-foreground">Confirm Your Details</h2>
                   </div>
 
+                  {!isAuthenticated && (
+                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3 text-sm text-amber-600">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <div>
+                        You&apos;ll be asked to create an account after clicking &quot;Continue to Checkout&quot;.
+                      </div>
+                    </div>
+                  )}
+
                   <div className="bg-background border border-border rounded-xl p-5 space-y-3">
                     {[
                       { label: "Name",         value: `${form.firstName} ${form.lastName}` },
-                      { label: "Email",         value: form.email },
+                      { label: "Email",         value: emailValue },
                       { label: "Phone",         value: form.phone || "—" },
                       { label: "Date of Birth", value: form.dateOfBirth || "—" },
                       { label: "Instrument",    value: form.instrumentName || "—" },
@@ -559,42 +410,21 @@ export default function RegistrationForm({
                     <p className="text-xs text-muted-foreground">Credit applied toward first membership month if you join.</p>
                   </div>
 
-                  {/* Email confirmation pending */}
-                  {pendingConfirmation && !emailConfirmed && (
-                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-5 space-y-3">
-                      <div className="flex items-start gap-3">
-                        <Clock className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-amber-600 text-sm">Check your inbox at <span className="font-bold">{form.email}</span></p>
-                          <p className="text-amber-600/80 text-xs mt-1">Click the confirmation link in the email. This page will update automatically once confirmed.</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between bg-amber-500/10 rounded-lg px-4 py-2">
-                        <span className="text-xs text-amber-600 font-medium">Time remaining</span>
-                        <span className={`font-mono font-bold text-lg ${countdown <= 30 ? "text-red-500" : "text-amber-600"}`}>
-                          {fmt(countdown)}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Email confirmed */}
-                  {emailConfirmed && (
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 flex items-center gap-3">
-                      <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-green-600 text-sm">Email confirmed!</p>
-                        <p className="text-green-600/80 text-xs mt-0.5">Click &quot;Complete Enrollment&quot; below to finish.</p>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Error */}
                   {error && (
                     <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-start gap-3 text-sm text-red-400">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <div>
-                        {error}
+                      <div className="flex-1">
+                        <p className="font-bold mb-1">{error}</p>
+                        {Object.keys(fieldErrors).length > 0 && (
+                          <ul className="list-disc list-inside space-y-0.5 opacity-90">
+                            {Object.entries(fieldErrors).map(([field, messages]) => (
+                              <li key={field}>
+                                <span className="capitalize">{field.replace(/([A-Z])/g, ' $1')}</span>: {messages.join(', ')}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         {error.toLowerCase().includes("already") && (
                           <div className="mt-2">
                             <Link href="/login" className="text-primary font-bold hover:underline underline-offset-4">Log in to your account →</Link>
@@ -616,40 +446,25 @@ export default function RegistrationForm({
 
             {/* Navigation */}
             <div className="flex justify-between items-center mt-8 pt-6 border-t border-border">
-              <button type="button" onClick={back} disabled={step === 0 && !pendingConfirmation}
+              <button type="button" onClick={back} disabled={step === 0}
                 className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-colors">
                 <ArrowLeft className="w-4 h-4" />
-                {pendingConfirmation && !emailConfirmed ? "Edit Details" : "Back"}
+                Back
               </button>
 
               {step < 2 ? (
-                <button type="button" onClick={handleContinue} disabled={loading}
+                <button type="button" onClick={next} disabled={loading}
                   className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed">
                   <>Continue <ArrowRight className="w-4 h-4" /></>
                 </button>
-              ) : !isAuthenticated && !pendingConfirmation && !emailConfirmed && loading ? (
-                // Step 2 is creating the account + sending email
-                <button type="button" disabled
-                  className="inline-flex items-center gap-2 bg-primary/20 text-primary font-bold px-6 py-2.5 rounded-full text-sm cursor-not-allowed opacity-80">
-                  <Clock className="w-4 h-4 animate-spin" /> Sending confirmation…
-                </button>
-              ) : !isAuthenticated && pendingConfirmation && !emailConfirmed ? (
-                // New user waiting for email confirmation
-                <button type="button" disabled
-                  className="inline-flex items-center gap-2 bg-amber-500/20 text-amber-600 font-bold px-6 py-2.5 rounded-full text-sm cursor-not-allowed opacity-80">
-                  <Clock className="w-4 h-4" /> Awaiting confirmation… {fmt(countdown)}
-                </button>
-              ) : !isAuthenticated && emailConfirmed ? (
-                // New user confirmed — complete enrollment
-                <button type="submit" disabled={loading}
-                  className="inline-flex items-center gap-2 bg-green-600 text-white font-bold px-6 py-2.5 rounded-full hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed">
-                  {loading ? "Completing…" : <> Complete Enrollment <CheckCircle2 className="w-4 h-4" /> </>}
-                </button>
               ) : (
-                // Authenticated user — direct submit
                 <button type="submit" disabled={loading}
                   className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed">
-                  {loading ? "Submitting…" : <> Book My Intro — GH₵47 <CheckCircle2 className="w-4 h-4" /> </>}
+                  {loading ? "Submitting…" : (
+                    isAuthenticated 
+                      ? <> Book My Intro — GH₵47 <CheckCircle2 className="w-4 h-4" /> </>
+                      : <> Continue to Signup <ArrowRight className="w-4 h-4" /> </>
+                  )}
                 </button>
               )}
             </div>
