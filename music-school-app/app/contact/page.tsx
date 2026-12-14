@@ -2,20 +2,35 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
+import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [botField, setBotField] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    setError(null);
+    try {
+      await submitNetlifyForm("contact", { ...form, "bot-field": botField });
+      setSubmitted(true);
+    } catch {
+      setError(
+        `Sorry, your message couldn't be sent. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -68,12 +83,19 @@ export default function ContactPage() {
                   <CheckCircle2 className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="font-heading font-bold text-2xl text-foreground mb-3">Message Sent!</h3>
-                <p className="text-muted-foreground">Thanks for reaching out. We&apos;ll get back to you within one business day.</p>
+                <p className="text-muted-foreground">Thanks for reaching out. We&apos;ve received your message and will get back to you within one business day.</p>
               </div>
             ) : (
               <>
                 <h2 className="font-heading font-bold text-2xl text-foreground mb-6">Send Us a Message</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Honeypot for spam bots. Real visitors never see or fill this. */}
+                  <p className="hidden" aria-hidden="true">
+                    <label>
+                      Don&apos;t fill this out:{" "}
+                      <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(e) => setBotField(e.target.value)} />
+                    </label>
+                  </p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
@@ -98,7 +120,7 @@ export default function ContactPage() {
                         name="phone"
                         value={form.phone}
                         onChange={handleChange}
-                        placeholder="+1 (555) 000-0000"
+                        placeholder="026 000 0000"
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors"
                       />
                     </div>
@@ -131,11 +153,22 @@ export default function ContactPage() {
                       className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors resize-none"
                     />
                   </div>
+                  {error && (
+                    <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <span>{error}</span>
+                    </div>
+                  )}
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold py-3.5 rounded-xl teal-glow hover:opacity-90 transition-all"
+                    disabled={sending}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold py-3.5 rounded-xl teal-glow hover:opacity-90 transition-all disabled:opacity-60 disabled:pointer-events-none"
                   >
-                    Send Message <Send className="w-4 h-4" />
+                    {sending ? (
+                      <>Sending… <Loader2 className="w-4 h-4 animate-spin" /></>
+                    ) : (
+                      <>Send Message <Send className="w-4 h-4" /></>
+                    )}
                   </button>
                 </form>
               </>
