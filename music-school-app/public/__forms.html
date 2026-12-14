@@ -2,7 +2,7 @@
 <!--
   Netlify Forms registry. Netlify scans this static file at deploy time to
   learn which forms and fields exist. The real forms live in
-  app/registration and app/contact and POST here with fetch().
+  app/registration, app/contact and app/book and POST here with fetch().
   If you add or rename a field in those pages, add it here too, or Netlify
   will drop it from the submission.
 -->
@@ -29,6 +29,22 @@
       <input name="email" type="email" />
       <input name="phone" />
       <textarea name="message"></textarea>
+    </form>
+    <form name="trial-booking" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="trial-booking" />
+      <input name="bot-field" />
+      <input name="instrument" />
+      <input name="instructor" />
+      <input name="preferredDate" />
+      <input name="preferredTime" />
+      <input name="alternativeTime" />
+      <input name="name" />
+      <input name="studentName" />
+      <input name="phone" />
+      <input name="email" type="email" />
+      <input name="age" />
+      <input name="experience" />
+      <textarea name="notes"></textarea>
     </form>
   </body>
 </html>
