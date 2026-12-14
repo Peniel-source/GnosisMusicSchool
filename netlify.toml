@@ -1,0 +1,14 @@
+# The Next.js app lives in music-school-app/. Without this file Netlify builds
+# from the repo root, finds no app, and publishes an empty site (404s).
+[build]
+  base = "music-school-app"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  TMP = "./tmp"
+  TEMP = "./tmp"
+  NEXT_OTEL_FETCH_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
