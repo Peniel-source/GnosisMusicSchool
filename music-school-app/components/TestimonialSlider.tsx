@@ -2,61 +2,24 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Star, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { testimonials } from "@/lib/testimonials";
 
-interface Testimonial {
-  id: number;
-  name: string;
-  rating: number;
-  date: string;
-  text: string;
-  role: string;
-  initials: string;
-  color: string;
-}
-
-const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    name: "Kojo Mensah",
-    rating: 5,
-    date: "2 weeks ago",
-    text: "My son has been taking piano lessons here for 6 months. The progress he's made is unbelievable. The instructors don't just teach notes; they teach the soul of the music. Highly recommend Gnosis!",
-    role: "Parent",
-    initials: "KM",
-    color: "from-blue-500 to-cyan-400",
-  },
-  {
-    id: 2,
-    name: "Abena Appiah",
-    rating: 5,
-    date: "1 month ago",
-    text: "As an adult beginner, I was nervous about starting guitar. Dr. Reyes made me feel so comfortable. The environment is professional yet extremely welcoming. GH₵50 for an intro lesson is a steal.",
-    role: "Adult Student",
-    initials: "AA",
-    color: "from-purple-500 to-pink-400",
-  },
-  {
-    id: 3,
-    name: "Emmanuel Tetteh",
-    rating: 5,
-    date: "3 months ago",
-    text: "The recording studio sessions are a game changer. I've learned more about music production here in 3 months than I did in 3 years of self-teaching. Best music school in the city, hands down.",
-    role: "Production Student",
-    initials: "ET",
-    color: "from-orange-500 to-amber-400",
-  },
-  {
-    id: 4,
-    name: "Naa Ayeley",
-    rating: 5,
-    date: "5 days ago",
-    text: "The Gnosis method is unique. They focus on fundamentals while keeping it fun. My daughter actually looks forward to her violin practice now. It's transformed our home!",
-    role: "Parent",
-    initials: "NA",
-    color: "from-emerald-500 to-teal-400",
-  },
+const COLORS = [
+  "from-blue-500 to-cyan-400",
+  "from-purple-500 to-pink-400",
+  "from-orange-500 to-amber-400",
+  "from-emerald-500 to-teal-400",
 ];
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export default function TestimonialSlider() {
   const [index, setIndex] = useState(0);
@@ -73,9 +36,16 @@ export default function TestimonialSlider() {
   };
 
   useEffect(() => {
+    if (testimonials.length < 2) return;
     const timer = setInterval(next, 8000);
     return () => clearInterval(timer);
   }, []);
+
+  if (testimonials.length === 0) return null;
+
+  const average =
+    testimonials.reduce((sum, t) => sum + t.rating, 0) / testimonials.length;
+  const current = testimonials[index];
 
   const variants = {
     enter: (direction: number) => ({
@@ -102,7 +72,7 @@ export default function TestimonialSlider() {
             {[...Array(5)].map((_, i) => (
               <Star key={i} className="w-5 h-5 fill-primary text-primary" />
             ))}
-            <span className="ml-2 font-bold text-foreground">4.9 / 5.0</span>
+            <span className="ml-2 font-bold text-foreground">{average.toFixed(1)} / 5.0</span>
           </div>
           <h2 className="font-heading font-bold text-3xl text-foreground">What Our Community Says</h2>
         </div>
@@ -142,28 +112,29 @@ export default function TestimonialSlider() {
             <div className="bg-surface border border-border rounded-3xl p-8 md:p-10 shadow-sm h-full flex flex-col justify-center">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex items-center gap-4">
-                  <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${testimonials[index].color} flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
-                    {testimonials[index].initials}
+                  <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${COLORS[index % COLORS.length]} flex items-center justify-center text-white font-bold text-xl shadow-lg`}>
+                    {initials(current.name)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-lg text-foreground">{testimonials[index].name}</h3>
-                      <div className="flex items-center gap-1 text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-primary/20">
-                        <CheckCircle2 className="w-2.5 h-2.5" />
-                        Verified
-                      </div>
+                      <h3 className="font-bold text-lg text-foreground">{current.name}</h3>
+                      {current.source && (
+                        <div className="flex items-center gap-1 text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-primary/20">
+                          {current.source}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-sm text-muted-foreground">{testimonials[index].role} • {testimonials[index].date}</p>
+                    <p className="text-sm text-muted-foreground">{current.role} • {current.date}</p>
                   </div>
                 </div>
                 <div className="hidden sm:flex gap-0.5">
-                  {[...Array(testimonials[index].rating)].map((_, i) => (
+                  {[...Array(current.rating)].map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-primary text-primary" />
                   ))}
                 </div>
               </div>
               <p className="text-lg md:text-xl text-foreground leading-relaxed italic">
-                &ldquo;{testimonials[index].text}&rdquo;
+                &ldquo;{current.text}&rdquo;
               </p>
             </div>
           </motion.div>
