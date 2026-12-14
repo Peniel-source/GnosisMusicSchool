@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import PortalOff from "@/components/portal/PortalOff";
+import PortalShell from "@/components/portal/PortalShell";
+import { portalEnabled } from "@/lib/portal/config";
+import { requireAdmin } from "@/lib/portal/auth";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Admin · Gnosis Fundamental Music Academy", robots: { index: false } };
+
+const tabs = [
+  { label: "Overview", href: "/admin" },
+  { label: "Students", href: "/admin/students" },
+  { label: "Lessons & attendance", href: "/admin/lessons" },
+  { label: "Announcements", href: "/admin/announcements" },
+  { label: "Website forms", href: "/admin/forms" },
+];
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!portalEnabled) return <PortalOff />;
+  const { profile } = await requireAdmin();
+  return (
+    <PortalShell title="Admin portal" subtitle={`Signed in as ${profile.full_name || profile.email}`} tabs={tabs} home="/admin">
+      {children}
+    </PortalShell>
+  );
+}
