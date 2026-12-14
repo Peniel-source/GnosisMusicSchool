@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   Mic2,
   Piano,
@@ -33,6 +33,8 @@ import AntigravityTextReveal from "@/components/AntigravityTextReveal";
 import { useMousePosition } from "@/lib/hooks/use-mouse-position";
 import ParallaxWrapper from "@/components/ParallaxWrapper";
 import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
+import ScrollPiano from "@/components/ScrollPiano";
+import GuitarStrings from "@/components/GuitarStrings";
 import { blogPosts } from "@/lib/blog";
 import { instrumentToSlug } from "@/lib/roadmap";
 import { useRouter } from "next/navigation";
@@ -130,6 +132,13 @@ export default function HomePage() {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroY = useTransform(heroProgress, [0, 1], [0, 140]);
+  const heroOpacity = useTransform(heroProgress, [0, 0.75], [1, 0]);
+  const heroScale = useTransform(heroProgress, [0, 1], [1, 0.94]);
+  const heroBgScale = useTransform(heroProgress, [0, 1], [1, 1.12]);
 
   return (
     <>
@@ -144,8 +153,8 @@ export default function HomePage() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 z-0">
+      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <motion.div className="absolute inset-0 z-0" style={reduceMotion ? undefined : { scale: heroBgScale }}>
           <Image
             src="/hero-bg.jpeg"
             alt="Music Studio"
@@ -154,9 +163,9 @@ export default function HomePage() {
             sizes="100vw"
             className="object-cover opacity-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/40 dark:from-background/80 dark:via-background/20 dark:to-background/80" />
-          <div className="absolute inset-0 bg-background/5 dark:bg-background/20" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-background/85 via-background/60 to-background dark:from-background/80 dark:via-background/20 dark:to-background/80" />
+          <div className="absolute inset-0 bg-background/10 dark:bg-background/20" />
+        </motion.div>
 
         <div className="absolute inset-0 pointer-events-none z-10 opacity-0 dark:opacity-100">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] rounded-full bg-primary/10 blur-[120px]" />
@@ -178,7 +187,10 @@ export default function HomePage() {
           </div>
         ))}
 
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <motion.div
+          className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
+          style={reduceMotion ? undefined : { y: heroY, opacity: heroOpacity, scale: heroScale }}
+        >
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
               Enrolling Now · Ages 6 and Above
@@ -204,7 +216,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-lg sm:text-xl text--foreground max-w-2xl mx-auto mb-10 leading-relaxed"
+            className="text-lg sm:text-xl text-foreground/80 max-w-2xl mx-auto mb-10 leading-relaxed"
           >
             Private lessons, group workshops, and live performances for kids, teens, and adults.
             Start your musical journey with a single intro lesson.
@@ -243,7 +255,7 @@ export default function HomePage() {
               </span>
             ))}
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
           animate={{ y: [0, 8, 0] }}
@@ -333,6 +345,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Scroll-driven piano: the student journey ── */}
+      <ScrollPiano />
+
       {/* ── Instruments Grid ── */}
       <SectionWrapper variant="surface" id="instruments">
         <motion.div
@@ -361,6 +376,8 @@ export default function HomePage() {
           </AnimeReveal>
         </ParallaxWrapper>
       </SectionWrapper>
+
+      <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
 
       {/* ── Events ── */}
       <SectionWrapper variant="default" id="events">
@@ -525,6 +542,8 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+
+      <GuitarStrings className="border-y border-border" />
 
       {/* ── CTA Banner ── */}
       <section className="relative py-24 overflow-hidden bg-background">
