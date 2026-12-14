@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
 import AnimatedCounter from "@/components/AnimatedCounter";
-import EventCard from "@/components/EventCard";
+import HomeEvents from "@/components/HomeEvents";
 import dynamic from "next/dynamic";
 import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
@@ -49,30 +49,6 @@ const instruments = [
   { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
   { icon: Music2,       name: "Saxophone",   image: "/instrument-brass.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
   { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
-];
-
-const events = [
-  {
-    title: "Children in Worship",
-    date: "June 2025",
-    location: "Gnosis Music School, Teshie",
-    type: "Annual Performance",
-    description: "Our beloved annual showcase where students exhibit the skills they have developed — a celebration of musical growth, faith, and community.",
-  },
-  {
-    title: "Carol Service",
-    date: "December 2025",
-    location: "Gnosis Music School, Teshie",
-    type: "Annual Performance",
-    description: "A beautiful year-end celebration where students from all classes come together to perform carols and seasonal pieces for family and the wider community.",
-  },
-  {
-    title: "Periodic Workshops",
-    date: "Throughout the Year",
-    location: "Gnosis Music School, Teshie",
-    type: "Workshop",
-    description: "Students have the opportunity to interact and learn alongside experienced musicians in our regular workshops — gaining real-world insight and inspiration.",
-  },
 ];
 
 const whyUs = [
@@ -223,26 +199,8 @@ export default function HomePage() {
 
       <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
 
-      {/* ── Events ── */}
-      <SectionWrapper variant="default" id="events">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Upcoming Events" />
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">Recitals, workshops, open mics — life at Gnosis is always in rhythm.</p>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {events.map((event, i) => (
-            <EventCard key={event.title} {...event} index={i} />
-          ))}
-        </div>
-      </SectionWrapper>
+      {/* ── Events (data in lib/events.ts) ── */}
+      <HomeEvents />
 
       {/* ── Instructors Slider ── */}
       <section className="bg-surface py-20 border-y border-border">

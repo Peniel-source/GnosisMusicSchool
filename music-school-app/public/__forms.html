@@ -2,7 +2,7 @@
 <!--
   Netlify Forms registry. Netlify scans this static file at deploy time to
   learn which forms and fields exist. The real forms live in
-  app/registration, app/contact and app/book and POST here with fetch().
+  app/registration, app/contact, app/book and app/events/[slug] and POST here with fetch().
   If you add or rename a field in those pages, add it here too, or Netlify
   will drop it from the submission.
 -->
@@ -44,6 +44,19 @@
       <input name="email" type="email" />
       <input name="age" />
       <input name="experience" />
+      <textarea name="notes"></textarea>
+    </form>
+
+    <form name="event-rsvp" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="event-rsvp" />
+      <input name="bot-field" />
+      <input name="event" />
+      <input name="eventDate" />
+      <input name="rsvpType" />
+      <input name="name" />
+      <input name="phone" />
+      <input name="email" type="email" />
+      <input name="guests" />
       <textarea name="notes"></textarea>
     </form>
   </body>
