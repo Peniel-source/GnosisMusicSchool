@@ -90,7 +90,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "At Gnosis, our Special Class programme (ages 6–10) is specifically designed for this transitional phase — bridging play and formal instruction in a way that feels joyful and natural. Book a free intro session to see how your child responds.",
+        text: "At Gnosis, our Special Class programme (ages 6–12) is specifically designed for this transitional phase — bridging play and formal instruction in a way that feels joyful and natural. Book a GH₵50 intro lesson to see how your child responds.",
       },
     ],
   },
