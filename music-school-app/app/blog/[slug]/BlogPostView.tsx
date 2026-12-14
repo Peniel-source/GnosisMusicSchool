@@ -288,10 +288,10 @@ export default function BlogPostView({ slug }: { slug: string }) {
         >
           <p className="text-muted-foreground mb-2 text-sm uppercase tracking-widest font-semibold">Ready to start?</p>
           <h2 className="font-heading font-bold text-3xl text-foreground mb-6">
-            Book Your GH₵47 Intro Lesson
+            Book Your GH₵50 Intro Lesson
           </h2>
           <Link
-            href="/registration"
+            href="/book"
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-full teal-glow hover:opacity-90 transition-all"
           >
             Enrol Now <ArrowRight className="w-4 h-4" />

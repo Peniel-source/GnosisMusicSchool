@@ -78,10 +78,10 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link
-              href="/registration"
+              href="/book"
               className="hidden sm:inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-teal-light transition-colors duration-200 teal-glow"
             >
-              Book Intro — GH₵47
+              Book Intro — GH₵50
             </Link>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
@@ -128,11 +128,11 @@ export default function Navbar() {
                 className="mt-4"
               >
                 <Link
-                  href="/registration"
+                  href="/book"
                   onClick={() => setMenuOpen(false)}
                   className="block w-full text-center bg-primary text-primary-foreground font-semibold py-3 rounded-full teal-glow"
                 >
-                  Book Intro Lesson — GH₵47
+                  Book Intro Lesson — GH₵50
                 </Link>
               </motion.div>
             </nav>

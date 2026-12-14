@@ -31,7 +31,7 @@ const testimonials: Testimonial[] = [
     name: "Abena Appiah",
     rating: 5,
     date: "1 month ago",
-    text: "As an adult beginner, I was nervous about starting guitar. Dr. Reyes made me feel so comfortable. The environment is professional yet extremely welcoming. GH₵47 for an intro lesson is a steal.",
+    text: "As an adult beginner, I was nervous about starting guitar. Dr. Reyes made me feel so comfortable. The environment is professional yet extremely welcoming. GH₵50 for an intro lesson is a steal.",
     role: "Adult Student",
     initials: "AA",
     color: "from-purple-500 to-pink-400",
