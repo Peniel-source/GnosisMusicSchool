@@ -1,16 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Mic2,
   Piano,
   Guitar,
   Music2,
   Drum,
-  GraduationCap,
   ArrowRight,
   CheckCircle2,
   Star,
@@ -20,7 +19,6 @@ import {
   Heart,
   Lightbulb,
   CalendarDays,
-  Waves,
 } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
 import AnimatedCounter from "@/components/AnimatedCounter";
@@ -35,11 +33,13 @@ import ParallaxWrapper from "@/components/ParallaxWrapper";
 import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
 import ScrollPiano from "@/components/ScrollPiano";
 import GuitarStrings from "@/components/GuitarStrings";
+import GuitarAssembly from "@/components/GuitarAssembly";
+import Hero from "@/components/Hero";
+import Marquee from "@/components/Marquee";
 import { blogPosts } from "@/lib/blog";
 import { instrumentToSlug } from "@/lib/roadmap";
 import { useRouter } from "next/navigation";
 
-const AnimeWaveform    = dynamic(() => import("@/components/AnimeWaveform"),    { ssr: false });
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
 const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
 const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),{ ssr: false });
@@ -116,15 +116,6 @@ const programs = {
 };
 
 
-const noteSymbols = ["♩", "♪", "♫", "♬", "𝄞", "♭"];
-const notePositions = [
-  { x: "8%", delay: 0, duration: 7 },
-  { x: "22%", delay: 1.5, duration: 9 },
-  { x: "42%", delay: 0.8, duration: 6 },
-  { x: "62%", delay: 2, duration: 8 },
-  { x: "78%", delay: 0.3, duration: 7.5 },
-  { x: "92%", delay: 1.2, duration: 6.5 },
-];
 
 /* ── page ─────────────────────────────────────────────── */
 
@@ -132,13 +123,6 @@ export default function HomePage() {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroY = useTransform(heroProgress, [0, 1], [0, 140]);
-  const heroOpacity = useTransform(heroProgress, [0, 0.75], [1, 0]);
-  const heroScale = useTransform(heroProgress, [0, 1], [1, 0.94]);
-  const heroBgScale = useTransform(heroProgress, [0, 1], [1, 1.12]);
 
   return (
     <>
@@ -153,118 +137,9 @@ export default function HomePage() {
       />
 
       {/* ── Hero ── */}
-      <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-        <motion.div className="absolute inset-0 z-0" style={reduceMotion ? undefined : { scale: heroBgScale }}>
-          <Image
-            src="/hero-bg.jpeg"
-            alt="Music Studio"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover opacity-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/85 via-background/60 to-background dark:from-background/80 dark:via-background/20 dark:to-background/80" />
-          <div className="absolute inset-0 bg-background/10 dark:bg-background/20" />
-        </motion.div>
+      <Hero />
 
-        <div className="absolute inset-0 pointer-events-none z-10 opacity-0 dark:opacity-100">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] rounded-full bg-primary/10 blur-[120px]" />
-          {/* Animejs equalizer waveform — bottom of hero */}
-          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-primary/15 w-full flex justify-center overflow-hidden">
-            <AnimeWaveform bars={28} />
-          </div>
-        </div>
-
-        {notePositions.map((note, i) => (
-          <div key={i} className="absolute bottom-0 select-none pointer-events-none" style={{ left: note.x }}>
-            <motion.span
-              className="text-xl sm:text-3xl text-primary/20 block"
-              animate={{ y: [-10, -150], opacity: [0.15, 0.35, 0] }}
-              transition={{ duration: note.duration, delay: note.delay, repeat: Infinity, ease: "easeOut" }}
-            >
-              {noteSymbols[i % 6]}
-            </motion.span>
-          </div>
-        ))}
-
-        <motion.div
-          className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
-          style={reduceMotion ? undefined : { y: heroY, opacity: heroOpacity, scale: heroScale }}
-        >
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              Enrolling Now · Ages 6 and Above
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="font-heading font-black text-4xl sm:text-5xl lg:text-7xl xl:text-8xl text-foreground leading-[1.05] mb-6"
-          >
-            <AntigravityTextReveal text="Learn Music From " />
-            <br className="hidden sm:block" />
-            <span className="gradient-text">
-              <AntigravityTextReveal text="World-Class" delay={0.5} />
-            </span>{" "}
-            <br className="hidden sm:block" />
-            <AntigravityTextReveal text="Instructors" delay={0.8} />
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-lg sm:text-xl text-foreground/80 max-w-2xl mx-auto mb-10 leading-relaxed"
-          >
-            Private lessons, group workshops, and live performances for kids, teens, and adults.
-            Start your musical journey with a single intro lesson.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <Link
-              href="/registration"
-              className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
-            >
-              Enrol Now — From GH₵450/mo
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              href="/#instruments"
-              className="inline-flex items-center justify-center gap-2 border border-border text-foreground font-semibold text-base px-8 py-4 rounded-full hover:border-primary/50 hover:text-primary transition-all duration-200"
-            >
-              Explore Programs
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="flex flex-wrap items-center justify-center gap-6 mt-14 text-sm text-muted-foreground"
-          >
-            {["No experience needed", "Any age welcome", "Cancel anytime"].map((t) => (
-              <span key={t} className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> {t}
-              </span>
-            ))}
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 w-5 h-8 border-2 border-border rounded-full flex items-start justify-center pt-1"
-        >
-          <div className="w-1 h-2 bg-primary rounded-full" />
-        </motion.div>
-      </section>
+      <Marquee />
 
       {/* ── Trust Bar ── */}
       <div className="bg-surface border-y border-border py-5">
@@ -376,6 +251,9 @@ export default function HomePage() {
           </AnimeReveal>
         </ParallaxWrapper>
       </SectionWrapper>
+
+      {/* ── Scroll-driven guitar that assembles itself ── */}
+      <GuitarAssembly />
 
       <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
 
