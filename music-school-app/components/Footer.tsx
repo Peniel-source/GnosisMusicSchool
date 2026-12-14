@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, MapPin, Globe, MessageCircle, Share2 } from "lucide-react";
+import { Phone, Mail, MapPin } from "lucide-react";
+import { site, type SocialKey } from "@/lib/site";
+import { SocialIcon, socialLabels } from "@/components/SocialIcon";
 
 const programs = [
   { label: "Kids Programs", href: "/#programs" },
@@ -20,6 +22,8 @@ const instruments = [
   { label: "Trumpet / Brass", href: "/#instruments" },
 ];
 
+// Only profiles with a URL in lib/site.ts are shown.
+const socials = (Object.entries(site.social) as [SocialKey, string][]).filter(([, url]) => url.trim() !== "");
 
 export default function Footer() {
   return (
@@ -46,17 +50,22 @@ export default function Footer() {
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
               Cultivating musical excellence and joyful expression for every student, at every age and stage of life.
             </p>
-            <div className="flex gap-3">
-              <a href="#" className="w-9 h-9 rounded-full bg-surface-2 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors">
-                <Globe className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-full bg-surface-2 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors">
-                <MessageCircle className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-full bg-surface-2 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors">
-                <Share2 className="w-4 h-4" />
-              </a>
-            </div>
+            {socials.length > 0 && (
+              <div className="flex gap-3">
+                {socials.map(([key, url]) => (
+                  <a
+                    key={key}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Gnosis on ${socialLabels[key]}`}
+                    className="w-9 h-9 rounded-full bg-surface-2 border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
+                  >
+                    <SocialIcon name={key} className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Programs */}
@@ -120,8 +129,8 @@ export default function Footer() {
             © {new Date().getFullYear()} Gnosis Music Academy. All rights reserved.
           </p>
           <div className="flex gap-4">
-            <Link href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
+            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>
