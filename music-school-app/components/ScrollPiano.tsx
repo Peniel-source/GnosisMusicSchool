@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -10,7 +10,6 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ── keyboard layout: two octaves from middle C, plus the top C ── */
@@ -58,56 +57,6 @@ const stages = [
     body: "Recitals, Children in Worship and our Carol Service give every student a moment in the spotlight.",
   },
 ];
-
-/* ── tiny Web Audio piano (off until the visitor turns it on) ── */
-
-function usePianoSound() {
-  const ctxRef = useRef<AudioContext | null>(null);
-
-  const ensure = useCallback(() => {
-    if (!ctxRef.current) {
-      const Ctor =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctor) return null;
-      ctxRef.current = new Ctor();
-    }
-    if (ctxRef.current.state === "suspended") void ctxRef.current.resume();
-    return ctxRef.current;
-  }, []);
-
-  const play = useCallback(
-    (notes: number[]) => {
-      const ctx = ensure();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const master = ctx.createGain();
-      master.gain.value = 0.18 / Math.sqrt(notes.length);
-      master.connect(ctx.destination);
-      notes.forEach((midi, i) => {
-        const freq = 440 * Math.pow(2, (midi - 69) / 12);
-        const t = now + i * 0.018; // light roll on chords
-        [
-          { type: "triangle" as OscillatorType, mult: 1, gain: 1 },
-          { type: "sine" as OscillatorType, mult: 2, gain: 0.25 },
-        ].forEach(({ type, mult, gain }) => {
-          const osc = ctx.createOscillator();
-          const env = ctx.createGain();
-          osc.type = type;
-          osc.frequency.value = freq * mult;
-          env.gain.setValueAtTime(0, t);
-          env.gain.linearRampToValueAtTime(gain, t + 0.006);
-          env.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
-          osc.connect(env).connect(master);
-          osc.start(t);
-          osc.stop(t + 1.5);
-        });
-      });
-    },
-    [ensure]
-  );
-
-  return { play, ensure };
-}
 
 /* ── the keyboard itself ── */
 
@@ -216,8 +165,6 @@ export default function ScrollPiano() {
   const [step, setStep] = useState(-1);
   const [stage, setStage] = useState(0);
   const [tapped, setTapped] = useState<number | null>(null);
-  const [sound, setSound] = useState(false);
-  const { play, ensure } = usePianoSound();
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const tilt = useTransform(scrollYProgress, [0, 0.18], [48, 0]);
@@ -231,7 +178,6 @@ export default function ScrollPiano() {
     setStage(Math.max(0, Math.min(stages.length - 1, Math.floor(t * stages.length))));
     if (next !== step) {
       setStep(next);
-      if (sound && next >= 0) play(melody[next]);
     }
   });
 
@@ -239,25 +185,9 @@ export default function ScrollPiano() {
   if (tapped !== null) pressed.add(tapped);
 
   const onPress = (midi: number) => {
-    play([midi]);
     setTapped(midi);
     window.setTimeout(() => setTapped((cur) => (cur === midi ? null : cur)), 220);
   };
-
-  const soundButton = (
-    <button
-      type="button"
-      onClick={() => {
-        if (!sound) ensure();
-        setSound((s) => !s);
-      }}
-      aria-pressed={sound}
-      className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-2 text-xs font-semibold text-foreground/80 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary"
-    >
-      {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-      {sound ? "Sound on" : "Sound off"}
-    </button>
-  );
 
   /* Reduced motion: a calm, static version with a playable keyboard. */
   if (reduce) {
@@ -275,7 +205,7 @@ export default function ScrollPiano() {
             ))}
           </div>
           <Keyboard pressed={pressed} onPress={onPress} />
-          <p className="mt-6 text-center text-xs text-muted-foreground">Tap a key to play it.</p>
+          
         </div>
       </section>
     );
@@ -330,10 +260,9 @@ export default function ScrollPiano() {
                 />
               ))}
             </div>
-            {soundButton}
           </div>
           <p className="mt-3 text-center text-[11px] uppercase tracking-widest text-muted-foreground/80">
-            Scroll to play · Tap a key
+            Keep scrolling to play
           </p>
         </div>
       </div>
