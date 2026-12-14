@@ -10,7 +10,6 @@ import {
   Guitar,
   Music2,
   Drum,
-  GraduationCap,
   ArrowRight,
   CheckCircle2,
   Star,
@@ -20,24 +19,23 @@ import {
   Heart,
   Lightbulb,
   CalendarDays,
-  Waves,
 } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
 import AnimatedCounter from "@/components/AnimatedCounter";
-import InstrumentCard from "@/components/InstrumentCard";
 import EventCard from "@/components/EventCard";
 import dynamic from "next/dynamic";
-import AnimeReveal from "@/components/AnimeReveal";
 import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
 import { useMousePosition } from "@/lib/hooks/use-mouse-position";
 import ParallaxWrapper from "@/components/ParallaxWrapper";
 import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
+import ScrollPiano from "@/components/ScrollPiano";
+import GuitarStrings from "@/components/GuitarStrings";
+import InstrumentShowcase from "@/components/InstrumentShowcase";
+import Hero from "@/components/Hero";
+import Marquee from "@/components/Marquee";
 import { blogPosts } from "@/lib/blog";
-import { instrumentToSlug } from "@/lib/roadmap";
-import { useRouter } from "next/navigation";
 
-const AnimeWaveform    = dynamic(() => import("@/components/AnimeWaveform"),    { ssr: false });
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
 const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
 const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),{ ssr: false });
@@ -49,7 +47,7 @@ const instruments = [
   { icon: Guitar,       name: "Lead Guitar", image: "/instrument-guitar.jpeg",  description: "Master lead guitar across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife — genre-inclusive learning." },
   { icon: Guitar,       name: "Bass Guitar", image: "/instrument-bass.jpeg",    description: "Groove-focused instruction covering rhythm, timing, and band dynamics — moving students beyond 'playing by ear'." },
   { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
-  { icon: Music2,       name: "Saxophone",   image: "/instrument-electric.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
+  { icon: Music2,       name: "Saxophone",   image: "/instrument-brass.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
   { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
 ];
 
@@ -114,22 +112,12 @@ const programs = {
 };
 
 
-const noteSymbols = ["♩", "♪", "♫", "♬", "𝄞", "♭"];
-const notePositions = [
-  { x: "8%", delay: 0, duration: 7 },
-  { x: "22%", delay: 1.5, duration: 9 },
-  { x: "42%", delay: 0.8, duration: 6 },
-  { x: "62%", delay: 2, duration: 8 },
-  { x: "78%", delay: 0.3, duration: 7.5 },
-  { x: "92%", delay: 1.2, duration: 6.5 },
-];
 
 /* ── page ─────────────────────────────────────────────── */
 
 export default function HomePage() {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
-  const router = useRouter();
 
   return (
     <>
@@ -144,115 +132,9 @@ export default function HomePage() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/hero-bg.jpeg"
-            alt="Music Studio"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover opacity-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/40 dark:from-background/80 dark:via-background/20 dark:to-background/80" />
-          <div className="absolute inset-0 bg-background/5 dark:bg-background/20" />
-        </div>
+      <Hero />
 
-        <div className="absolute inset-0 pointer-events-none z-10 opacity-0 dark:opacity-100">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] lg:w-[700px] lg:h-[700px] rounded-full bg-primary/10 blur-[120px]" />
-          {/* Animejs equalizer waveform — bottom of hero */}
-          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-primary/15 w-full flex justify-center overflow-hidden">
-            <AnimeWaveform bars={28} />
-          </div>
-        </div>
-
-        {notePositions.map((note, i) => (
-          <div key={i} className="absolute bottom-0 select-none pointer-events-none" style={{ left: note.x }}>
-            <motion.span
-              className="text-xl sm:text-3xl text-primary/20 block"
-              animate={{ y: [-10, -150], opacity: [0.15, 0.35, 0] }}
-              transition={{ duration: note.duration, delay: note.delay, repeat: Infinity, ease: "easeOut" }}
-            >
-              {noteSymbols[i % 6]}
-            </motion.span>
-          </div>
-        ))}
-
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6">
-              Enrolling Now · Ages 6 and Above
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="font-heading font-black text-4xl sm:text-5xl lg:text-7xl xl:text-8xl text-foreground leading-[1.05] mb-6"
-          >
-            <AntigravityTextReveal text="Learn Music From " />
-            <br className="hidden sm:block" />
-            <span className="gradient-text">
-              <AntigravityTextReveal text="World-Class" delay={0.5} />
-            </span>{" "}
-            <br className="hidden sm:block" />
-            <AntigravityTextReveal text="Instructors" delay={0.8} />
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-lg sm:text-xl text--foreground max-w-2xl mx-auto mb-10 leading-relaxed"
-          >
-            Private lessons, group workshops, and live performances for kids, teens, and adults.
-            Start your musical journey with a single intro lesson.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-          >
-            <Link
-              href="/registration"
-              className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-base px-8 py-4 rounded-full teal-glow hover:opacity-90 transition-all duration-200"
-            >
-              Enrol Now — From GH₵450/mo
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              href="/#instruments"
-              className="inline-flex items-center justify-center gap-2 border border-border text-foreground font-semibold text-base px-8 py-4 rounded-full hover:border-primary/50 hover:text-primary transition-all duration-200"
-            >
-              Explore Programs
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="flex flex-wrap items-center justify-center gap-6 mt-14 text-sm text-muted-foreground"
-          >
-            {["No experience needed", "Any age welcome", "Cancel anytime"].map((t) => (
-              <span key={t} className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-primary" /> {t}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 w-5 h-8 border-2 border-border rounded-full flex items-start justify-center pt-1"
-        >
-          <div className="w-1 h-2 bg-primary rounded-full" />
-        </motion.div>
-      </section>
+      <Marquee />
 
       {/* ── Trust Bar ── */}
       <div className="bg-surface border-y border-border py-5">
@@ -333,34 +215,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Instruments Grid ── */}
-      <SectionWrapper variant="surface" id="instruments">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Instruments We Teach" />
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">From classical piano to electric guitar — find your voice in the instrument that moves you.</p>
-        </motion.div>
-        <ParallaxWrapper offset={30}>
-          <AnimeReveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" staggerMs={70}>
-            {instruments.map((inst, i) => (
-              <InstrumentCard
-                key={inst.name + i}
-                {...inst}
-                image={inst.image}
-                index={i}
-                onClick={() => router.push(`/roadmap/${instrumentToSlug(inst.name)}`)}
-              />
-            ))}
-          </AnimeReveal>
-        </ParallaxWrapper>
-      </SectionWrapper>
+      {/* ── Scroll-driven piano: the student journey ── */}
+      <ScrollPiano />
+
+      {/* ── Instruments We Teach: each instrument assembles as you scroll ── */}
+      <InstrumentShowcase instruments={instruments} />
+
+      <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
 
       {/* ── Events ── */}
       <SectionWrapper variant="default" id="events">
@@ -525,6 +386,8 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+
+      <GuitarStrings className="border-y border-border" />
 
       {/* ── CTA Banner ── */}
       <section className="relative py-24 overflow-hidden bg-background">

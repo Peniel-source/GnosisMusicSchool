@@ -22,7 +22,7 @@ const instructors: Instructor[] = [
     role: "Founder & CEO · Principal Instructor",
     instrument: "Piano & Voicing",
     image: "/ceo1-img1.jpeg",
-    objectPosition: "top",
+    objectPosition: "50% 18%",
     bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing.",
     tags: ["ABRSM Certified", "15+ Years", "Piano · Voicing"],
   },
@@ -31,7 +31,7 @@ const instructors: Instructor[] = [
     role: "Bass Guitar & Voicing Instructor",
     instrument: "Bass Guitar & Voicing",
     image: "/bass4-inst.jpeg",
-    objectPosition: "center",
+    objectPosition: "58% 30%",
     bio: "Born in Liberia and raised in Ghana's vibrant musical culture, Benjamin brings over two decades of experience as a Bassist, Music Producer, Songwriter, Music Director, and Studio Engineer. His teaching blends academic precision with musical soul, moving students beyond 'playing by ear' across Jazz, Pop, Reggae, and traditional styles.",
     tags: ["20+ Years", "Bass · Voicing", "Producer & Songwriter"],
   },
@@ -40,7 +40,7 @@ const instructors: Instructor[] = [
     role: "Lead Guitar Instructor",
     instrument: "Lead Guitar",
     image: "/guitar-instructor.jpeg",
-    objectPosition: "top",
+    objectPosition: "50% 25%",
     bio: "Raised in Nigeria with over 10 years as a recording and performing musician, Mr. M.J is a singer, songwriter, and creative collaborator. His experience across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife creates a dynamic, supportive learning environment. He believes music is a powerful tool for communicating and connecting cultures.",
     tags: ["10+ Years", "Lead Guitar", "Multi-Genre"],
   },
@@ -49,7 +49,7 @@ const instructors: Instructor[] = [
     role: "Drums Instructor",
     instrument: "Drums",
     image: "/instructor-img2.jpeg",
-    objectPosition: "top",
+    objectPosition: "54% 20%",
     bio: "A skilled drummer with deep experience in live performance and music education. Mr. Branham brings dedication and rhythmic mastery to every session, helping students develop coordination, timing, and a strong sense of groove — from complete beginners through to advanced players.",
     tags: ["Live Performer", "Drums", "All Levels"],
   },
@@ -58,7 +58,7 @@ const instructors: Instructor[] = [
     role: "Saxophone Instructor",
     instrument: "Saxophone",
     image: "/instrument-brass.jpeg",
-    objectPosition: "center",
+    objectPosition: "32% 25%",
     bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists.",
     tags: ["Saxophone", "Breath & Tone", "Multi-Style"],
   },
@@ -67,7 +67,7 @@ const instructors: Instructor[] = [
     role: "Voicing Instructor",
     instrument: "Voicing",
     image: "/voice-img.jpeg",
-    objectPosition: "center",
+    objectPosition: "50% 30%",
     bio: "A dedicated vocal instructor who helps students discover and develop their natural voice. Mr. Tunyo nurtures confidence, range, and expressiveness in students across all age groups and experience levels.",
     tags: ["Voicing", "All Ages", "Stage Confidence"],
   },
@@ -76,7 +76,7 @@ const instructors: Instructor[] = [
     role: "Piano Instructor",
     instrument: "Piano",
     image: "/piano2-inst.jpeg",
-    objectPosition: "center",
+    objectPosition: "50% 20%",
     bio: "An experienced piano instructor at Gnosis, dedicated to developing strong foundational technique and musical understanding. His patient, structured approach ensures consistent progress from the very first lesson.",
     tags: ["Piano", "Foundational", "All Levels"],
   },
@@ -85,7 +85,7 @@ const instructors: Instructor[] = [
     role: "Piano Instructor",
     instrument: "Piano",
     image: "/piano-inst.jpeg",
-    objectPosition: "center",
+    objectPosition: "61% 40%",
     bio: "Mr. Matthew Odamptten covers scales, theory, repertoire, and sight-reading — helping students at every level grow into confident, well-rounded pianists through an enthusiastic and methodical teaching style.",
     tags: ["Piano", "Theory & Repertoire", "Sight-Reading"],
   },
@@ -101,7 +101,7 @@ export default function InstructorSlider() {
 
   return (
     <div className="relative w-full max-w-6xl mx-auto px-4 py-8 sm:py-14 lg:py-20 overflow-hidden">
-      <div className="grid lg:grid-cols-[1fr_420px] gap-8 lg:gap-14 items-center">
+      <div className="grid lg:grid-cols-[minmax(0,440px)_1fr] gap-8 lg:gap-16 items-center">
 
         {/* Image card */}
         <div className="relative">
@@ -112,17 +112,17 @@ export default function InstructorSlider() {
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -50, scale: 0.95 }}
               transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-              className="relative aspect-[4/3] sm:aspect-[16/9] rounded-[20px] sm:rounded-[40px] overflow-hidden border border-border/50 shadow-2xl"
+              className="relative mx-auto w-full max-w-[440px] aspect-[4/5] rounded-[24px] sm:rounded-[32px] overflow-hidden border border-border/50 shadow-2xl"
             >
               <Image
                 src={current.image}
                 alt={current.name}
                 fill
-                sizes="(max-width: 1024px) 100vw, 60vw"
+                sizes="(max-width: 1024px) 90vw, 440px"
                 className="object-cover"
                 style={{ objectPosition: current.objectPosition ?? "center" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 via-40% to-transparent" />
 
               {/* Counter badge */}
               <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-background/30 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-white text-xs font-bold tracking-widest">
@@ -135,7 +135,7 @@ export default function InstructorSlider() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
-                  className="font-heading font-black text-2xl sm:text-4xl lg:text-5xl mb-1 leading-tight"
+                  className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl mb-1 leading-tight"
                 >
                   {current.instrument}
                 </motion.h3>
@@ -152,7 +152,7 @@ export default function InstructorSlider() {
           </AnimatePresence>
 
           {/* Navigation */}
-          <div className="flex items-center gap-3 mt-6">
+          <div className="flex items-center justify-center lg:justify-start gap-3 mt-6 mx-auto max-w-[440px]">
             <button
               onClick={prev}
               aria-label="Previous instructor"
