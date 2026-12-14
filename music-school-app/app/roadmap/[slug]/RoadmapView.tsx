@@ -486,11 +486,11 @@ export default function RoadmapView({ slug }: { slug: string }) {
                 transition={{ delay: 0.36, type: "spring", stiffness: 200 }}
               >
                 <Link
-                  href="/registration"
+                  href="/book"
                   className="inline-flex items-center gap-2 bg-primary text-background font-bold px-9 py-4 rounded-full text-sm"
                   style={{ boxShadow: `0 0 36px ${PHASE_ACCENT_COLOR[0]}60` }}
                 >
-                  Book Intro — GH₵47 <ArrowRight className="w-4 h-4" />
+                  Book Intro — GH₵50 <ArrowRight className="w-4 h-4" />
                 </Link>
               </motion.div>
             </motion.div>
