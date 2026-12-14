@@ -14,7 +14,7 @@ export default function BookPage() {
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-10">
           <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-4">
-            Trial Lesson
+            Trial Lesson · GH₵50
           </span>
           <h1 className="font-heading font-black text-4xl sm:text-5xl text-foreground mb-3 text-balance">
             Book a Trial Lesson

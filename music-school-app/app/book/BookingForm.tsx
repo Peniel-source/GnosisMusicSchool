@@ -407,6 +407,7 @@ export default function BookingForm() {
               {form.preferredDate ? <> · <span className="text-foreground">{formatDate(form.preferredDate)}</span></> : null}
               {form.preferredTime ? <> · <span className="text-foreground">{timeLabel}</span></> : null}
             </p>
+            <span className="ml-auto shrink-0 font-heading font-bold text-lg text-primary">GH₵50</span>
           </div>
         )}
 
@@ -419,7 +420,8 @@ export default function BookingForm() {
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <p className="text-xs text-muted-foreground max-w-sm">
-            This is a request, not a confirmed booking. We&apos;ll contact you within 24 hours to confirm the time.
+            The trial lesson is GH₵50. This is a request, not a confirmed booking. We&apos;ll contact you within 24
+            hours to confirm the time.
           </p>
           <button
             type="submit"
