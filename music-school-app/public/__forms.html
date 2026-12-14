@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--
+  Netlify Forms registry. Netlify scans this static file at deploy time to
+  learn which forms and fields exist. The real forms live in
+  app/registration and app/contact and POST here with fetch().
+  If you add or rename a field in those pages, add it here too, or Netlify
+  will drop it from the submission.
+-->
+<html>
+  <body>
+    <form name="registration" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="registration" />
+      <input name="bot-field" />
+      <input name="firstName" />
+      <input name="lastName" />
+      <input name="email" type="email" />
+      <input name="phone" />
+      <input name="age" />
+      <input name="instrument" />
+      <input name="experience" />
+      <input name="goals" />
+      <textarea name="notes"></textarea>
+    </form>
+
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input name="bot-field" />
+      <input name="name" />
+      <input name="email" type="email" />
+      <input name="phone" />
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>
