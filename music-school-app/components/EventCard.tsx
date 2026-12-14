@@ -44,7 +44,7 @@ export default function EventCard({
       <div className="relative h-40 sm:h-48 overflow-hidden">
         <motion.div style={{ scale }} className="absolute inset-0">
           <Image
-            src="/studio-main.png"
+            src="/studio-main.jpeg"
             alt={title}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
