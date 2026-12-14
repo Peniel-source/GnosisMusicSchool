@@ -120,7 +120,7 @@ export default function HomePage() {
             {[
               { value: "8", label: "Instructors" },
               { value: "6", label: "Instruments" },
-              { value: "35+", label: "Active Students" },
+              { value: "50+", label: "Active Students" },
               { value: "15+", label: "Years of Experience" },
             ].map((item, i) => (
               <div key={item.label} className="flex items-center gap-2">

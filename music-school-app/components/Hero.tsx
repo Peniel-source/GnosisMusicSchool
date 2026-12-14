@@ -188,7 +188,7 @@ export default function Hero() {
               </div>
               <div className="text-sm leading-tight">
                 <p className="font-semibold text-foreground">8 performing instructors</p>
-                <p className="text-muted-foreground">35+ students learning now</p>
+                <p className="text-muted-foreground">50+ students learning now</p>
               </div>
             </div>
             <div className="hidden h-10 w-px bg-border sm:block" />
