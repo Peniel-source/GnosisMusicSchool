@@ -47,8 +47,64 @@
   --color-surface-2: var(--surface-2);
 }
 
-/* ── Gnosis Brand Palette ── */
+/* ── Gnosis Brand Palette ──
+   Light ("ivory & ink") is the base; `.dark` ("midnight stage") overrides it.
+   The theme class is set before first paint by the script in app/layout.tsx. */
 :root {
+  color-scheme: light;
+  --background: oklch(0.985 0.006 85);
+  --foreground: oklch(0.21 0.025 258);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.025 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.025 258);
+
+  --primary: oklch(0.53 0.115 185);
+  --primary-foreground: oklch(0.99 0.004 85);
+
+  --secondary: oklch(0.955 0.010 85);
+  --secondary-foreground: oklch(0.21 0.025 258);
+
+  --muted: oklch(0.955 0.010 85);
+  --muted-foreground: oklch(0.47 0.020 258);
+
+  --accent: oklch(0.53 0.115 185);
+  --accent-foreground: oklch(0.99 0.004 85);
+
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: oklch(0.21 0.025 258 / 11%);
+  --input: oklch(0.955 0.010 85);
+  --ring: oklch(0.53 0.115 185);
+  --radius: 0.5rem;
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.21 0.025 258);
+  --sidebar-primary: oklch(0.53 0.115 185);
+  --sidebar-primary-foreground: oklch(0.99 0.004 85);
+  --sidebar-accent: oklch(0.955 0.010 85);
+  --sidebar-accent-foreground: oklch(0.21 0.025 258);
+  --sidebar-border: oklch(0.21 0.025 258 / 11%);
+  --sidebar-ring: oklch(0.53 0.115 185);
+
+  --teal: oklch(0.53 0.115 185);
+  --teal-light: oklch(0.60 0.120 185);
+  --teal-dark: oklch(0.45 0.100 185);
+  --surface: oklch(0.965 0.009 85);
+  --surface-2: oklch(0.935 0.012 85);
+
+  /* Instrument tokens (scroll piano + guitar strings) */
+  --key-white: oklch(1 0 0);
+  --key-white-edge: oklch(0.86 0.01 85);
+  --key-black: oklch(0.20 0.02 258);
+  --string: oklch(0.62 0.04 75);
+  --glow: oklch(0.53 0.115 185 / 22%);
+
+}
+
+.dark {
+  color-scheme: dark;
   --background: oklch(0.07 0.012 258);
   --foreground: oklch(0.96 0.004 88);
 
@@ -64,17 +120,14 @@
   --secondary-foreground: oklch(0.96 0.004 88);
 
   --muted: oklch(0.14 0.010 258);
-  --muted-foreground: oklch(0.58 0.012 258);
+  --muted-foreground: oklch(0.62 0.012 258);
 
   --accent: oklch(0.72 0.155 182);
   --accent-foreground: oklch(0.07 0.012 258);
 
-  --destructive: oklch(0.577 0.245 27.325);
-
   --border: oklch(0.72 0.155 182 / 18%);
   --input: oklch(0.14 0.010 258);
   --ring: oklch(0.72 0.155 182);
-  --radius: 0.5rem;
 
   --sidebar: oklch(0.10 0.010 258);
   --sidebar-foreground: oklch(0.96 0.004 88);
@@ -90,6 +143,12 @@
   --teal-dark: oklch(0.58 0.140 182);
   --surface: oklch(0.10 0.010 258);
   --surface-2: oklch(0.14 0.010 258);
+
+  --key-white: oklch(0.93 0.006 88);
+  --key-white-edge: oklch(0.70 0.01 258);
+  --key-black: oklch(0.12 0.01 258);
+  --string: oklch(0.78 0.05 80);
+  --glow: oklch(0.72 0.155 182 / 30%);
 }
 
 @layer base {
@@ -120,12 +179,12 @@
 
 /* Glow effect for teal elements */
 .teal-glow {
-  box-shadow: 0 0 30px oklch(0.72 0.155 182 / 25%);
+  box-shadow: 0 0 30px var(--glow);
 }
 
 /* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, oklch(0.80 0.135 182), oklch(0.72 0.155 182));
+  background: linear-gradient(135deg, var(--teal-light), var(--teal), var(--teal-dark));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -133,4 +192,41 @@
 
 .perspective-1000 {
   perspective: 1000px;
+}
+
+/* ── Theme switch: circular reveal via the View Transitions API ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Smooth colour hand-off for browsers without view transitions */
+html.theme-fade,
+html.theme-fade * {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
+}
+
+/* Instrument line drawings keep a constant stroke when scaled */
+.ia-art * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Hero equalizer */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Endless marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-note, .marquee-track { animation: none; }
 }
