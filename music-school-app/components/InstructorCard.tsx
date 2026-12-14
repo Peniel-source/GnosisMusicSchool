@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, ArrowRight } from "lucide-react";
 
 interface InstructorCardProps {
+  slug: string;
   name: string;
   role: string;
   instrument: string;
@@ -15,6 +17,7 @@ interface InstructorCardProps {
 }
 
 export default function InstructorCard({
+  slug,
   name,
   role,
   instrument,
@@ -63,15 +66,24 @@ export default function InstructorCard({
             </motion.p>
           )}
         </AnimatePresence>
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-1 text-xs font-semibold text-primary/80 hover:text-primary transition-colors"
-        >
-          {expanded ? "Show less" : "Read bio"}
-          <ChevronDown
-            className={`w-3.5 h-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-          />
-        </button>
+        <div className="flex items-center justify-between gap-3">
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="flex items-center gap-1 text-xs font-semibold text-primary/80 hover:text-primary transition-colors"
+          >
+            {expanded ? "Show less" : "Read bio"}
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            />
+          </button>
+          <Link
+            href={`/instructors/${slug}`}
+            className="group/link inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary transition-colors"
+          >
+            Profile &amp; booking
+            <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
+          </Link>
+        </div>
       </div>
     </motion.div>
   );

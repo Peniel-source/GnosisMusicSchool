@@ -6,90 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-interface Instructor {
-  name: string;
-  role: string;
-  instrument: string;
-  image: string;
-  objectPosition?: string;
-  bio: string;
-  tags: string[];
-}
-
-const instructors: Instructor[] = [
-  {
-    name: "Dr. Elisha Opoku Adams",
-    role: "Founder & CEO · Principal Instructor",
-    instrument: "Piano & Voicing",
-    image: "/ceo1-img1.jpeg",
-    objectPosition: "50% 18%",
-    bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing.",
-    tags: ["ABRSM Certified", "15+ Years", "Piano · Voicing"],
-  },
-  {
-    name: "Mr. Benjamin Bill Camara-Williams",
-    role: "Bass Guitar & Voicing Instructor",
-    instrument: "Bass Guitar & Voicing",
-    image: "/bass4-inst.jpeg",
-    objectPosition: "58% 30%",
-    bio: "Born in Liberia and raised in Ghana's vibrant musical culture, Benjamin brings over two decades of experience as a Bassist, Music Producer, Songwriter, Music Director, and Studio Engineer. His teaching blends academic precision with musical soul, moving students beyond 'playing by ear' across Jazz, Pop, Reggae, and traditional styles.",
-    tags: ["20+ Years", "Bass · Voicing", "Producer & Songwriter"],
-  },
-  {
-    name: "Mr. Moses Jonathan - M. J.",
-    role: "Lead Guitar Instructor",
-    instrument: "Lead Guitar",
-    image: "/guitar-instructor.jpeg",
-    objectPosition: "50% 25%",
-    bio: "Raised in Nigeria with over 10 years as a recording and performing musician, Mr. M.J is a singer, songwriter, and creative collaborator. His experience across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife creates a dynamic, supportive learning environment. He believes music is a powerful tool for communicating and connecting cultures.",
-    tags: ["10+ Years", "Lead Guitar", "Multi-Genre"],
-  },
-  {
-    name: "Mr. Kojo Branham",
-    role: "Drums Instructor",
-    instrument: "Drums",
-    image: "/instructor-img2.jpeg",
-    objectPosition: "54% 20%",
-    bio: "A skilled drummer with deep experience in live performance and music education. Mr. Branham brings dedication and rhythmic mastery to every session, helping students develop coordination, timing, and a strong sense of groove — from complete beginners through to advanced players.",
-    tags: ["Live Performer", "Drums", "All Levels"],
-  },
-  {
-    name: "Mr. Mattex Dee",
-    role: "Saxophone Instructor",
-    instrument: "Saxophone",
-    image: "/instrument-brass.jpeg",
-    objectPosition: "32% 25%",
-    bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists.",
-    tags: ["Saxophone", "Breath & Tone", "Multi-Style"],
-  },
-  {
-    name: "Mr. Savior Tunyo",
-    role: "Voicing Instructor",
-    instrument: "Voicing",
-    image: "/voice-img.jpeg",
-    objectPosition: "50% 30%",
-    bio: "A dedicated vocal instructor who helps students discover and develop their natural voice. Mr. Tunyo nurtures confidence, range, and expressiveness in students across all age groups and experience levels.",
-    tags: ["Voicing", "All Ages", "Stage Confidence"],
-  },
-  {
-    name: "Mr. Elijah Opoku",
-    role: "Piano Instructor",
-    instrument: "Piano",
-    image: "/piano2-inst.jpeg",
-    objectPosition: "50% 20%",
-    bio: "An experienced piano instructor at Gnosis, dedicated to developing strong foundational technique and musical understanding. His patient, structured approach ensures consistent progress from the very first lesson.",
-    tags: ["Piano", "Foundational", "All Levels"],
-  },
-  {
-    name: "Mr. Matthew Odamptten",
-    role: "Piano Instructor",
-    instrument: "Piano",
-    image: "/piano-inst.jpeg",
-    objectPosition: "61% 40%",
-    bio: "Mr. Matthew Odamptten covers scales, theory, repertoire, and sight-reading — helping students at every level grow into confident, well-rounded pianists through an enthusiastic and methodical teaching style.",
-    tags: ["Piano", "Theory & Repertoire", "Sight-Reading"],
-  },
-];
+import { instructors } from "@/lib/instructors";
 
 export default function InstructorSlider() {
   const [index, setIndex] = useState(0);
@@ -217,13 +134,21 @@ export default function InstructorSlider() {
                 {current.bio}
               </p>
 
-              <Link
-                href="/about#instructors"
-                className="inline-flex items-center gap-2 text-foreground font-bold hover:text-primary transition-colors group"
-              >
-                Meet All Instructors{" "}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  href={`/instructors/${current.slug}`}
+                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all"
+                >
+                  View profile &amp; book
+                </Link>
+                <Link
+                  href="/about#instructors"
+                  className="inline-flex items-center gap-2 text-foreground font-bold hover:text-primary transition-colors group"
+                >
+                  Meet All Instructors{" "}
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>
