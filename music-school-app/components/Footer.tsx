@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { site, type SocialKey } from "@/lib/site";
 import { SocialIcon, socialLabels } from "@/components/SocialIcon";
+import { portalEnabled } from "@/lib/portal/config";
 
 const programs = [
   { label: "Kids Programs", href: "/#programs" },
@@ -129,6 +130,9 @@ export default function Footer() {
             © {new Date().getFullYear()} Gnosis Music Academy. All rights reserved.
           </p>
           <div className="flex gap-4">
+            {portalEnabled && (
+              <Link href="/portal/login" className="text-xs text-muted-foreground hover:text-primary transition-colors">Student login</Link>
+            )}
             <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
           </div>
