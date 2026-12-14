@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The day the site was built (YYYY-MM-DD, GMT). Event pages render with
+  // this date first so the static HTML and the browser agree, then switch
+  // to the visitor's real date (see lib/hooks/use-today.ts).
+  env: {
+    BUILD_DATE: new Date().toISOString().slice(0, 10),
+  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
