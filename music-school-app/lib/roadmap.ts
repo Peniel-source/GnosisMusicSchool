@@ -506,3 +506,7 @@ export function slugToRoadmap(slug: string): InstrumentRoadmap | undefined {
   );
   return entry?.[1];
 }
+
+export function allRoadmapSlugs(): string[] {
+  return Object.keys(roadmaps).map(instrumentToSlug);
+}
