@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, CheckCircle2, Music2, Star } from "lucide-react";
+import { ArrowRight, CheckCircle2, Music2 } from "lucide-react";
 
 const avatars = [
   { src: "/ceo1-img1.jpeg", alt: "Dr. Elisha Opoku Adams" },
@@ -188,12 +188,12 @@ export default function Hero() {
               </div>
               <div className="text-sm leading-tight">
                 <p className="font-semibold text-foreground">8 performing instructors</p>
-                <p className="text-muted-foreground">35+ students learning now</p>
+                <p className="text-muted-foreground">50+ students learning now</p>
               </div>
             </div>
             <div className="hidden h-10 w-px bg-border sm:block" />
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              {["No experience needed", "Any age", "Cancel anytime"].map((t) => (
+              {["No experience needed", "Ages 6 and up", "Cancel anytime"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-primary" /> {t}
                 </li>
@@ -251,12 +251,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 1.1, ease }}
             className="absolute top-[8%] left-0 rounded-2xl border border-border bg-card/85 px-4 py-3 shadow-xl backdrop-blur-md sm:left-[-4%]"
           >
-            <div className="flex items-center gap-1 text-[oklch(0.75_0.15_75)]">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-current" />
-              ))}
-            </div>
-            <p className="mt-1 font-heading text-2xl font-bold leading-none text-foreground">15+ yrs</p>
+            <p className="font-heading text-2xl font-bold leading-none text-foreground">15+ yrs</p>
             <p className="text-xs text-muted-foreground">performing &amp; teaching</p>
           </motion.div>
 
