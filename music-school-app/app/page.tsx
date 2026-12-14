@@ -38,6 +38,7 @@ import { blogPosts } from "@/lib/blog";
 
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
 const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
+import { testimonials } from "@/lib/testimonials";
 const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),{ ssr: false });
 
 /* ── data ─────────────────────────────────────────────── */
@@ -392,9 +393,11 @@ export default function HomePage() {
       </section>
 
       {/* ── Testimonials ── */}
-      <section className="py-24 bg-background">
-        <TestimonialSlider />
-      </section>
+      {testimonials.length > 0 && (
+        <section className="py-24 bg-background">
+          <TestimonialSlider />
+        </section>
+      )}
 
       {/* ── Blog Preview ── */}
       <SectionWrapper variant="surface" id="blog">

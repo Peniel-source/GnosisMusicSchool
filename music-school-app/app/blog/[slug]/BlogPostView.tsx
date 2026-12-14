@@ -209,7 +209,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
           >
             <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-primary/30 shrink-0">
               <Image
-                src="/instructor-imgg.jpeg"
+                src="/ceo2-img.jpeg"
                 alt={post.author}
                 width={56}
                 height={56}
