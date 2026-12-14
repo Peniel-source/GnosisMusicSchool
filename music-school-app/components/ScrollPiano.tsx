@@ -212,7 +212,7 @@ export default function ScrollPiano() {
   }
 
   return (
-    <section ref={sectionRef} id="journey" className="relative h-[420vh] bg-background">
+    <section ref={sectionRef} id="journey" className="relative h-[340vh] bg-background">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-8 sm:px-6">
         {/* ambient glow behind the keys */}
         <motion.div

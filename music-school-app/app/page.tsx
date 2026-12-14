@@ -22,10 +22,8 @@ import {
 } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
 import AnimatedCounter from "@/components/AnimatedCounter";
-import InstrumentCard from "@/components/InstrumentCard";
 import EventCard from "@/components/EventCard";
 import dynamic from "next/dynamic";
-import AnimeReveal from "@/components/AnimeReveal";
 import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
 import { useMousePosition } from "@/lib/hooks/use-mouse-position";
@@ -33,12 +31,10 @@ import ParallaxWrapper from "@/components/ParallaxWrapper";
 import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
 import ScrollPiano from "@/components/ScrollPiano";
 import GuitarStrings from "@/components/GuitarStrings";
-import GuitarAssembly from "@/components/GuitarAssembly";
+import InstrumentShowcase from "@/components/InstrumentShowcase";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import { blogPosts } from "@/lib/blog";
-import { instrumentToSlug } from "@/lib/roadmap";
-import { useRouter } from "next/navigation";
 
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
 const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
@@ -51,7 +47,7 @@ const instruments = [
   { icon: Guitar,       name: "Lead Guitar", image: "/instrument-guitar.jpeg",  description: "Master lead guitar across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife — genre-inclusive learning." },
   { icon: Guitar,       name: "Bass Guitar", image: "/instrument-bass.jpeg",    description: "Groove-focused instruction covering rhythm, timing, and band dynamics — moving students beyond 'playing by ear'." },
   { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
-  { icon: Music2,       name: "Saxophone",   image: "/instrument-electric.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
+  { icon: Music2,       name: "Saxophone",   image: "/instrument-brass.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
   { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
 ];
 
@@ -122,7 +118,6 @@ const programs = {
 export default function HomePage() {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
-  const router = useRouter();
 
   return (
     <>
@@ -223,37 +218,8 @@ export default function HomePage() {
       {/* ── Scroll-driven piano: the student journey ── */}
       <ScrollPiano />
 
-      {/* ── Instruments Grid ── */}
-      <SectionWrapper variant="surface" id="instruments">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Instruments We Teach" />
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">From classical piano to electric guitar — find your voice in the instrument that moves you.</p>
-        </motion.div>
-        <ParallaxWrapper offset={30}>
-          <AnimeReveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" staggerMs={70}>
-            {instruments.map((inst, i) => (
-              <InstrumentCard
-                key={inst.name + i}
-                {...inst}
-                image={inst.image}
-                index={i}
-                onClick={() => router.push(`/roadmap/${instrumentToSlug(inst.name)}`)}
-              />
-            ))}
-          </AnimeReveal>
-        </ParallaxWrapper>
-      </SectionWrapper>
-
-      {/* ── Scroll-driven guitar that assembles itself ── */}
-      <GuitarAssembly />
+      {/* ── Instruments We Teach: each instrument assembles as you scroll ── */}
+      <InstrumentShowcase instruments={instruments} />
 
       <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
 

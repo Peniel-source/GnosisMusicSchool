@@ -85,7 +85,7 @@ const instructors: Instructor[] = [
     role: "Piano Instructor",
     instrument: "Piano",
     image: "/piano-inst.jpeg",
-    objectPosition: "67% 45%",
+    objectPosition: "61% 40%",
     bio: "Mr. Matthew Odamptten covers scales, theory, repertoire, and sight-reading — helping students at every level grow into confident, well-rounded pianists through an enthusiastic and methodical teaching style.",
     tags: ["Piano", "Theory & Repertoire", "Sight-Reading"],
   },
