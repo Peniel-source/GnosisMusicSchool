@@ -22,4 +22,5 @@ These patches are applied directly to node_modules and **must be re-applied afte
 - `@import "./shadcn-local.css"` ← copy of `node_modules/shadcn/dist/tailwind.css`
 
 ## After `npm install` / reinstall
-Re-run the patches with the scripts in `scripts/patch-tailwind.js` (or re-apply manually).
+Re-apply the two edits above by hand. There is no patch script in the repo yet.
+These patches are only needed on Windows machines whose username contains `#`; Netlify and other machines build without them.

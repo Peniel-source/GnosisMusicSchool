@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
 
 interface Particle {
   x: number;
