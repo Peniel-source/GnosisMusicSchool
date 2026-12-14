@@ -1,2 +1,9 @@
 # Local Netlify folder
 .netlify
+
+# Local editor / agent settings
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Build caches
+music-school-app/tmp/

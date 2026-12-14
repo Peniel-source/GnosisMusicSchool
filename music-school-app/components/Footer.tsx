@@ -20,14 +20,6 @@ const instruments = [
   { label: "Trumpet / Brass", href: "/#instruments" },
 ];
 
-const company = [
-  { label: "About Us", href: "/about" },
-  { label: "Our Instructors", href: "/about#instructors" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Events", href: "/#events" },
-  { label: "Blog", href: "/#blog" },
-  { label: "Contact", href: "/contact" },
-];
 
 export default function Footer() {
   return (
