@@ -186,8 +186,8 @@ export default function AboutPage() {
                     <Award className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Certified by</p>
-                    <p className="text-sm font-bold text-foreground leading-tight">ABRSM</p>
+                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Certified</p>
+                    <p className="text-sm font-bold text-foreground leading-tight">ABRSM Grade 5</p>
                     <p className="text-[11px] text-primary leading-tight">Associated Board of the Royal Schools of Music</p>
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export default function AboutPage() {
                 transition={{ delay: 0.6, duration: 0.5 }}
                 className="absolute top-6 -right-4 sm:-right-8 bg-background border border-border rounded-2xl px-4 py-3 shadow-2xl"
               >
-                <p className="font-heading font-black text-3xl text-primary leading-none">10+</p>
+                <p className="font-heading font-black text-3xl text-primary leading-none">15+</p>
                 <p className="text-xs text-muted-foreground font-medium">Years Teaching</p>
               </motion.div>
             </motion.div>
@@ -222,7 +222,7 @@ export default function AboutPage() {
                   viewport={{ once: true }}
                   transition={{ delay: 0.15 }}
                 >
-                  Adams Elisha is the visionary founder and CEO of Gnosis Fundamental Music Academy, bringing over a decade of professional teaching experience to every lesson. Certified by the Associated Board of the Royal Schools of Music (ABRSM) — one of the world&apos;s most respected music examination bodies — Adams combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
+                  Adams Elisha is the visionary founder and CEO of Gnosis Fundamental Music Academy, bringing over 15 years of performing and teaching experience to every lesson. Holding an ABRSM Grade 5 certificate from the Associated Board of the Royal Schools of Music — one of the world&apos;s most respected music examination bodies — Adams combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
                 </motion.p>
                 <motion.p
                   initial={{ opacity: 0, y: 10 }}
@@ -251,9 +251,9 @@ export default function AboutPage() {
                 className="grid grid-cols-2 gap-3 mb-8"
               >
                 {[
-                  { icon: Award,         label: "ABRSM Certified",       sub: "Royal Schools of Music" },
+                  { icon: Award,         label: "ABRSM Grade 5",         sub: "Royal Schools of Music" },
                   { icon: Music,         label: "Piano Specialist",       sub: "Primary instrument" },
-                  { icon: GraduationCap, label: "35+ Students",           sub: "Active & mentored" },
+                  { icon: GraduationCap, label: "50+ Students",           sub: "Active & mentored" },
                   { icon: Trophy,        label: "Recital Director",       sub: "Bi-annual performances" },
                   { icon: BookOpen,      label: "Curriculum Author",      sub: "Proprietary syllabus" },
                   { icon: Heart,         label: "Faith-Centred",          sub: "Godly musical values" },

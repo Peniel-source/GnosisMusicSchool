@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: "What are the class schedule options?",
-    a: "We offer Weekend School at our Teshie studio — Saturdays 8am–6pm and Sundays 12:30pm–5pm. Home Tuition is available on weekdays, and Online Classes are available both weekdays and weekends. Students attend once or twice (or more) per week.",
+    a: "We offer Weekend School at our Teshie studio — Saturdays and Sundays 10am–6pm. Home Tuition is available on weekdays, and Online Classes are available both weekdays and weekends. Students attend once or twice (or more) per week.",
   },
   {
     q: "How long is each session?",
