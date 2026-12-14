@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target } from "lucide-react";
+import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 const instruments = [
   "Vocals", "Piano", "Guitar (Acoustic)", "Electric Guitar",
@@ -25,6 +26,10 @@ const steps = [
 export default function RegistrationPage() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [botField, setBotField] = useState("");
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "", age: "",
     instrument: "", experience: "", goals: [] as string[], notes: "",
@@ -41,9 +46,43 @@ export default function RegistrationPage() {
     }));
   }
 
-  function next() { setStep((s) => Math.min(s + 1, 2)); }
-  function back() { setStep((s) => Math.max(s - 1, 0)); }
-  function submit(e: React.FormEvent) { e.preventDefault(); setDone(true); }
+  function validateStep(s: number): string | null {
+    if (s === 0) {
+      if (!form.firstName.trim() || !form.lastName.trim()) return "Please enter your first and last name.";
+      if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Please enter a valid email address.";
+    }
+    if (s === 1 && !form.instrument) return "Please choose an instrument.";
+    return null;
+  }
+
+  function next() {
+    const problem = validateStep(step);
+    setStepError(problem);
+    if (problem) return;
+    setStep((s) => Math.min(s + 1, 2));
+  }
+  function back() { setStepError(null); setStep((s) => Math.max(s - 1, 0)); }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    // Pressing Enter on an earlier step should move forward, not submit.
+    if (step < 2) { next(); return; }
+    const problem = validateStep(0) ?? validateStep(1);
+    if (problem) { setStepError(problem); return; }
+
+    setSending(true);
+    setError(null);
+    try {
+      await submitNetlifyForm("registration", { ...form, "bot-field": botField });
+      setDone(true);
+    } catch {
+      setError(
+        `Sorry, we couldn't send your registration. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
+      );
+    } finally {
+      setSending(false);
+    }
+  }
 
   if (done) {
     return (
@@ -60,9 +99,10 @@ export default function RegistrationPage() {
             You&apos;re Registered!
           </h2>
           <p className="text-muted-foreground mb-8 leading-relaxed">
-            Welcome to the Gnosis family, <strong className="text-foreground">{form.firstName}</strong>!
-            We&apos;ve sent a confirmation to <strong className="text-primary">{form.email}</strong>.
-            Your instructor will reach out within 24 hours to schedule your first lesson.
+            Thanks, <strong className="text-foreground">{form.firstName}</strong>! We&apos;ve received your
+            registration. Our team will contact you at <strong className="text-primary">{form.email}</strong>
+            {form.phone ? <> or <strong className="text-primary">{form.phone}</strong></> : null} within 24 hours
+            to schedule your first lesson.
           </p>
           <Link
             href="/"
@@ -114,7 +154,14 @@ export default function RegistrationPage() {
 
         {/* Form card */}
         <div className="bg-surface border border-border rounded-2xl p-8">
-          <form onSubmit={submit}>
+          <form onSubmit={submit} noValidate>
+            {/* Honeypot for spam bots. Real visitors never see or fill this. */}
+            <p className="hidden" aria-hidden="true">
+              <label>
+                Don&apos;t fill this out:{" "}
+                <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(e) => setBotField(e.target.value)} />
+              </label>
+            </p>
             <AnimatePresence mode="wait">
               {/* Step 0: Student Info */}
               {step === 0 && (
@@ -277,6 +324,13 @@ export default function RegistrationPage() {
               )}
             </AnimatePresence>
 
+            {(stepError || error) && (
+              <div role="alert" className="mt-6 flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{stepError ?? error}</span>
+              </div>
+            )}
+
             {/* Navigation */}
             <div className="flex justify-between items-center mt-8 pt-6 border-t border-border">
               <button
@@ -299,9 +353,14 @@ export default function RegistrationPage() {
               ) : (
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all text-sm"
+                  disabled={sending}
+                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all text-sm disabled:opacity-60 disabled:pointer-events-none"
                 >
-                  Book My Intro — GH₵47 <CheckCircle2 className="w-4 h-4" />
+                  {sending ? (
+                    <>Sending… <Loader2 className="w-4 h-4 animate-spin" /></>
+                  ) : (
+                    <>Book My Intro — GH₵47 <CheckCircle2 className="w-4 h-4" /></>
+                  )}
                 </button>
               )}
             </div>
