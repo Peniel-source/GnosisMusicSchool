@@ -28,6 +28,7 @@ const tiers = [
     ],
     cta: "Enrol Now",
     href: "/registration",
+    payPlan: "monthly-1x",
     highlight: false,
   },
   {
@@ -47,6 +48,7 @@ const tiers = [
     ],
     cta: "Enrol Now",
     href: "/registration",
+    payPlan: "monthly-2x",
     highlight: true,
   },
 ];
@@ -204,6 +206,12 @@ export default function PricingPage() {
                 }`}
               >
                 {tier.cta}
+              </Link>
+              <Link
+                href={`/pay?plan=${tier.payPlan}`}
+                className="mt-3 block text-center text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+              >
+                Already enrolled? Pay GH₵{tier.price} with MoMo
               </Link>
             </motion.div>
           ))}

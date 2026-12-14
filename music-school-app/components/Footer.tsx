@@ -120,6 +120,7 @@ export default function Footer() {
             © {new Date().getFullYear()} Gnosis Music Academy. All rights reserved.
           </p>
           <div className="flex gap-4">
+            <Link href="/pay" className="text-xs text-muted-foreground hover:text-primary transition-colors">Pay Fees Online</Link>
             <Link href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
             <Link href="#" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>
           </div>

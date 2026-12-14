@@ -3,6 +3,7 @@
   Netlify Forms registry. Netlify scans this static file at deploy time to
   learn which forms and fields exist. The real forms live in
   app/registration, app/contact, app/book and app/events/[slug] and POST here with fetch().
+  The "payment" form is filled in by the Paystack webhook, not by a page.
   If you add or rename a field in those pages, add it here too, or Netlify
   will drop it from the submission.
 -->
@@ -58,6 +59,21 @@
       <input name="email" type="email" />
       <input name="guests" />
       <textarea name="notes"></textarea>
+    </form>
+
+    <!-- Written by the Paystack webhook (app/api/payments/webhook) for each confirmed payment. -->
+    <form name="payment" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="payment" />
+      <input name="reference" />
+      <input name="plan" />
+      <input name="amount" />
+      <input name="channel" />
+      <input name="paidAt" />
+      <input name="payerName" />
+      <input name="email" type="email" />
+      <input name="phone" />
+      <input name="studentName" />
+      <input name="instrument" />
     </form>
   </body>
 </html>

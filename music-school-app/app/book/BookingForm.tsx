@@ -174,12 +174,28 @@ export default function BookingForm() {
         <p className="text-xs text-muted-foreground mb-8">
           Your slot isn&apos;t booked until we confirm. Need it sooner? Call {SCHOOL_PHONE_DISPLAY}.
         </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-        >
-          Back to Homepage
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href={`/pay?${new URLSearchParams({
+              plan: "intro",
+              name: form.name,
+              phone: form.phone,
+              email: form.email,
+              student: form.studentName,
+              instrument: form.instrument,
+            }).toString()}`}
+            className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
+          >
+            Pay GH₵50 now with MoMo
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-2 border border-primary/50 text-primary font-bold px-8 py-3 rounded-full hover:bg-primary/10 transition-all"
+          >
+            Back to Homepage
+          </Link>
+        </div>
+        <p className="text-xs text-muted-foreground mt-4">Paying now is optional. You can also pay at your lesson.</p>
       </motion.div>
     );
   }
