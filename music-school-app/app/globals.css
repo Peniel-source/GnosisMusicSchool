@@ -230,3 +230,8 @@ html.theme-fade * {
 @media (prefers-reduced-motion: reduce) {
   .float-note, .marquee-track { animation: none; }
 }
+
+/* Privacy Policy / Terms body text (components/LegalPage.tsx) */
+.legal-body ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+.legal-body a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+.legal-body strong { color: var(--color-foreground); font-weight: 600; }
