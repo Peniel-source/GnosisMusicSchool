@@ -49,7 +49,7 @@ export interface SchoolEvent {
   description: string;
   /** Optional longer text for the event's own page. One string per paragraph. */
   details?: string[];
-  /** Photo in /public, e.g. "/studio-main.jpeg". */
+  /** Photo in /public, e.g. "/instrument-piano.jpeg". */
   image?: string;
   /** Entry price, e.g. "Free" or "GH₵20". */
   price?: string;
@@ -57,7 +57,7 @@ export interface SchoolEvent {
   rsvp?: boolean;
 }
 
-export const DEFAULT_EVENT_IMAGE = "/studio-main.jpeg";
+export const DEFAULT_EVENT_IMAGE = "/instrument-piano.jpeg";
 
 export const events: SchoolEvent[] = [
   {
@@ -93,7 +93,7 @@ export const events: SchoolEvent[] = [
     details: [
       "Workshop dates are announced a few weeks ahead. Leave your details below and we'll call or WhatsApp you when the next one is scheduled.",
     ],
-    image: "/studio-main.jpeg",
+    image: "/instrument-piano.jpeg",
   },
 
   /* ─── TEMPLATE: copy this block (without the comment markers) ─────────
@@ -109,7 +109,7 @@ export const events: SchoolEvent[] = [
       "Optional first paragraph for the event page.",
       "Optional second paragraph.",
     ],
-    image: "/studio-main.jpeg",
+    image: "/instrument-piano.jpeg",
     price: "Free",
   },
   ─────────────────────────────────────────────────────────────────────── */

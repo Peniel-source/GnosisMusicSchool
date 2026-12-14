@@ -205,12 +205,11 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Music is deeply mathematical. Reading music requires understanding fractions (a quarter note is one-quarter of a whole note), ratios (intervals), and patterns (scales, chord progressions). A landmark 2019 study published in the journal Frontiers in Psychology found that children who received structured music education showed significantly higher scores in mathematics than peers with no musical training — even after controlling for socioeconomic background.",
+        text: "Music is deeply mathematical. Reading music requires understanding fractions (a quarter note is one-quarter of a whole note), ratios (intervals), and patterns (scales, chord progressions). Several studies have found that children who receive structured music education tend to do better in mathematics than peers without musical training, although researchers still debate how much of that is caused by the music itself.",
       },
       {
         type: "list",
         items: [
-          "Children with 2+ years of music training score on average 15% higher on standardised maths assessments.",
           "Rhythm training specifically improves the ability to process fractions and proportional reasoning.",
           "Music reading activates the same spatial-temporal reasoning used in geometry and algebra.",
         ],
@@ -221,12 +220,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "The link between music and language development is robust and well-established. Learning to distinguish between musical pitches trains the auditory cortex to detect subtle differences in sound — the same skill required to distinguish between similar phonemes like 'b' and 'p'. A 2018 study from Northwestern University showed that children who received music training demonstrated measurably superior reading accuracy and spelling performance compared to control groups.",
-      },
-      {
-        type: "quote",
-        text: "Music is not a break from learning. Music is one of the deepest forms of learning available to a child.",
-        author: "Dr. Nina Kraus, Northwestern University Auditory Neuroscience Laboratory",
+        text: "The link between music and language development is robust and well-established. Learning to distinguish between musical pitches trains the auditory cortex to detect subtle differences in sound — the same skill required to distinguish between similar phonemes like 'b' and 'p'. Research from Northwestern University's Auditory Neuroscience Laboratory, led by Dr. Nina Kraus, has linked music training to sharper processing of speech sounds, a building block of reading.",
       },
       {
         type: "heading",

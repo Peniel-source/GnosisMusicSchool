@@ -108,9 +108,9 @@ export const instructors: Instructor[] = [
     instrument: "Saxophone",
     teaches: ["Saxophone"],
     roadmaps: [{ label: "Saxophone", slug: "saxophone" }],
-    image: "/instrument-brass.jpeg",
-    objectPosition: "32% 25%",
-    cardImage: "/studio-main.jpeg",
+    // No photo of Mr. Mattex yet. Replace both with his portrait when we have one.
+    image: "/instructor-photo-coming.jpeg",
+    cardImage: "/instructor-photo-coming.jpeg",
     bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists.",
     tags: ["Saxophone", "Breath & Tone", "Multi-Style"],
   },
