@@ -53,10 +53,10 @@ const instruments = [
 ];
 
 const whyUs = [
-  { icon: Star, title: "World-Class Instructors", description: "Every instructor holds advanced degrees or professional performance credentials in their instrument." },
+  { icon: Star, title: "World-Class Instructors", description: "Every instructor is an active performer and educator on the instrument they teach." },
   { icon: Users, title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
   { icon: Clock, title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
-  { icon: Award, title: "Performance Opportunities", description: "Regular recitals, open mics, and masterclasses give students the stage experience they crave." },
+  { icon: Award, title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
   { icon: Heart, title: "Nurturing Environment", description: "We celebrate every win and support every challenge in a warm, judgment-free creative space." },
   { icon: Lightbulb, title: "Proven Curriculum", description: "Our structured method blends music theory, ear training, technique, and creativity for total musicianship." },
 ];
@@ -120,7 +120,7 @@ export default function HomePage() {
             {[
               { value: "8", label: "Instructors" },
               { value: "6", label: "Instruments" },
-              { value: "35+", label: "Active Students" },
+              { value: "50+", label: "Active Students" },
               { value: "15+", label: "Years of Experience" },
             ].map((item, i) => (
               <div key={item.label} className="flex items-center gap-2">

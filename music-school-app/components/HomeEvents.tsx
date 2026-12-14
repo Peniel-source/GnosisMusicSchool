@@ -34,7 +34,7 @@ export default function HomeEvents() {
           <AntigravityTextReveal text={hasDated ? "Upcoming Events" : "Events at Gnosis"} />
         </h2>
         <p className="text-muted-foreground max-w-xl mx-auto">
-          Recitals, workshops, open mics — life at Gnosis is always in rhythm.
+          Annual performances and workshops — life at Gnosis is always in rhythm.
         </p>
       </motion.div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

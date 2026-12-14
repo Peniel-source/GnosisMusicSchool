@@ -10,10 +10,10 @@ import { instructors } from "@/lib/instructors";
 
 
 const whyUs = [
-  { icon: Star, title: "World-Class Instructors", description: "Every instructor holds advanced degrees or professional performance credentials in their instrument." },
+  { icon: Star, title: "World-Class Instructors", description: "Every instructor is an active performer and educator on the instrument they teach." },
   { icon: Users, title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
   { icon: Clock, title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
-  { icon: Award, title: "Performance Opportunities", description: "Regular recitals, open mics, and masterclasses give students the stage experience they crave." },
+  { icon: Award, title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
   { icon: Heart, title: "Nurturing Environment", description: "We celebrate every win and support every challenge in a warm, judgment-free creative space." },
   { icon: Lightbulb, title: "Proven Curriculum", description: "Our structured method blends music theory, ear training, technique, and creativity for total musicianship." },
 ];
@@ -98,8 +98,8 @@ export default function AboutPage() {
             className="relative h-80 md:h-[500px] rounded-2xl overflow-hidden border border-border"
           >
             <Image
-              src="/studio-main.jpeg"
-              alt="Gnosis Music Academy Studio"
+              src="/instrument-piano.jpeg"
+              alt="Students practising keyboards and drums in the Gnosis classroom in Teshie"
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
@@ -186,8 +186,8 @@ export default function AboutPage() {
                     <Award className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Certified by</p>
-                    <p className="text-sm font-bold text-foreground leading-tight">ABRSM</p>
+                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Certified</p>
+                    <p className="text-sm font-bold text-foreground leading-tight">ABRSM Grade 5</p>
                     <p className="text-[11px] text-primary leading-tight">Associated Board of the Royal Schools of Music</p>
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export default function AboutPage() {
                 transition={{ delay: 0.6, duration: 0.5 }}
                 className="absolute top-6 -right-4 sm:-right-8 bg-background border border-border rounded-2xl px-4 py-3 shadow-2xl"
               >
-                <p className="font-heading font-black text-3xl text-primary leading-none">10+</p>
+                <p className="font-heading font-black text-3xl text-primary leading-none">15+</p>
                 <p className="text-xs text-muted-foreground font-medium">Years Teaching</p>
               </motion.div>
             </motion.div>
@@ -222,7 +222,7 @@ export default function AboutPage() {
                   viewport={{ once: true }}
                   transition={{ delay: 0.15 }}
                 >
-                  Adams Elisha is the visionary founder and CEO of Gnosis Fundamental Music Academy, bringing over a decade of professional teaching experience to every lesson. Certified by the Associated Board of the Royal Schools of Music (ABRSM) — one of the world&apos;s most respected music examination bodies — Adams combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
+                  Adams Elisha is the visionary founder and CEO of Gnosis Fundamental Music Academy, bringing over 15 years of performing and teaching experience to every lesson. Holding an ABRSM Grade 5 certificate from the Associated Board of the Royal Schools of Music — one of the world&apos;s most respected music examination bodies — Adams combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
                 </motion.p>
                 <motion.p
                   initial={{ opacity: 0, y: 10 }}
@@ -230,7 +230,7 @@ export default function AboutPage() {
                   viewport={{ once: true }}
                   transition={{ delay: 0.25 }}
                 >
-                  Specialising in piano and foundational music theory, he founded Gnosis with a singular mission: to raise a generation of musicians who don&apos;t just play notes, but feel and understand the music they create. What started as a small studio in Teshie has grown into one of Accra&apos;s most trusted music academies.
+                  Specialising in piano and foundational music theory, he founded Gnosis with a singular mission: to raise a generation of musicians who don&apos;t just play notes, but feel and understand the music they create. What started as a small studio in Teshie now trains students for schools and churches across Ghana.
                 </motion.p>
                 <motion.p
                   initial={{ opacity: 0, y: 10 }}
@@ -251,9 +251,9 @@ export default function AboutPage() {
                 className="grid grid-cols-2 gap-3 mb-8"
               >
                 {[
-                  { icon: Award,         label: "ABRSM Certified",       sub: "Royal Schools of Music" },
+                  { icon: Award,         label: "ABRSM Grade 5",         sub: "Royal Schools of Music" },
                   { icon: Music,         label: "Piano Specialist",       sub: "Primary instrument" },
-                  { icon: GraduationCap, label: "35+ Students",           sub: "Active & mentored" },
+                  { icon: GraduationCap, label: "50+ Students",           sub: "Active & mentored" },
                   { icon: Trophy,        label: "Recital Director",       sub: "Bi-annual performances" },
                   { icon: BookOpen,      label: "Curriculum Author",      sub: "Proprietary syllabus" },
                   { icon: Heart,         label: "Faith-Centred",          sub: "Godly musical values" },
@@ -336,7 +336,7 @@ export default function AboutPage() {
         >
           <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">Why Gnosis?</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Six reasons thousands of families choose us — and keep coming back.
+            Six reasons families choose us — and keep coming back.
           </p>
         </motion.div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -53,7 +53,7 @@ export const instructors: Instructor[] = [
     objectPosition: "50% 18%",
     cardImage: "/ceo2-img.jpeg",
     bio: "With over 15 years of live performance and music education experience, Dr. Elisha holds a PhD and ThD from Immanuel Bible Institute & Seminary, Brooklyn USA. He is ABRSM Grade 5 certified and teaches piano from beginner to advanced — preparing students for ABRSM exams with deep expertise in music theory, ear training, harmonization, and timing.",
-    tags: ["ABRSM Certified", "15+ Years", "Piano · Voicing"],
+    tags: ["ABRSM Grade 5", "15+ Years", "Piano · Voicing"],
   },
   {
     slug: "benjamin-camara-williams",
@@ -108,9 +108,9 @@ export const instructors: Instructor[] = [
     instrument: "Saxophone",
     teaches: ["Saxophone"],
     roadmaps: [{ label: "Saxophone", slug: "saxophone" }],
-    image: "/instrument-brass.jpeg",
-    objectPosition: "32% 25%",
-    cardImage: "/studio-main.jpeg",
+    // No photo of Mr. Mattex yet. Replace both with his portrait when we have one.
+    image: "/instructor-photo-coming.jpeg",
+    cardImage: "/instructor-photo-coming.jpeg",
     bio: "Mr. Mattex Dee is Gnosis's resident saxophone specialist, bringing passion and technical expertise to every lesson. He guides students through breath control, tone development, and musical expression — covering a range of styles to nurture well-rounded saxophonists.",
     tags: ["Saxophone", "Breath & Tone", "Multi-Style"],
   },
