@@ -12,8 +12,12 @@ const nextConfig: NextConfig = {
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    // Up to 2560 so large photos stay sharp on retina laptops and big screens.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Next 16 only allows the qualities listed here. Photos use 90 (the default
+    // 75, on top of JPEG compression, made them look smeared and blocky).
+    qualities: [75, 90],
     minimumCacheTTL: 31536000,
   },
   // Turbopack has a path-resolution bug on Windows when the username contains '#'.

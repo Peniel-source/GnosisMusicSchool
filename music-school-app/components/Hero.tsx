@@ -182,7 +182,7 @@ export default function Hero() {
               <div className="flex -space-x-3">
                 {avatars.map((a) => (
                   <div key={a.src} className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-background shadow-md">
-                    <Image src={a.src} alt={a.alt} fill sizes="44px" className="object-cover object-top" />
+                    <Image quality={90} src={a.src} alt={a.alt} fill sizes="44px" className="object-cover object-top" />
                   </div>
                 ))}
               </div>
@@ -212,6 +212,7 @@ export default function Hero() {
               className="relative h-full w-full overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-border"
             >
               <Image
+                quality={90}
                 src="/hero-bg.jpeg"
                 alt="Gnosis students playing bass and keyboard at the Carol Service"
                 fill
@@ -233,6 +234,7 @@ export default function Hero() {
               className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border-[6px] border-background shadow-2xl"
             >
               <Image
+                quality={90}
                 src="/instrument-afterschool.jpeg"
                 alt="Gnosis children's choir performing at Children in Worship"
                 fill

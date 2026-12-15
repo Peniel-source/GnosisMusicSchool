@@ -32,6 +32,7 @@ export default function InstructorSlider() {
               className="relative mx-auto w-full max-w-[440px] aspect-[4/5] rounded-[24px] sm:rounded-[32px] overflow-hidden border border-border/50 shadow-2xl"
             >
               <Image
+                quality={90}
                 src={current.image}
                 alt={current.name}
                 fill

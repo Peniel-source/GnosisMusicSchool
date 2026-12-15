@@ -59,6 +59,7 @@ export default async function InstructorPage({
           {/* Portrait */}
           <div className="relative mx-auto w-full max-w-[440px] aspect-[4/5] rounded-[24px] sm:rounded-[32px] overflow-hidden border border-border/50 shadow-2xl">
             <Image
+              quality={90}
               src={instructor.image}
               alt={instructor.name}
               fill
@@ -153,6 +154,7 @@ export default async function InstructorPage({
               >
                 <div className="relative h-52 overflow-hidden">
                   <Image
+                    quality={90}
                     src={o.cardImage}
                     alt={o.name}
                     fill

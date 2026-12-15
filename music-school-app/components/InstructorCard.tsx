@@ -37,6 +37,7 @@ export default function InstructorCard({
     >
       <div className="relative h-64 overflow-hidden">
         <Image
+          quality={90}
           src={image || `/placeholder.svg?width=400&height=320&text=${encodeURIComponent(name)}`}
           alt={name}
           fill

@@ -98,6 +98,7 @@ export default function AboutPage() {
             className="relative h-80 md:h-[500px] rounded-2xl overflow-hidden border border-border"
           >
             <Image
+              quality={90}
               src="/instrument-piano.jpeg"
               alt="Students practising keyboards and drums in the Gnosis classroom in Teshie"
               fill
@@ -157,6 +158,7 @@ export default function AboutPage() {
               {/* Photo frame */}
               <div className="relative h-[480px] sm:h-[540px] rounded-3xl overflow-hidden border-2 border-primary/25 shadow-2xl">
                 <Image
+                  quality={90}
                   src="/ceo-img.jpeg"
                   alt="Adams Elisha — Founder & CEO, Gnosis Fundamental Music Academy"
                   fill
