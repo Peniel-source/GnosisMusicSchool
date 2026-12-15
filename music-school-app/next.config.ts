@@ -1,7 +1,16 @@
 import type { NextConfig } from "next";
 
 // Instructor photos uploaded in the admin portal are served from Supabase Storage.
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+// Parsed defensively: a mistyped env value must not break the whole build.
+function parseUrl(value: string | undefined) {
+  try {
+    const url = value ? new URL(value.trim()) : null;
+    return url && (url.protocol === "https:" || url.protocol === "http:") ? url : null;
+  } catch {
+    return null;
+  }
+}
+const supabaseUrl = parseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 const nextConfig: NextConfig = {
   // The day the site was built (YYYY-MM-DD, GMT). Event pages render with
@@ -24,7 +33,7 @@ const nextConfig: NextConfig = {
         ? [{
             protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
             hostname: supabaseUrl.hostname,
-            port: supabaseUrl.port,
+            ...(supabaseUrl.port ? { port: supabaseUrl.port } : {}),
             pathname: "/storage/v1/object/public/**",
           }]
         : []),
