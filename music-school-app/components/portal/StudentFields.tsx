@@ -1,13 +1,14 @@
-import { instructors } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 import { roadmapOptions } from "@/lib/portal/progress";
 import { Field, inputClass } from "./ui";
 
 /** Name / phone / instrument / instructor inputs shared by the add and edit student forms. */
-export default function StudentFields({
+export default async function StudentFields({
   defaults,
 }: {
   defaults?: { full_name?: string; phone?: string; instruments?: string[]; instructor?: string };
 }) {
+  const instructors = await getInstructors();
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">

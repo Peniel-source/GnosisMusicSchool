@@ -4,7 +4,7 @@ import { Card, Empty, Field, inputClass } from "@/components/portal/ui";
 import ActionForm from "@/components/portal/ActionForm";
 import StudentFields from "@/components/portal/StudentFields";
 import { roadmapLabel, roadmapOptions } from "@/lib/portal/progress";
-import { instructors } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 import type { Profile } from "@/lib/portal/types";
 import { createStudent } from "../actions";
 
@@ -32,6 +32,7 @@ export default async function StudentsPage({
   if (sp.q) query = query.or(`full_name.ilike.%${sp.q.replace(/[%,()]/g, "")}%,email.ilike.%${sp.q.replace(/[%,()]/g, "")}%`);
   const { data } = await query;
   const people = (data ?? []) as Profile[];
+  const instructors = await getInstructors();
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">

@@ -7,7 +7,7 @@ import { createServiceSupabase } from "@/lib/portal/supabase-server";
 import { allRoadmapSlugs, slugToRoadmap } from "@/lib/roadmap";
 import { milestoneKey } from "@/lib/portal/progress";
 import { ghanaLocalToIso } from "@/lib/portal/format";
-import { instructors } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 import type { LessonStatus } from "@/lib/portal/types";
 
 export type FormState = { error: string | null; ok?: string };
@@ -24,9 +24,9 @@ function instrumentsFrom(formData: FormData) {
   return formData.getAll("instruments").map(String).filter((s) => valid.has(s));
 }
 
-function instructorFrom(formData: FormData) {
+async function instructorFrom(formData: FormData) {
   const slug = text(formData, "instructor");
-  return instructors.some((i) => i.slug === slug) ? slug : "";
+  return (await getInstructors()).some((i) => i.slug === slug) ? slug : "";
 }
 
 function refresh() {
@@ -54,7 +54,7 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
       full_name: fullName,
       phone: text(formData, "phone", 40),
       instruments: instrumentsFrom(formData),
-      instructor: instructorFrom(formData),
+      instructor: await instructorFrom(formData),
     },
   });
   if (error) {
@@ -77,7 +77,7 @@ export async function updateStudent(id: string, _prev: FormState, formData: Form
       full_name: text(formData, "full_name", 120),
       phone: text(formData, "phone", 40),
       instruments: instrumentsFrom(formData),
-      instructor: instructorFrom(formData),
+      instructor: await instructorFrom(formData),
       notes: text(formData, "notes", 2000),
       role,
       active,
@@ -114,12 +114,13 @@ export async function addLessons(_prev: FormState, formData: FormData): Promise<
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) return { error: "Pick a date and time." };
   if (!LOCATIONS.includes(location)) return { error: "Pick a location." };
 
+  const instructor = await instructorFrom(formData);
   const first = new Date(ghanaLocalToIso(when));
   const rows = Array.from({ length: repeat }, (_, i) => ({
     student_id: studentId,
     starts_at: new Date(first.getTime() + i * 7 * 86400000).toISOString(),
     instrument: text(formData, "instrument"),
-    instructor: instructorFrom(formData),
+    instructor,
     location,
     notes: text(formData, "notes", 1000),
   }));

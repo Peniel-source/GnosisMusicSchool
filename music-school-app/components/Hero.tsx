@@ -48,7 +48,7 @@ function Equalizer() {
   );
 }
 
-export default function Hero() {
+export default function Hero({ instructorCount }: { instructorCount: number }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -187,7 +187,7 @@ export default function Hero() {
                 ))}
               </div>
               <div className="text-sm leading-tight">
-                <p className="font-semibold text-foreground">8 performing instructors</p>
+                <p className="font-semibold text-foreground">{instructorCount} performing instructors</p>
                 <p className="text-muted-foreground">50+ students learning now</p>
               </div>
             </div>
