@@ -48,7 +48,7 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className={`object-cover group-hover:scale-105 transition-all duration-500`}
+            className="object-cover group-hover:scale-105 transition-all duration-500"
           />
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
