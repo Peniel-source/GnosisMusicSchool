@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import BookingForm from "./BookingForm";
+import { getInstructors } from "@/lib/instructors-server";
 
 export const metadata: Metadata = {
   title: "Book a Trial Lesson | Gnosis Fundamental Music Academy",
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
     "Choose an instrument, an instructor and a time that suits you. The school will call or WhatsApp you to confirm your trial lesson.",
 };
 
-export default function BookPage() {
+export default async function BookPage() {
+  const instructors = await getInstructors();
   return (
     <div className="min-h-screen bg-background pt-24 pb-16 px-4">
       <div className="max-w-3xl mx-auto">
@@ -27,7 +29,7 @@ export default function BookPage() {
         {/* The form reads ?instructor= and ?instrument= from the URL, which
             needs a Suspense boundary so the rest of the page stays static. */}
         <Suspense fallback={<div className="h-[600px] bg-surface border border-border rounded-2xl" />}>
-          <BookingForm />
+          <BookingForm instructors={instructors} />
         </Suspense>
       </div>
     </div>

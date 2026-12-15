@@ -8,6 +8,10 @@ The portal (`/portal` for students, `/admin` for staff) stays off and shows
    Pick a region close to Ghana (e.g. *West EU (Ireland)* or *Central EU (Frankfurt)*).
 2. When it's ready, open **SQL Editor > New query**, paste everything from
    [`schema.sql`](./schema.sql), and click **Run**.
+3. Open another new query, paste everything from
+   [`instructors.sql`](./instructors.sql), and click **Run**. This copies the
+   current instructors into the database and creates the photo storage, so you
+   can edit them in **Admin > Instructors**.
 
 ## 2. Set up sign-in emails
 1. **Authentication > Sign In / Providers**: make sure **Email** is on, and

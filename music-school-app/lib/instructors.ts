@@ -1,7 +1,11 @@
 /**
- * The school's instructors, in one place. The homepage slider, the About
- * page cards, the instructor profile pages (/instructors/[slug]) and the
- * trial booking form (/book) all read from here, so edit a bio or photo once.
+ * The school's instructors.
+ *
+ * Once the portal is set up (see supabase/SETUP.md), instructors are edited in
+ * Admin > Instructors and stored in Supabase; the site reads them through
+ * getInstructors() in lib/instructors-server.ts. The list below is the
+ * built-in fallback, used until then (and as the starting data in
+ * supabase/instructors.sql).
  */
 
 /** Instruments a visitor can book a trial lesson for. */
@@ -37,7 +41,7 @@ export interface Instructor {
   tags: string[];
 }
 
-export const instructors: Instructor[] = [
+export const fallbackInstructors: Instructor[] = [
   {
     slug: "elisha-opoku-adams",
     name: "Dr. Elisha Opoku Adams",
@@ -158,13 +162,13 @@ export const instructors: Instructor[] = [
   },
 ];
 
-export function getInstructor(slug: string): Instructor | undefined {
-  return instructors.find((i) => i.slug === slug);
+export function findInstructor(list: Instructor[], slug: string): Instructor | undefined {
+  return list.find((i) => i.slug === slug);
 }
 
-export function instructorsFor(instrument: BookableInstrument | ""): Instructor[] {
-  if (!instrument) return instructors;
-  return instructors.filter((i) => i.teaches.includes(instrument));
+export function instructorsFor(list: Instructor[], instrument: BookableInstrument | ""): Instructor[] {
+  if (!instrument) return list;
+  return list.filter((i) => i.teaches.includes(instrument));
 }
 
 export function isBookableInstrument(value: string | null | undefined): value is BookableInstrument {
