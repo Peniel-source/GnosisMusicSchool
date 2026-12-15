@@ -4,23 +4,36 @@ import { Phone, Mail, MapPin } from "lucide-react";
 import { site, type SocialKey } from "@/lib/site";
 import { SocialIcon, socialLabels } from "@/components/SocialIcon";
 import { portalEnabled } from "@/lib/portal/config";
+import FooterProgramLink from "@/components/FooterProgramLink";
 
+// The four classes on the homepage; each link opens its tab there.
 const programs = [
-  { label: "Kids Programs", href: "/#programs" },
-  { label: "Teen Programs", href: "/#programs" },
-  { label: "Adult Lessons", href: "/#programs" },
-  { label: "Private Lessons", href: "/#programs" },
-  { label: "Group Workshops", href: "/#programs" },
-  { label: "After-School", href: "/#programs" },
+  { label: "Special Class (6–12)", program: "kids" },
+  { label: "Royal Class (13–20)", program: "teens" },
+  { label: "Executive Class (21+)", program: "adults" },
+  { label: "Private & Online", program: "private" },
 ];
 
+// Each instrument links to its learning roadmap.
 const instruments = [
-  { label: "Piano", href: "/#instruments" },
-  { label: "Guitar", href: "/#instruments" },
-  { label: "Vocals", href: "/#instruments" },
-  { label: "Drums", href: "/#instruments" },
-  { label: "Bass Guitar", href: "/#instruments" },
-  { label: "Trumpet / Brass", href: "/#instruments" },
+  { label: "Piano", href: "/roadmap/piano" },
+  { label: "Acoustic Guitar", href: "/roadmap/guitar-acoustic" },
+  { label: "Lead Guitar", href: "/roadmap/lead-guitar" },
+  { label: "Bass Guitar", href: "/roadmap/bass-guitar" },
+  { label: "Drums", href: "/roadmap/drums" },
+  { label: "Vocals", href: "/roadmap/vocals" },
+  { label: "Saxophone", href: "/roadmap/saxophone" },
+];
+
+const explore = [
+  { label: "About Us", href: "/about" },
+  { label: "Our Instructors", href: "/about#instructors" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Events", href: "/events" },
+  { label: "Blog", href: "/#blog" },
+  { label: "Book a Trial Lesson", href: "/book" },
+  { label: "Enrol", href: "/registration" },
+  { label: "Contact", href: "/contact" },
 ];
 
 // Only profiles with a URL in lib/site.ts are shown.
@@ -30,9 +43,9 @@ export default function Footer() {
   return (
     <footer className="bg-surface border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.4fr] gap-x-8 gap-y-12">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
                 <Image
@@ -76,6 +89,20 @@ export default function Footer() {
             <ul className="space-y-2">
               {programs.map((item) => (
                 <li key={item.label}>
+                  <FooterProgramLink program={item.program} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                    {item.label}
+                  </FooterProgramLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Explore */}
+          <div>
+            <h4 className="font-heading font-semibold text-foreground mb-4">Explore</h4>
+            <ul className="space-y-2">
+              {explore.map((item) => (
+                <li key={item.label}>
                   <Link href={item.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
                     {item.label}
                   </Link>
@@ -99,7 +126,7 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h4 className="font-heading font-semibold text-foreground mb-4">Contact</h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -111,7 +138,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <a href="mailto:adamselisha2015@yahoo.com" className="hover:text-primary transition-colors">adamselisha2015@yahoo.com</a>
+                <a href="mailto:adamselisha2015@yahoo.com" className="hover:text-primary transition-colors [overflow-wrap:anywhere]">adamselisha2015@yahoo.com</a>
               </li>
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
