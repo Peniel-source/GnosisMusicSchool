@@ -31,7 +31,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: "Gnosis Fundamental Music Academy",
   description:
-    "World-class music education for kids, teens, and adults. Private lessons, group workshops, and live performances. Book your GH₵50 intro lesson today.",
+    "Music lessons for kids, teens, and adults in Teshie, Accra. Private lessons, group workshops, and live performances. Book your GH₵50 intro lesson today.",
   keywords: "music school, music lessons, piano, guitar, vocals, drums, music academy",
 };
 

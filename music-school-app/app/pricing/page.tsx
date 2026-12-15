@@ -108,7 +108,7 @@ export default function PricingPage() {
             transition={{ delay: 0.2 }}
             className="text-xl text-muted-foreground leading-relaxed"
           >
-            No hidden fees. No long-term contracts. Just world-class music education at a price that makes sense.
+            No hidden fees. No long-term contracts. Just structured, caring music lessons at a price that makes sense.
           </motion.p>
         </div>
       </section>

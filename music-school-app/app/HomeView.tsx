@@ -55,7 +55,7 @@ const instruments = [
 ];
 
 const whyUs = [
-  { icon: Star, title: "World-Class Instructors", description: "Every instructor is an active performer and educator on the instrument they teach." },
+  { icon: Star, title: "Instructors Who Keep Learning", description: "Every instructor is an active performer and teacher who is still growing on the instrument they teach." },
   { icon: Users, title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
   { icon: Clock, title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
   { icon: Award, title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
@@ -184,7 +184,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
               {[
                 { step: "01", title: "Register", desc: "Fill in the enrolment form with your details, your chosen instrument, and preferred schedule. It takes just a few minutes." },
                 { step: "02", title: "Choose Your Schedule", desc: "Pick once or twice a week — at our Teshie studio on weekends, via home tuition on weekdays, or online anytime." },
-                { step: "03", title: "Start Learning", desc: "Join your class and begin your journey. Two-hour sessions with expert instructors who are themselves performers." },
+                { step: "03", title: "Start Learning", desc: "Join your class and begin your journey. Two-hour sessions with instructors who are themselves performers." },
               ].map((item, i) => (
                 <div key={i} className="flex flex-col md:flex-row items-center flex-1">
                   <motion.div
@@ -227,10 +227,10 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
       <section className="bg-surface py-20 border-y border-border">
         <div className="max-w-7xl mx-auto px-4 text-center mb-10">
           <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-6xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Learn From the Best" />
+            <AntigravityTextReveal text="Learn From Musicians Who Love to Teach" />
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Our faculty consists of world-class performers and dedicated educators committed to your musical growth.
+            Our instructors are working musicians and patient teachers who keep learning alongside their students.
           </p>
         </div>
         <InstructorSlider instructors={instructors} />
@@ -363,7 +363,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
       <div className="bg-surface border-y border-border py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
-            <AnimatedCounter target={8} label="Expert Instructors" />
+            <AnimatedCounter target={8} label="Instructors" />
             <AnimatedCounter target={15} suffix="+" label="Years of Experience" />
             <AnimatedCounter target={6} label="Instruments Offered" />
             <AnimatedCounter target={35} suffix="+" label="Active Students" />

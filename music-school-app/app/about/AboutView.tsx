@@ -10,7 +10,7 @@ import type { Instructor } from "@/lib/instructors";
 
 
 const whyUs = [
-  { icon: Star, title: "World-Class Instructors", description: "Every instructor is an active performer and educator on the instrument they teach." },
+  { icon: Star, title: "Instructors Who Keep Learning", description: "Every instructor is an active performer and teacher who is still growing on the instrument they teach." },
   { icon: Users, title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
   { icon: Clock, title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
   { icon: Award, title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
@@ -165,7 +165,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                 <Image
                   quality={90}
                   src="/ceo-img.jpeg"
-                  alt="Adams Elisha — Founder & CEO, Gnosis Fundamental Music Academy"
+                  alt="Dr. Elisha Opoku Adams, Founder & CEO, Gnosis Fundamental Music Academy"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover object-top"
@@ -175,7 +175,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent via-40% to-transparent" />
                 {/* Name plate */}
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <p className="font-heading font-black text-2xl text-white">Elisha Opoku Adams</p>
+                  <p className="font-heading font-black text-2xl text-white">Dr. Elisha Opoku Adams</p>
                   <p className="text-white/85 text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
                 </div>
               </div>
@@ -229,7 +229,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                   viewport={{ once: true }}
                   transition={{ delay: 0.15 }}
                 >
-                  Adams Elisha is the visionary founder and CEO of Gnosis Fundamental Music Academy, bringing over 15 years of performing and teaching experience to every lesson. Holding an ABRSM Grade 5 certificate from the Associated Board of the Royal Schools of Music — one of the world&apos;s most respected music examination bodies — Adams combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
+                  Dr. Elisha Opoku Adams is the founder and CEO of Gnosis Fundamental Music Academy, bringing over 15 years of performing and teaching experience to every lesson. Holding an ABRSM Grade 5 certificate from the Associated Board of the Royal Schools of Music — one of the world&apos;s most respected music examination bodies — Dr. Elisha combines internationally recognised technical rigour with a deeply personal, faith-grounded approach to music education.
                 </motion.p>
                 <motion.p
                   initial={{ opacity: 0, y: 10 }}
@@ -245,7 +245,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                   viewport={{ once: true }}
                   transition={{ delay: 0.35 }}
                 >
-                  Adams personally oversees every curriculum at Gnosis, ensuring that each student — whether a curious 6-year-old or a returning adult — receives teaching that is structured, joyful, and transformative.
+                  Dr. Elisha personally oversees every curriculum at Gnosis, ensuring that each student — whether a curious 6-year-old or a returning adult — receives teaching that is structured, joyful, and transformative.
                 </motion.p>
               </div>
 
@@ -295,7 +295,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                 <p className="text-foreground/85 text-lg font-medium italic leading-relaxed">
                   &ldquo;Raising Godly musicians for the next generation.&rdquo;
                 </p>
-                <p className="text-primary text-sm font-semibold mt-2">— Adams Elisha</p>
+                <p className="text-primary text-sm font-semibold mt-2">— Dr. Elisha Opoku Adams</p>
               </motion.blockquote>
             </motion.div>
           </div>
