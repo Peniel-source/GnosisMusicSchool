@@ -4,15 +4,15 @@ import DeleteButton from "@/components/portal/DeleteButton";
 import { StatusBadge } from "@/components/portal/ui";
 import { roadmapLabel } from "@/lib/portal/progress";
 import { formatDateTime } from "@/lib/portal/format";
-import { instructors } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 import type { Lesson } from "@/lib/portal/types";
 import { deleteLesson, setLessonStatus } from "./actions";
 
 export type LessonWithStudent = Lesson & { student?: { full_name: string } | null };
 
 /** One lesson with attendance buttons, used on the overview, lessons and student pages. */
-export default function LessonRow({ lesson, showStudent = true }: { lesson: LessonWithStudent; showStudent?: boolean }) {
-  const instructor = instructors.find((i) => i.slug === lesson.instructor)?.shortName;
+export default async function LessonRow({ lesson, showStudent = true }: { lesson: LessonWithStudent; showStudent?: boolean }) {
+  const instructor = (await getInstructors()).find((i) => i.slug === lesson.instructor)?.shortName;
   return (
     <li className="py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="font-medium text-foreground min-w-44">{formatDateTime(lesson.starts_at)}</span>

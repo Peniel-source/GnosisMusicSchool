@@ -1,17 +1,18 @@
 import ActionForm from "@/components/portal/ActionForm";
 import { Field, inputClass } from "@/components/portal/ui";
-import { instructors } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 import { roadmapOptions } from "@/lib/portal/progress";
 import { addLessons } from "./actions";
 
 /** Schedule one lesson, or the same slot weekly for several weeks. */
-export default function LessonForm({
+export default async function LessonForm({
   students,
   fixedStudent,
 }: {
   students?: { id: string; full_name: string }[];
   fixedStudent?: { id: string; instruments: string[]; instructor: string };
 }) {
+  const instructors = await getInstructors();
   return (
     <ActionForm action={addLessons} submitLabel="Add lesson" resetOnSuccess>
       {fixedStudent ? (

@@ -11,6 +11,7 @@ const tabs = [
   { label: "Overview", href: "/admin" },
   { label: "Students", href: "/admin/students" },
   { label: "Lessons & attendance", href: "/admin/lessons" },
+  { label: "Instructors", href: "/admin/instructors" },
   { label: "Announcements", href: "/admin/announcements" },
   { label: "Website forms", href: "/admin/forms" },
 ];
