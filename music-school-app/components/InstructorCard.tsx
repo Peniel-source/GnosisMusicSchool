@@ -37,15 +37,16 @@ export default function InstructorCard({
     >
       <div className="relative h-64 overflow-hidden">
         <Image
+          quality={90}
           src={image || `/placeholder.svg?width=400&height=320&text=${encodeURIComponent(name)}`}
           alt={name}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover object-[50%_22%] group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent via-30% to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <span className="inline-block bg-primary/20 border border-primary/40 text-primary text-xs px-2.5 py-1 rounded-full font-medium">
+          <span className="inline-block bg-background/90 border border-primary/30 text-primary shadow-sm backdrop-blur text-xs px-2.5 py-1 rounded-full font-medium">
             {instrument}
           </span>
         </div>
