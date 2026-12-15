@@ -56,11 +56,13 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
   const [initial] = useState(() => {
     const fromLink = getInstructor(params.get("instructor") ?? "");
     const instrumentParam = params.get("instrument");
-    const instrument: BookableInstrument | "" = isBookableInstrument(instrumentParam)
-      ? instrumentParam
-      : fromLink?.teaches.length === 1
-        ? fromLink.teaches[0]
-        : "";
+    // Coming from an instructor's "Book with ..." button: pick the instrument
+    // they teach (their main one if they teach several) so the instructor
+    // shows as selected straight away. ?instrument= wins if they teach it.
+    const instrument: BookableInstrument | "" =
+      isBookableInstrument(instrumentParam) && (!fromLink || fromLink.teaches.includes(instrumentParam))
+        ? instrumentParam
+        : fromLink?.teaches[0] ?? (isBookableInstrument(instrumentParam) ? instrumentParam : "");
     return { instrument, instructor: fromLink?.slug ?? "" };
   });
   const [minDate] = useState(() => {
@@ -195,6 +197,31 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
           <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(e) => setBotField(e.target.value)} />
         </label>
       </p>
+
+      {/* Arrived from an instructor's profile: show who they're booking with. */}
+      {chosen && chosen.slug === initial.instructor && (
+        <div className="flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
+          <span className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden border border-border">
+            <Image
+              quality={90}
+              src={chosen.image}
+              alt=""
+              fill
+              sizes="56px"
+              className="object-cover"
+              style={{ objectPosition: chosen.objectPosition ?? "center" }}
+            />
+          </span>
+          <p className="text-sm text-muted-foreground">
+            You&apos;re booking a trial with <strong className="text-foreground">{chosen.name}</strong>
+            {chosen.teaches.length > 1 ? (
+              <>, who teaches {chosen.teaches.join(" and ").toLowerCase()}. Check the instrument below, then choose a day and time.</>
+            ) : (
+              <> ({chosen.teaches[0].toLowerCase()}). Just choose a day and time below.</>
+            )}
+          </p>
+        </div>
+      )}
 
       {/* 1. Instrument */}
       <fieldset>
