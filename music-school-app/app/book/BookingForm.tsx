@@ -237,6 +237,7 @@ export default function BookingForm() {
                 >
                   <span className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden border border-border">
                     <Image
+                      quality={90}
                       src={inst.image}
                       alt=""
                       fill

@@ -43,6 +43,7 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
       <div className="relative h-40 sm:h-48 overflow-hidden">
         <motion.div style={{ scale }} className="absolute inset-0">
           <Image
+            quality={90}
             src={event.image ?? DEFAULT_EVENT_IMAGE}
             alt=""
             fill

@@ -170,6 +170,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
         >
           <div className="relative h-64 sm:h-80 md:h-[440px] rounded-2xl overflow-hidden border border-border shadow-2xl">
             <Image
+              quality={90}
               src={post.image}
               alt={post.title}
               fill
@@ -209,6 +210,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
           >
             <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-primary/30 shrink-0">
               <Image
+                quality={90}
                 src="/ceo2-img.jpeg"
                 alt={post.author}
                 width={56}
@@ -251,6 +253,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
                 >
                   <div className="relative h-40 overflow-hidden">
                     <Image
+                      quality={90}
                       src={p.image}
                       alt={p.title}
                       fill
