@@ -186,7 +186,7 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
                   </div>
                 ))}
               </div>
-              <div className="text-sm leading-tight">
+              <div className="text-sm leading-tight whitespace-nowrap">
                 <p className="font-semibold text-foreground">{instructorCount} performing instructors</p>
                 <p className="text-muted-foreground">50+ students learning now</p>
               </div>
