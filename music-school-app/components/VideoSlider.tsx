@@ -10,20 +10,22 @@ const videos = [
   { src: "/video-3.mp4", type: "video/mp4" },
 ];
 
+/**
+ * "See Us in Action" videos. They start playing (muted, inline so iPhones
+ * don't go full screen) once the player scrolls into view, pause when it
+ * leaves, and move on to the next video when one ends. Visitors can unmute
+ * with the speaker button or use the video's own controls.
+ */
 export default function VideoSlider() {
   const [current, setCurrent] = useState(0);
   const [muted, setMuted] = useState(true);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-
-  const pauseAll = () => {
-    videoRefs.current.forEach((v) => {
-      if (v) { v.pause(); v.currentTime = 0; }
-    });
-  };
+  const [inView, setInView] = useState(false);
+  const inViewRef = useRef(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const go = (next: number, dir: 1 | -1) => {
-    pauseAll();
     setDirection(dir);
     setCurrent(next);
   };
@@ -31,10 +33,35 @@ export default function VideoSlider() {
   const prev = () => go((current - 1 + videos.length) % videos.length, -1);
   const next = () => go((current + 1) % videos.length, 1);
 
+  // Watch whether at least half the player is on screen.
   useEffect(() => {
-    const v = videoRefs.current[current];
-    if (v) v.play().catch(() => {});
-  }, [current]);
+    const el = frameRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+        inViewRef.current = entry.isIntersecting;
+        setInView(entry.isIntersecting);
+      }, { threshold: 0.5 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Play while in view, pause when scrolled away. Runs again for each new video.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (inView) {
+      v.play().catch(() => {
+        /* Browser refused autoplay (e.g. low-power mode); the controls still work. */
+      });
+    } else {
+      v.pause();
+    }
+  }, [inView, current]);
+
+  // React doesn't reliably set the muted attribute, which iOS needs for autoplay.
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = muted;
+  }, [muted, current]);
 
   const variants = {
     enter: (d: number) => ({ x: d * 80, opacity: 0 }),
@@ -57,7 +84,7 @@ export default function VideoSlider() {
       {/* Slider */}
       <div className="relative">
         {/* Video frame */}
-        <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border border-border shadow-2xl">
+        <div ref={frameRef} className="relative rounded-2xl overflow-hidden bg-black aspect-video border border-border shadow-2xl">
           <AnimatePresence custom={direction} mode="wait">
             <motion.div
               key={current}
@@ -70,12 +97,20 @@ export default function VideoSlider() {
               className="absolute inset-0"
             >
               <video
-                ref={(el) => { videoRefs.current[current] = el; }}
+                ref={(el) => {
+                  videoRef.current = el;
+                  if (el) el.muted = muted;
+                }}
+                // The next video mounts after the slide animation, so start it here.
+                onLoadedData={(e) => {
+                  if (inViewRef.current) e.currentTarget.play().catch(() => {});
+                }}
                 src={videos[current].src}
                 preload="metadata"
                 muted={muted}
                 playsInline
                 controls
+                onEnded={next}
                 className="w-full h-full object-contain"
               />
             </motion.div>
@@ -120,7 +155,7 @@ export default function VideoSlider() {
 
         <button
           onClick={() => setMuted((m) => !m)}
-          aria-label="Toggle mute"
+          aria-label={muted ? "Unmute video" : "Mute video"}
           className="p-1.5 rounded-full text-muted-foreground hover:text-primary transition-colors"
         >
           {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
