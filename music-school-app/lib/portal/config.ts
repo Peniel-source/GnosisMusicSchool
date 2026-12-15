@@ -10,8 +10,8 @@
  *   NETLIFY_API_TOKEN                 Netlify > User settings > Applications > Personal access token
  *   NETLIFY_SITE_ID                   Netlify > Site configuration > Site ID
  */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
 export const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+  (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
 
 export const portalEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
