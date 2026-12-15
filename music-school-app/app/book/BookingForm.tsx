@@ -10,10 +10,11 @@ import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/sub
 import {
   BOOKABLE_INSTRUMENTS,
   TIME_WINDOWS,
-  getInstructor,
+  findInstructor,
   instructorsFor,
   isBookableInstrument,
   type BookableInstrument,
+  type Instructor,
 } from "@/lib/instructors";
 
 const NO_PREFERENCE = "no-preference";
@@ -47,7 +48,8 @@ function isWeekend(value: string) {
 }
 const WEEKEND_CLOSED = "Evening (6pm – 8pm)";
 
-export default function BookingForm() {
+export default function BookingForm({ instructors }: { instructors: Instructor[] }) {
+  const getInstructor = (slug: string) => findInstructor(instructors, slug);
   const params = useSearchParams();
 
   // Pre-fill from links like /book?instructor=kojo-branham or /book?instrument=Piano.
@@ -100,7 +102,7 @@ export default function BookingForm() {
   const weekend = isWeekend(form.preferredDate);
   // Weekend mornings start at 10am, so say so in the summary and the submission.
   const timeLabel = weekend ? form.preferredTime.replace("9am", "10am") : form.preferredTime;
-  const available = form.instrument ? instructorsFor(form.instrument) : [];
+  const available = form.instrument ? instructorsFor(instructors, form.instrument) : [];
   const chosen = getInstructor(form.instructor);
   const instructorLabel = chosen ? chosen.name : form.instructor === NO_PREFERENCE ? "No preference" : "";
 

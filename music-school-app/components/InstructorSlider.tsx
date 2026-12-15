@@ -6,9 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { instructors } from "@/lib/instructors";
+import type { Instructor } from "@/lib/instructors";
 
-export default function InstructorSlider() {
+export default function InstructorSlider({ instructors }: { instructors: Instructor[] }) {
   const [index, setIndex] = useState(0);
 
   const next = () => setIndex((prev) => (prev + 1) % instructors.length);
