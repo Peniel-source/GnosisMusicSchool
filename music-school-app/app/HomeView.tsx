@@ -26,7 +26,7 @@ import HomeEvents from "@/components/HomeEvents";
 import dynamic from "next/dynamic";
 import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
-import { useMousePosition } from "@/lib/hooks/use-mouse-position";
+import MouseGlow from "@/components/MouseGlow";
 import ParallaxWrapper from "@/components/ParallaxWrapper";
 import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
 import ScrollPiano from "@/components/ScrollPiano";
@@ -95,7 +95,6 @@ const programs = {
 /* ── page ─────────────────────────────────────────────── */
 
 export default function HomeView({ instructors }: { instructors: Instructor[] }) {
-  const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
 
   // Footer links like /#program-teens open the matching programme tab.
@@ -119,13 +118,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
     <>
       <AntigravityParticles />
 
-      {/* Mouse Glow */}
-      <motion.div
-        className="pointer-events-none fixed inset-0 z-10 opacity-30 blur-[100px]"
-        animate={{
-          background: `radial-gradient(circle 250px at ${mousePosition.x}px ${mousePosition.y}px, oklch(0.72 0.155 182 / 0.15), transparent)`,
-        }}
-      />
+      <MouseGlow />
 
       {/* ── Hero ── */}
       <Hero instructorCount={instructors.length} />
@@ -376,7 +369,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
       {/* ── CTA Banner ── */}
       <section className="relative py-24 overflow-hidden bg-background">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-primary/8 blur-[120px] rounded-full" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-radial from-primary/16 to-transparent to-70% rounded-full" />
         </div>
         <ParallaxWrapper offset={-40}>
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

@@ -99,7 +99,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
       {/* Hero */}
       <section className="relative pt-28 pb-0 bg-background overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-primary/5 blur-[120px]" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
         </div>
 
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

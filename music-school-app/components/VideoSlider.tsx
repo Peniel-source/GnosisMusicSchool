@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const videos = [
-  { src: "/video-1.mp4", type: "video/mp4" },
-  { src: "/video-2.mp4", type: "video/mp4" },
-  { src: "/video-3.mp4", type: "video/mp4" },
+  { src: "/video-1.mp4", poster: "/video-1-poster.jpg", type: "video/mp4" },
+  { src: "/video-2.mp4", poster: "/video-2-poster.jpg", type: "video/mp4" },
+  { src: "/video-3.mp4", poster: "/video-3-poster.jpg", type: "video/mp4" },
 ];
 
 /**
@@ -106,6 +106,7 @@ export default function VideoSlider() {
                   if (inViewRef.current) e.currentTarget.play().catch(() => {});
                 }}
                 src={videos[current].src}
+                poster={videos[current].poster}
                 preload="metadata"
                 muted={muted}
                 playsInline

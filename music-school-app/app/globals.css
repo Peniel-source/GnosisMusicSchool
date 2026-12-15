@@ -235,3 +235,33 @@ html.theme-fade * {
 .legal-body ul { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
 .legal-body a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
 .legal-body strong { color: var(--color-foreground); font-weight: 600; }
+
+/* Hero photo reveals run in CSS so the photos show as soon as they load,
+   without waiting for the page's JavaScript (slow on phones). */
+@keyframes hero-clip-up {
+  from { clip-path: inset(100% 0% 0% 0% round 2rem); }
+  to { clip-path: inset(0% 0% 0% 0% round 2rem); }
+}
+@keyframes hero-clip-left {
+  from { clip-path: inset(0% 100% 0% 0% round 1.5rem); }
+  to { clip-path: inset(0% 0% 0% 0% round 1.5rem); }
+}
+.hero-clip-up { animation: hero-clip-up 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+.hero-clip-left { animation: hero-clip-left 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
+
+/* Safety net: scroll-in animations start hidden (opacity 0) and wait for
+   JavaScript. On a slow phone connection, or if the scripts fail, that left
+   photos and text invisible. If the page hasn't finished loading its
+   scripts after 1.5s, show everything. Once scripts run, <html> gets the
+   "hydrated" class and the normal animations take over. */
+@keyframes reveal-fallback {
+  to { opacity: 1; transform: none; filter: none; clip-path: none; }
+}
+html:not(.hydrated) [style*="opacity:0"],
+html:not(.hydrated) [style*="clip-path:inset(100%"] {
+  animation: reveal-fallback 0.4s ease-out 1.5s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-clip-up, .hero-clip-left { animation: none; }
+}

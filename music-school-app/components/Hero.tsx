@@ -64,8 +64,8 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
     <section ref={ref} className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16 lg:pt-28 lg:pb-20">
       {/* backdrop: warm + teal light pools over a faint grid */}
       <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-40 h-[620px] w-[620px] rounded-full bg-primary/20 blur-[120px] dark:bg-primary/15" />
-        <div className="absolute -right-32 bottom-[-10%] h-[560px] w-[560px] rounded-full bg-[oklch(0.84_0.13_75/0.35)] blur-[120px] dark:bg-[oklch(0.6_0.12_60/0.18)]" />
+        <div className="absolute -top-40 -left-40 h-[620px] w-[620px] rounded-full bg-radial from-primary/25 to-transparent to-70% dark:from-primary/18" />
+        <div className="absolute -right-32 bottom-[-10%] h-[560px] w-[560px] rounded-full bg-radial from-[oklch(0.84_0.13_75/0.4)] to-transparent to-70% dark:from-[oklch(0.6_0.12_60/0.22)]" />
         <div
           className="absolute inset-0 opacity-[0.5] dark:opacity-[0.35]"
           style={{
@@ -205,12 +205,7 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
         {/* ── photo collage ── */}
         <div className="relative mx-auto h-[440px] w-full max-w-[560px] sm:h-[560px] lg:h-[620px]">
           <motion.div style={p({ y: mainY })} className="absolute top-0 right-0 h-[80%] w-[84%]">
-            <motion.div
-              initial={{ clipPath: "inset(100% 0% 0% 0% round 2rem)" }}
-              animate={{ clipPath: "inset(0% 0% 0% 0% round 2rem)" }}
-              transition={{ duration: 1.1, delay: 0.2, ease }}
-              className="relative h-full w-full overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-border"
-            >
+            <div className="hero-clip-up relative h-full w-full overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-border">
               <Image
                 quality={90}
                 src="/hero-bg.jpeg"
@@ -223,16 +218,11 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
               <p className="absolute bottom-5 left-6 text-sm font-semibold text-white/90">Carol Service · Teshie studio</p>
-            </motion.div>
+            </div>
           </motion.div>
 
           <motion.div style={p({ y: sideY })} className="absolute bottom-0 left-0 w-[56%]">
-            <motion.div
-              initial={{ clipPath: "inset(0% 100% 0% 0% round 1.5rem)" }}
-              animate={{ clipPath: "inset(0% 0% 0% 0% round 1.5rem)" }}
-              transition={{ duration: 1, delay: 0.55, ease }}
-              className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border-[6px] border-background shadow-2xl"
-            >
+            <div className="hero-clip-left relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border-[6px] border-background shadow-2xl">
               <Image
                 quality={90}
                 src="/instrument-afterschool.jpeg"
@@ -243,7 +233,7 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
                 className="object-cover"
                 style={{ objectPosition: "50% 35%" }}
               />
-            </motion.div>
+            </div>
           </motion.div>
 
           {/* floating chips */}
