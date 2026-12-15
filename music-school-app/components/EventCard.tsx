@@ -48,10 +48,10 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className={`object-cover group-hover:scale-105 transition-all duration-500 ${past ? "grayscale-[60%]" : ""}`}
+            className={`object-cover group-hover:scale-105 transition-all duration-500`}
           />
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent dark:from-surface/80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
         <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground border-0">{event.type}</Badge>
         {past && (
           <Badge className="absolute top-3 left-3 bg-background/85 text-muted-foreground border border-border backdrop-blur">

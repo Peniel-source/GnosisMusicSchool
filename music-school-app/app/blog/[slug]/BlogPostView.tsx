@@ -178,7 +178,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
               className="object-cover"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
           </div>
         </motion.div>
       </section>

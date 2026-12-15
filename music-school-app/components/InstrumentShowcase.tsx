@@ -80,7 +80,7 @@ function PhotoLayer({
   return (
     <motion.div className="absolute inset-0" style={i === 0 ? undefined : { clipPath }}>
       <motion.div className="absolute inset-0" style={{ scale }}>
-        <Image quality={90} src={inst.image} alt={`${inst.name} lessons at Gnosis`} fill sizes="(max-width: 1024px) 120vw, 65vw" className="object-cover" />
+        <Image quality={90} src={inst.image} alt={`${inst.name} lessons at Gnosis`} fill sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
       </motion.div>
     </motion.div>
   );

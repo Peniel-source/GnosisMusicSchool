@@ -6,9 +6,9 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, CheckCircle2, Music2 } from "lucide-react";
 
-const avatars = [
+const avatars: { src: string; alt: string; zoom?: string }[] = [
   { src: "/ceo1-img1.jpeg", alt: "Dr. Elisha Opoku Adams" },
-  { src: "/bass4-inst.jpeg", alt: "Benjamin Camara-Williams" },
+  { src: "/bass-instructor.jpeg", alt: "Benjamin Camara-Williams", zoom: "scale-[1.9] origin-[47%_12%]" },
   { src: "/guitar-instructor.jpeg", alt: "Moses Jonathan" },
   { src: "/voice-img.jpeg", alt: "Savior Tunyo" },
 ];
@@ -182,7 +182,7 @@ export default function Hero() {
               <div className="flex -space-x-3">
                 {avatars.map((a) => (
                   <div key={a.src} className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-background shadow-md">
-                    <Image quality={90} src={a.src} alt={a.alt} fill sizes="44px" className="object-cover object-top" />
+                    <Image quality={90} src={a.src} alt={a.alt} fill sizes={a.zoom ? "192px" : "96px"} className={`object-cover object-top ${a.zoom ?? ""}`} />
                   </div>
                 ))}
               </div>
@@ -238,6 +238,7 @@ export default function Hero() {
                 src="/instrument-afterschool.jpeg"
                 alt="Gnosis children's choir performing at Children in Worship"
                 fill
+                priority
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"
                 style={{ objectPosition: "50% 35%" }}
