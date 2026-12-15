@@ -80,7 +80,7 @@ function PhotoLayer({
   return (
     <motion.div className="absolute inset-0" style={i === 0 ? undefined : { clipPath }}>
       <motion.div className="absolute inset-0" style={{ scale }}>
-        <Image src={inst.image} alt={`${inst.name} lessons at Gnosis`} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" />
+        <Image quality={90} src={inst.image} alt={`${inst.name} lessons at Gnosis`} fill sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
       </motion.div>
     </motion.div>
   );
@@ -132,7 +132,7 @@ export default function InstrumentShowcase({ instruments }: { instruments: Showc
                 className="group overflow-hidden rounded-3xl border border-border bg-card"
               >
                 <div className="relative aspect-[4/3]">
-                  <Image src={inst.image} alt="" fill sizes="33vw" className="object-cover" />
+                  <Image quality={90} src={inst.image} alt="" fill sizes="33vw" className="object-cover" />
                 </div>
                 <div className="flex gap-4 p-5">
                   <div className="h-20 w-20 shrink-0">

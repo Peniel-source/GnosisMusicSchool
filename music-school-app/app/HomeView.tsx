@@ -156,6 +156,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
       <section className="relative py-20 lg:py-28 overflow-hidden">
         {/* Background image */}
         <Image
+          quality={90}
           src="/how-it-does-not-works-bg.jpeg"
           alt=""
           fill
@@ -327,6 +328,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
             >
               <div className="relative rounded-2xl overflow-hidden h-56 sm:h-72 md:h-96 border border-border">
                 <Image
+                  quality={90}
                   src={prog.image}
                   alt={prog.title}
                   fill
@@ -446,6 +448,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
             >
               <Link href={`/blog/${post.slug}`} className="relative h-44 overflow-hidden block">
                 <Image
+                  quality={90}
                   src={post.image}
                   alt={post.title}
                   fill

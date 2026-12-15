@@ -103,6 +103,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
             className="relative h-80 md:h-[500px] rounded-2xl overflow-hidden border border-border"
           >
             <Image
+              quality={90}
               src="/instrument-piano.jpeg"
               alt="Students practising keyboards and drums in the Gnosis classroom in Teshie"
               fill
@@ -162,6 +163,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
               {/* Photo frame */}
               <div className="relative h-[480px] sm:h-[540px] rounded-3xl overflow-hidden border-2 border-primary/25 shadow-2xl">
                 <Image
+                  quality={90}
                   src="/ceo-img.jpeg"
                   alt="Adams Elisha — Founder & CEO, Gnosis Fundamental Music Academy"
                   fill
@@ -170,11 +172,11 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                   priority
                 />
                 {/* Bottom gradient fade */}
-                <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent via-40% to-transparent" />
                 {/* Name plate */}
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <p className="font-heading font-black text-2xl text-foreground">Elisha Opoku Adams</p>
-                  <p className="text-primary text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
+                  <p className="font-heading font-black text-2xl text-white">Elisha Opoku Adams</p>
+                  <p className="text-white/85 text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
                 </div>
               </div>
 
