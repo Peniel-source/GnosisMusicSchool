@@ -4,6 +4,7 @@ import "./globals.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import Footer from "@/components/Footer";
 import { themeInitScript } from "@/lib/theme-script";
+import HydrationMarker from "@/components/HydrationMarker";
 
 // Fonts are bundled in app/fonts (latin, variable weight) instead of being
 // downloaded from Google Fonts at build time, which broke Netlify builds.
@@ -59,6 +60,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
+        <HydrationMarker />
         <NavbarWrapper />
         <main className="flex-1">{children}</main>
         <Footer />

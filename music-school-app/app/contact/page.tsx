@@ -38,7 +38,7 @@ export default function ContactPage() {
       {/* Hero */}
       <section className="relative pt-32 pb-16 bg-background text-center overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-primary/5 blur-[100px]" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
         </div>
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6">
           <motion.span
