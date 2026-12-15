@@ -14,8 +14,10 @@ export default function AntigravityTextReveal({
   className = "",
   delay = 0,
 }: AntigravityTextRevealProps) {
-  // Split text into characters for a typewriter/reveal effect
-  const characters = text.split("");
+  // Split into words, then characters, so the reveal never breaks a word
+  // across two lines on small screens.
+  const words = text.split(" ");
+  const charCount = text.length;
 
   const container: Variants = {
     hidden: { opacity: 0 },
@@ -43,21 +45,23 @@ export default function AntigravityTextReveal({
 
   return (
     <motion.span
-      style={{ overflow: "hidden", display: "inline-flex", flexWrap: "wrap" }}
       variants={container}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-100px" }}
       className={className}
     >
-      {characters.map((char, index) => (
-        <motion.span
-          variants={child}
-          key={index}
-          style={{ display: "inline-block", whiteSpace: "pre" }}
-        >
-          {char}
-        </motion.span>
+      {words.map((word, w) => (
+        <React.Fragment key={w}>
+          {w > 0 && " "}
+          <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+            {word.split("").map((char, index) => (
+              <motion.span variants={child} key={index} style={{ display: "inline-block" }}>
+                {char}
+              </motion.span>
+            ))}
+          </span>
+        </React.Fragment>
       ))}
       <motion.span
         initial={{ scaleY: 0, opacity: 0 }}
@@ -68,7 +72,7 @@ export default function AntigravityTextReveal({
         }}
         transition={{ 
           duration: 0.8, 
-          delay: delay + (characters.length * 0.03),
+          delay: delay + (charCount * 0.03),
           times: [0, 0.1, 0.9, 1]
         }}
         viewport={{ once: true }}

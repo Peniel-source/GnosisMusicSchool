@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -36,6 +36,7 @@ import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import { blogPosts } from "@/lib/blog";
 import type { Instructor } from "@/lib/instructors";
+import { PROGRAM_EVENT } from "@/components/FooterProgramLink";
 
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
 const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
@@ -96,6 +97,23 @@ const programs = {
 export default function HomeView({ instructors }: { instructors: Instructor[] }) {
   const mousePosition = useMousePosition();
   const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
+
+  // Footer links like /#program-teens open the matching programme tab.
+  useEffect(() => {
+    const pick = (hash: string) => {
+      const key = hash.replace(/^#program-/, "");
+      if (hash.startsWith("#program-") && key in programs) setActiveProgram(key as keyof typeof programs);
+    };
+    pick(window.location.hash);
+    const onPick = (e: Event) => pick((e as CustomEvent<string>).detail);
+    const onHash = () => pick(window.location.hash);
+    window.addEventListener(PROGRAM_EVENT, onPick);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      window.removeEventListener(PROGRAM_EVENT, onPick);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, []);
 
   return (
     <>
@@ -258,6 +276,10 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
 
       {/* ── Programs by Age ── */}
       <SectionWrapper variant="default" id="programs">
+        {/* Scroll targets for the footer's programme links (see FooterProgramLink). */}
+        {Object.keys(programs).map((key) => (
+          <span key={key} id={`program-${key}`} aria-hidden className="block scroll-mt-24" />
+        ))}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
