@@ -73,7 +73,7 @@ export default function VideoSlider() {
                 ref={(el) => { videoRefs.current[current] = el; }}
                 src={videos[current].src}
                 poster={videos[current].poster}
-                preload="none"
+                preload="metadata"
                 muted={muted}
                 playsInline
                 controls
