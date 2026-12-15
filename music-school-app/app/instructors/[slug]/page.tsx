@@ -3,13 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarCheck, Map } from "lucide-react";
-import { instructors, getInstructor } from "@/lib/instructors";
+import { findInstructor } from "@/lib/instructors";
+import { getInstructors } from "@/lib/instructors-server";
 
-// Every instructor is known at build time, so build each profile as a static page.
-export const dynamicParams = false;
+// Profiles are built ahead of time; an instructor added later in the admin
+// portal gets their page built on first visit.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return instructors.map((i) => ({ slug: i.slug }));
+export async function generateStaticParams() {
+  return (await getInstructors()).map((i) => ({ slug: i.slug }));
 }
 
 export async function generateMetadata({
@@ -18,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const instructor = getInstructor(slug);
+  const instructor = findInstructor(await getInstructors(), slug);
   if (!instructor) return {};
   return {
     title: `${instructor.name} · ${instructor.instrument} | Gnosis Fundamental Music Academy`,
@@ -32,7 +34,8 @@ export default async function InstructorPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const instructor = getInstructor(slug);
+  const instructors = await getInstructors();
+  const instructor = findInstructor(instructors, slug);
   if (!instructor) notFound();
 
   const bookHref = `/book?instructor=${instructor.slug}`;
