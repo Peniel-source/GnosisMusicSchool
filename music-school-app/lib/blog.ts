@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
     tag: "Parenting & Music",
     image: "/blog-parenting.jpeg",
     readingTime: "5 min read",
-    author: "Adams Elisha",
+    author: "Dr. Elisha Opoku Adams",
     authorRole: "Founder & CEO, Gnosis Fundamental Music Academy",
     excerpt:
       "Not sure if your 4-year-old is ready for piano? Here's what developmental experts and our instructors say about the right age to start.",
@@ -78,7 +78,7 @@ export const blogPosts: BlogPost[] = [
       {
         type: "quote",
         text: "The best time to start music lessons is when the child asks. The second best time is when they respond to music with their whole body.",
-        author: "Adams Elisha, Founder of Gnosis Fundamental Music Academy",
+        author: "Dr. Elisha Opoku Adams, Founder of Gnosis Fundamental Music Academy",
       },
       {
         type: "subheading",
@@ -101,7 +101,7 @@ export const blogPosts: BlogPost[] = [
     tag: "Practice Tips",
     image: "/blog-practice.jpeg",
     readingTime: "6 min read",
-    author: "Adams Elisha",
+    author: "Dr. Elisha Opoku Adams",
     authorRole: "Founder & CEO, Gnosis Fundamental Music Academy",
     excerpt:
       "Quantity isn't the secret to rapid musical progress — focused, intentional practice is. We break down the method that works for all skill levels.",
@@ -145,7 +145,7 @@ export const blogPosts: BlogPost[] = [
       {
         type: "quote",
         text: "A mistake practiced ten times is a habit. A correct note practiced ten times is a skill. Choose carefully what you repeat.",
-        author: "Adams Elisha",
+        author: "Dr. Elisha Opoku Adams",
       },
       {
         type: "heading",
@@ -182,7 +182,7 @@ export const blogPosts: BlogPost[] = [
     tag: "Research",
     image: "/blog-research.jpeg",
     readingTime: "7 min read",
-    author: "Adams Elisha",
+    author: "Dr. Elisha Opoku Adams",
     authorRole: "Founder & CEO, Gnosis Fundamental Music Academy",
     excerpt:
       "A growing body of research links early music education to improved math skills, reading comprehension, and emotional intelligence. Here's the data.",

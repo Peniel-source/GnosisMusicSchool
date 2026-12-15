@@ -220,7 +220,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
               <p className="font-heading font-bold text-foreground text-lg leading-tight">{post.author}</p>
               <p className="text-sm text-primary font-medium mb-2">{post.authorRole}</p>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Adams founded Gnosis Fundamental Music Academy with a mission to raise a generation of musicians who don&apos;t just play notes — but feel them. ABRSM Grade 5 certified, with over 15 years of performing and teaching experience.
+                Dr. Elisha founded Gnosis Fundamental Music Academy with a mission to raise a generation of musicians who don&apos;t just play notes — but feel them. ABRSM Grade 5 certified, with over 15 years of performing and teaching experience.
               </p>
             </div>
           </motion.div>

@@ -114,7 +114,7 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.8, delay: 0.3, ease }}
               >
-                <em className="gradient-text pr-2 font-heading italic">world-class</em>
+                <em className="gradient-text pr-2 font-heading italic">experienced</em>
                 <svg viewBox="0 0 300 20" className="absolute -bottom-2 left-0 h-3 w-full overflow-visible sm:h-4" aria-hidden>
                   <motion.path
                     d="M3 14 C 60 4, 120 4, 170 10 S 260 16, 297 6"
