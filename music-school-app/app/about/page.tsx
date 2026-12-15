@@ -167,11 +167,11 @@ export default function AboutPage() {
                   priority
                 />
                 {/* Bottom gradient fade */}
-                <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent via-40% to-transparent" />
                 {/* Name plate */}
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <p className="font-heading font-black text-2xl text-foreground">Elisha Opoku Adams</p>
-                  <p className="text-primary text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
+                  <p className="font-heading font-black text-2xl text-white">Elisha Opoku Adams</p>
+                  <p className="text-white/85 text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
                 </div>
               </div>
 

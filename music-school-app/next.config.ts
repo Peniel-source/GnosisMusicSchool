@@ -11,9 +11,11 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    formats: ["image/avif", "image/webp"],
-    // Up to 2560 so large photos stay sharp on retina laptops and big screens.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
+    // WebP only: AVIF is slow to encode on first request, which made photos
+    // appear late (or time out) on phones. WebP at q90 looks just as sharp.
+    formats: ["image/webp"],
+    // Up to 2048 so large photos stay sharp on retina laptops.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     // Next 16 only allows the qualities listed here. Photos use 90 (the default
     // 75, on top of JPEG compression, made them look smeared and blocky).
