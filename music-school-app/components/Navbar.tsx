@@ -43,6 +43,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
               <Image
+                quality={90}
                 src="/favicon.ico"
                 alt="Gnosis Music School"
                 width={40}
