@@ -49,6 +49,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <div>
             <div className="relative aspect-[16/9] rounded-[24px] overflow-hidden border border-border/50 shadow-2xl mb-8">
               <Image
+                quality={90}
                 src={event.image ?? DEFAULT_EVENT_IMAGE}
                 alt=""
                 fill
