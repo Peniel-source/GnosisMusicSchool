@@ -29,7 +29,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
       {/* Hero */}
       <section className="relative pt-32 pb-20 bg-background overflow-hidden">
         <div className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
         </div>
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.span
@@ -119,8 +119,8 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
         <div className="relative overflow-hidden">
           {/* Background glows */}
           <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -top-20 right-0 w-[500px] h-[500px] rounded-full bg-primary/5 blur-[130px]" />
-            <div className="absolute bottom-0 left-0 w-[350px] h-[350px] rounded-full bg-primary/4 blur-[100px]" />
+            <div className="absolute -top-20 right-0 w-[500px] h-[500px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
+            <div className="absolute bottom-0 left-0 w-[350px] h-[350px] rounded-full bg-radial from-primary/8 to-transparent to-70%" />
           </div>
 
           {/* Section label */}

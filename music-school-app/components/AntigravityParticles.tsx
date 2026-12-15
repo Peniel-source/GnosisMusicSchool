@@ -18,6 +18,13 @@ export default function AntigravityParticles() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Skip on phones/tablets and for reduced motion: a full-screen canvas
+    // redrawn every frame drains battery and makes iPhone Safari stutter.
+    const skip = window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches;
+    if (skip) {
+      canvas.style.display = "none";
+      return;
+    }
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -34,6 +41,8 @@ export default function AntigravityParticles() {
     ];
 
     const resize = () => {
+      // Ignore height-only changes (mobile toolbars showing/hiding on scroll).
+      if (canvas.width === window.innerWidth && Math.abs(canvas.height - window.innerHeight) < 120) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       initParticles();
@@ -83,6 +92,11 @@ export default function AntigravityParticles() {
       });
       rafId = requestAnimationFrame(draw);
     };
+    const onVisibility = () => {
+      cancelAnimationFrame(rafId);
+      if (!document.hidden) rafId = requestAnimationFrame(draw);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     window.addEventListener("resize", resize);
     resize();
@@ -90,6 +104,7 @@ export default function AntigravityParticles() {
 
     return () => {
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(rafId);
     };
   }, []);
