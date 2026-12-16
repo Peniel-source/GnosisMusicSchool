@@ -174,7 +174,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                 {/* Bottom gradient fade */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent via-40% to-transparent" />
                 {/* Name plate */}
-                <div className="absolute bottom-0 left-0 right-0 p-6">
+                <div className="absolute bottom-0 left-0 right-0 p-6 pb-12 sm:pb-6">
                   <p className="font-heading font-black text-2xl text-white">Dr. Elisha Opoku Adams</p>
                   <p className="text-white/85 text-sm font-semibold tracking-wide">Founder · CEO · Principal Instructor</p>
                 </div>
@@ -186,7 +186,7 @@ export default function AboutView({ instructors }: { instructors: Instructor[] }
                 whileInView={{ opacity: 1, y: 0, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.5, duration: 0.5 }}
-                className="hidden sm:block absolute -bottom-6 -right-8 bg-background border border-border rounded-2xl p-4 shadow-2xl max-w-[200px]"
+                className="relative z-10 -mt-8 mx-auto w-fit max-w-[300px] sm:absolute sm:mt-0 sm:mx-0 sm:w-auto sm:-bottom-6 sm:-right-8 bg-background border border-border rounded-2xl p-4 shadow-2xl sm:max-w-[200px]"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
