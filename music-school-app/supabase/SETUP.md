@@ -18,11 +18,14 @@ The portal (`/portal` for students, `/admin` for staff) stays off and shows
    turn **off** "Allow new users to sign up" (only students you add can log in).
 2. **Authentication > URL Configuration**:
    - Site URL: your live site, e.g. `https://gnosismusicacademy.com`
-   - Redirect URLs: add `https://<your-site>/auth/callback` (and
-     `http://localhost:3000/auth/callback` for local testing).
-3. **Authentication > Emails > Magic Link**: replace the message with the text
-   below. It gives students both a link that works on any phone and a 6-digit
-   code they can type instead.
+   - Redirect URLs: add `https://<your-site>/**`, plus
+     `https://*--<your-netlify-site>.netlify.app/**` so Deploy Previews can
+     sign in too (and `http://localhost:3000/**` for local testing).
+3. **Authentication > Emails > Magic Link** (only possible once custom SMTP is
+   set up, see 4; until then the default email works, but students must open
+   the link in the same browser where they asked for it): replace the message
+   with the text below. It gives students both a link that works on any phone
+   and a 6-digit code they can type instead.
    ```html
    <h2>Sign in to Gnosis</h2>
    <p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/portal">Tap here to sign in</a></p>
@@ -34,11 +37,13 @@ The portal (`/portal` for students, `/admin` for staff) stays off and shows
 
 ## 3. Add the keys to Netlify
 In Supabase **Project Settings > API** (or **API Keys**), copy these into
-Netlify **Site configuration > Environment variables**:
+Netlify **Site configuration > Environment variables** (choose "Same value for
+all deploy contexts", or fill both Production and Deploy Previews; tick
+"Contains secret values" only for the secret key):
 
 | Netlify variable | Supabase value |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL (`https://xxxx.supabase.co`, also shown under **Connect > Framework**) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` / publishable key |
 | `SUPABASE_SERVICE_ROLE_KEY` | `service_role` / secret key (never share this one) |
 
@@ -48,15 +53,20 @@ Optional, to list website form submissions inside the admin portal:
 | --- | --- |
 | `NETLIFY_API_TOKEN` | Netlify > User settings > Applications > Personal access tokens |
 
-Then **Deploys > Trigger deploy**.
+Then **Deploys > Trigger deploy**. Each production deploy uses Netlify
+credits (15 each on the free plan); Deploy Previews of pull requests are a
+cheaper way to test.
 
 ## 4. Make yourself an admin
 1. Supabase **Authentication > Users > Add user > Create new user**: your
-   email, tick **Auto Confirm User**.
+   email, any password (it's never used, sign-in is by email link), tick
+   **Auto Confirm User**.
 2. In the SQL Editor run (with your email):
    ```sql
    update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
+   "No rows returned" is normal. Check it with
+   `select email, role from public.profiles;`
 3. Go to `https://<your-site>/portal/login`, enter your email, and you'll land
    in `/admin`. From there you can add students and other admins.
 
