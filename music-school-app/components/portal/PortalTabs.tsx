@@ -8,7 +8,7 @@ export default function PortalTabs({ tabs }: { tabs: PortalTab[] }) {
   const pathname = usePathname();
   const root = tabs[0]?.href;
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
+    <nav className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border -mx-4 px-4 sm:mx-0 sm:px-0">
       {tabs.map((tab) => {
         const active = tab.href === root ? pathname === root : pathname.startsWith(tab.href);
         return (

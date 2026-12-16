@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PortalOff from "@/components/portal/PortalOff";
 import PortalShell from "@/components/portal/PortalShell";
+import AdminBar from "@/components/portal/AdminBar";
 import { portalEnabled } from "@/lib/portal/config";
 import { requireAdmin } from "@/lib/portal/auth";
 
@@ -17,10 +18,23 @@ const tabs = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!portalEnabled) return <PortalOff />;
+  if (!portalEnabled)
+    return (
+      <>
+        <AdminBar />
+        <PortalOff />
+      </>
+    );
   const { profile } = await requireAdmin();
   return (
-    <PortalShell title="Admin portal" subtitle={`Signed in as ${profile.full_name || profile.email}`} tabs={tabs} home="/admin">
+    <PortalShell
+      admin
+      title="Gnosis Fundamental Music Academy"
+      subtitle="Admin portal"
+      note={`Signed in as ${profile.full_name || profile.email}`}
+      tabs={tabs}
+      home="/admin"
+    >
       {children}
     </PortalShell>
   );
