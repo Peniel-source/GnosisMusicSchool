@@ -12,6 +12,9 @@ The portal (`/portal` for students, `/admin` for staff) stays off and shows
    [`instructors.sql`](./instructors.sql), and click **Run**. This copies the
    current instructors into the database and creates the photo storage, so you
    can edit them in **Admin > Instructors**.
+4. One more new query with everything from [`forms.sql`](./forms.sql), then
+   **Run**. Website forms (registrations, trial bookings, contact messages,
+   RSVPs) are then saved there and listed in **Admin > Website forms**.
 
 ## 2. Set up sign-in emails
 1. **Authentication > Sign In / Providers**: make sure **Email** is on, and
@@ -46,12 +49,6 @@ all deploy contexts", or fill both Production and Deploy Previews; tick
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL (`https://xxxx.supabase.co`, also shown under **Connect > Framework**) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` / publishable key |
 | `SUPABASE_SERVICE_ROLE_KEY` | `service_role` / secret key (never share this one) |
-
-Optional, to list website form submissions inside the admin portal:
-
-| Netlify variable | Where to get it |
-| --- | --- |
-| `NETLIFY_API_TOKEN` | Netlify > User settings > Applications > Personal access tokens |
 
 Then **Deploys > Trigger deploy**. Each production deploy uses Netlify
 credits (15 each on the free plan); Deploy Previews of pull requests are a

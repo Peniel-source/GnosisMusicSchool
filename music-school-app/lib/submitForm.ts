@@ -1,13 +1,14 @@
 /**
- * Sends a form submission to Netlify Forms.
+ * Sends a website form submission to two places at once:
  *
- * Netlify only accepts submissions for forms it detected at deploy time,
- * so every form name and field used here must also appear in
- * public/__forms.html. Submissions show up in the Netlify dashboard under
- * Forms, and Netlify can email the school on each one.
+ *  1. Netlify Forms. Netlify only accepts forms it detected at deploy time, so
+ *     every form name and field used here must also appear in
+ *     public/__forms.html. Submissions show in the Netlify dashboard under
+ *     Forms, and Netlify can email the school on each one.
+ *  2. The school's database (app/api/forms), so admins see it in
+ *     Admin > Website forms. Skipped quietly until Supabase is set up.
  *
- * This only works on a Netlify deploy (or `netlify dev`). Under plain
- * `next dev` the request fails and the form shows its error message.
+ * The form counts as sent if either one accepted it.
  */
 export async function submitNetlifyForm(
   formName: string,
@@ -15,19 +16,30 @@ export async function submitNetlifyForm(
 ): Promise<void> {
   const body = new URLSearchParams();
   body.set("form-name", formName);
+  const clean: Record<string, string> = {};
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
-    body.set(key, Array.isArray(value) ? value.join(", ") : value);
+    const text = Array.isArray(value) ? value.join(", ") : value;
+    body.set(key, text);
+    clean[key] = text;
   }
 
-  const res = await fetch("/__forms.html", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-  });
+  const [netlify, database] = await Promise.allSettled([
+    fetch("/__forms.html", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+    }).then((res) => res.ok),
+    fetch("/api/forms", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ formName, fields: clean }),
+    }).then(async (res) => res.ok && Boolean((await res.json().catch(() => ({}))).stored)),
+  ]);
 
-  if (!res.ok) {
-    throw new Error(`Form submission failed with status ${res.status}`);
+  const sent = (r: PromiseSettledResult<boolean>) => r.status === "fulfilled" && r.value;
+  if (!sent(netlify) && !sent(database)) {
+    throw new Error("Form submission failed");
   }
 }
 
