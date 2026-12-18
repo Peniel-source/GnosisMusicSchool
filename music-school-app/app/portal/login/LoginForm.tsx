@@ -31,6 +31,8 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
       setError(
         /signups? not allowed|not found|otp_disabled/i.test(error.message)
           ? "We couldn't find a student account with that email. Please contact the school to be added."
+          : /rate limit|too many|security purposes/i.test(error.message)
+          ? "Too many sign-in emails were sent just now. Please wait a few minutes and try again."
           : error.message
       );
       return;
