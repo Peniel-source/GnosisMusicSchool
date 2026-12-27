@@ -233,6 +233,18 @@ html.theme-fade * {
 /* Instrument cards: each one rests in place, then the next slides over it like
    records being stacked. Plain list on very short screens or reduced motion. */
 .stack-card { position: relative; }
+/* Dark mode: shadows barely show on a near-black page, so cards are lifted with
+   lighter surfaces instead, each a step lighter than the one it covers. */
+.dark .stack-card {
+  --muted-foreground: oklch(0.78 0.012 230);
+  background: oklch(calc(0.2 + var(--i) * 0.012) 0.022 230);
+  border-color: oklch(1 0 0 / 0.14);
+  box-shadow: 0 -14px 28px -8px oklch(0 0 0 / 0.6);
+}
+.dark .ia-art {
+  color: oklch(0.87 0.025 190);
+  background: radial-gradient(closest-side, oklch(0.72 0.155 182 / 0.14), transparent);
+}
 .stack-rest { height: 1.5rem; }
 .stack-rest:last-child { height: 0; }
 @media (min-height: 500px) and (prefers-reduced-motion: no-preference) {

@@ -65,7 +65,7 @@ function InstrumentCard({ inst, i, count }: { inst: ShowcaseInstrument; i: numbe
   return (
     <article
       style={{ "--i": i } as CSSProperties}
-      className="stack-card flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-3 dark:border-white/15 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.18)] lg:flex-row"
+      className="stack-card flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-3 shadow-[0_-6px_16px_-8px_rgb(0_0_0/0.18)] lg:flex-row"
     >
       <div className="relative min-h-44 flex-1 overflow-hidden rounded-2xl lg:min-h-0 lg:flex-[1.35]">
         <Image
