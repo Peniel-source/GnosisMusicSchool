@@ -208,8 +208,59 @@ html.theme-fade * {
 }
 
 /* Instrument line drawings keep a constant stroke when scaled */
-.ia-art * {
-  vector-effect: non-scaling-stroke;
+/* Instrument drawings trace themselves in place, part by part (each part sets
+   --part). Until scripts run, or with reduced motion, they show complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .ia-art [pathLength] {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 0.9s ease-in-out, opacity 0.1s linear;
+    transition-delay: calc(var(--part) * 0.2s);
+  }
+  .ia-art [stroke="none"] {
+    transition: opacity 0.6s ease-out calc(var(--part) * 0.2s + 0.3s);
+  }
+  .hydrated .ia-art:not([data-drawn]) [pathLength] {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: none;
+  }
+  .hydrated .ia-art:not([data-drawn]) [stroke="none"] {
+    opacity: 0;
+    transition: none;
+  }
+}
+
+/* Instrument cards: each one rests in place, then the next slides over it like
+   records being stacked. Plain list on very short screens or reduced motion. */
+.stack-card { position: relative; }
+/* Dark mode: shadows barely show on a near-black page, so cards are lifted with
+   lighter surfaces instead, each a step lighter than the one it covers. */
+.dark .stack-card {
+  --muted-foreground: oklch(0.78 0.012 230);
+  background: oklch(calc(0.2 + var(--i) * 0.012) 0.022 230);
+  border-color: oklch(1 0 0 / 0.14);
+  box-shadow: 0 -14px 28px -8px oklch(0 0 0 / 0.6);
+}
+.dark .ia-art {
+  color: oklch(0.87 0.025 190);
+  background: radial-gradient(closest-side, oklch(0.72 0.155 182 / 0.14), transparent);
+}
+.stack-rest { height: 1.5rem; }
+.stack-rest:last-child { height: 0; }
+@media (min-height: 500px) and (prefers-reduced-motion: no-preference) {
+  .stack-card {
+    position: sticky;
+    top: calc(4.75rem + var(--i) * 0.375rem);
+    height: max(29rem, calc(100svh - 8rem));
+  }
+  .stack-rest,
+  .stack-rest:last-child { height: 45vh; }
+}
+@media (min-width: 1024px) and (min-height: 500px) and (prefers-reduced-motion: no-preference) {
+  .stack-card {
+    top: calc(6rem + var(--i) * 0.625rem);
+    height: clamp(28rem, calc(100svh - 11rem), 46rem);
+  }
 }
 
 /* Hero equalizer */
