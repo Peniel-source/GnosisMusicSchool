@@ -1,14 +1,13 @@
 /**
  * Student + admin portal settings.
  *
- * The portal is OFF until these are set in Netlify
- * (Site configuration > Environment variables) and the site is redeployed:
+ * The portal is OFF until these are set in Vercel
+ * (Project > Settings > Environment variables) and the site is redeployed:
  *   NEXT_PUBLIC_SUPABASE_URL          Supabase > Project Settings > API > Project URL
  *   NEXT_PUBLIC_SUPABASE_ANON_KEY     the "anon" / "publishable" key
  *   SUPABASE_SERVICE_ROLE_KEY         the "service_role" / "secret" key (server only!)
- * Optional, to list website form submissions in the admin portal:
- *   NETLIFY_API_TOKEN                 Netlify > User settings > Applications > Personal access token
- *   NETLIFY_SITE_ID                   Netlify > Site configuration > Site ID
+ * Emails to the school about new website forms have their own settings, see
+ * lib/form-alerts.ts.
  */
 export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
 export const SUPABASE_ANON_KEY =

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { AlertCircle, CalendarCheck, CheckCircle2, Loader2, Sparkles } from "lucide-react";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 import {
   BOOKABLE_INSTRUMENTS,
   TIME_WINDOWS,
@@ -130,7 +130,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
 
     setSending(true);
     try {
-      await submitNetlifyForm("trial-booking", {
+      await submitForm("trial-booking", {
         instrument: form.instrument,
         instructor: instructorLabel,
         preferredDate: `${formatDate(form.preferredDate)} (${form.preferredDate})`,

@@ -1,14 +1,14 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { sendFormAlert } from "@/lib/form-alerts";
 import { createServiceSupabase } from "@/lib/portal/supabase-server";
 import { FORM_NAMES, type FormName } from "@/lib/portal/forms";
 
 /**
  * Saves a website form submission to Supabase (table form_submissions) so it
- * shows up in Admin > Website forms. The browser also sends the same data to
- * Netlify Forms, which keeps its own copy and can email the school.
+ * shows up in Admin > Website forms, then emails the school about it.
  *
- * Answers { stored: true } when saved, { stored: false } when Supabase isn't
- * set up yet (the form still counts as sent if Netlify accepted it).
+ * Answers { stored: true } only when it was saved. The email goes out after
+ * the answer, so a slow or failed email never affects the visitor.
  */
 const MAX_FIELDS = 30;
 const MAX_LENGTH = 4000;
@@ -21,8 +21,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ stored: false, error: "Bad request" }, { status: 400 });
   }
 
-  const formName = body.formName;
-  if (typeof formName !== "string" || !FORM_NAMES.includes(formName as FormName)) {
+  const formName = body.formName as FormName;
+  // Visitors can't send "payment": anyone could then fake a payment alert.
+  if (!FORM_NAMES.includes(formName) || formName === "payment") {
     return NextResponse.json({ stored: false, error: "Unknown form" }, { status: 400 });
   }
   if (!body.fields || typeof body.fields !== "object" || Array.isArray(body.fields)) {
@@ -46,12 +47,18 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = createServiceSupabase();
-  if (!supabase) return NextResponse.json({ stored: false });
+  if (!supabase) {
+    console.error("Form not saved: SUPABASE_SERVICE_ROLE_KEY is not set.");
+    return NextResponse.json({ stored: false, error: "Not set up" }, { status: 503 });
+  }
 
   const { error } = await supabase.from("form_submissions").insert({ form_name: formName, data });
   if (error) {
     console.error("form_submissions insert failed:", error.message);
     return NextResponse.json({ stored: false, error: "Could not save" }, { status: 500 });
   }
+
+  const adminUrl = new URL("/admin/forms", request.nextUrl.origin).toString();
+  after(() => sendFormAlert(formName, data, adminUrl));
   return NextResponse.json({ stored: true });
 }

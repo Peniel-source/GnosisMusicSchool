@@ -12,10 +12,9 @@
  * 3. `date` is the day of the event as "YYYY-MM-DD". Once that day has
  *    passed, the event moves to "Past events" by itself and its RSVP form
  *    closes. Nothing else needs changing.
- * 4. Commit and push. Netlify rebuilds the site in a few minutes.
+ * 4. Commit and push. Vercel rebuilds the site in a few minutes.
  *
- * RSVPs arrive in the Netlify dashboard under Forms → "event-rsvp", with the
- * event's name on each one.
+ * RSVPs arrive in Admin > Website forms, with the event's name on each one.
  * ─────────────────────────────────────────────────────────────────────────
  */
 

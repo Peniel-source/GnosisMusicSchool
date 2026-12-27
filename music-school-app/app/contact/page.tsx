@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -22,7 +22,7 @@ export default function ContactPage() {
     setSending(true);
     setError(null);
     try {
-      await submitNetlifyForm("contact", { ...form, "bot-field": botField });
+      await submitForm("contact", { ...form, "bot-field": botField });
       setSubmitted(true);
     } catch {
       setError(

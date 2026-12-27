@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 // TEMPLATE: written as a starting point for the school, not legal advice.
 // Have it reviewed (ideally by someone familiar with Ghana's Data Protection
 // Act, 2012 (Act 843)) before relying on it, and update UPDATED when it changes.
-const UPDATED = "14 December 2026";
+const UPDATED = "27 December 2026";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Gnosis Fundamental Music Academy",
@@ -126,7 +126,14 @@ const sections: LegalSection[] = [
             <strong>Our instructors</strong>, who see the details they need to teach a student or run a trial lesson.
           </li>
           <li>
-            <strong>Netlify</strong>, which hosts this website and stores form submissions on our behalf.
+            <strong>Vercel</strong>, which hosts this website.
+          </li>
+          <li>
+            <strong>Supabase</strong>, which stores form submissions and student portal accounts on our behalf.
+          </li>
+          <li>
+            <strong>Brevo</strong>, which sends our emails: a copy of each form you submit to the school&apos;s own
+            inbox, and sign-in emails for the student portal.
           </li>
           <li>
             <strong>Paystack</strong>, which processes online payments. Paystack&apos;s own privacy policy applies to the
@@ -157,9 +164,10 @@ const sections: LegalSection[] = [
     title: "Keeping it safe",
     body: (
       <p>
-        This website is served over an encrypted (HTTPS) connection, form submissions are stored in a password-protected
-        account that only school staff can open, and payments are handled entirely by Paystack. No system is perfectly
-        secure, but if we ever learn of a breach that puts your information at risk we will tell you and the Data
+        This website is served over an encrypted (HTTPS) connection, form submissions are stored in a private database
+        and emailed to the school, where only authorised school staff can see them, and payments are handled entirely
+        by Paystack. No system is perfectly secure, but if we ever learn of a breach that puts your information at
+        risk we will tell you and the Data
         Protection Commission as the law requires.
       </p>
     ),
