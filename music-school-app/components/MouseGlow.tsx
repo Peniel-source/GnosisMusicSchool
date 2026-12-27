@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+const RADIUS = 350;
 const subscribe = (cb: () => void) => {
   const mq = window.matchMedia(QUERY);
   mq.addEventListener("change", cb);
@@ -11,8 +12,8 @@ const subscribe = (cb: () => void) => {
 
 // Soft teal glow that follows the mouse. Desktop only: phones have no mouse,
 // and a full-screen layer like this is expensive for iPhone Safari.
-// Updates a CSS variable instead of React state, so the page doesn't
-// re-render on every mouse move.
+// Only the small glow itself is moved, so nothing is redrawn or re-rendered
+// when the mouse moves.
 export default function MouseGlow() {
   const ref = useRef<HTMLDivElement>(null);
   const enabled = useSyncExternalStore(
@@ -27,8 +28,7 @@ export default function MouseGlow() {
     const onMove = (e: MouseEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        ref.current?.style.setProperty("--mx", `${e.clientX}px`);
-        ref.current?.style.setProperty("--my", `${e.clientY}px`);
+        if (ref.current) ref.current.style.transform = `translate3d(${e.clientX - RADIUS}px, ${e.clientY - RADIUS}px, 0)`;
       });
     };
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -43,10 +43,13 @@ export default function MouseGlow() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-10 opacity-30"
+      className="pointer-events-none fixed top-0 left-0 z-10 opacity-30 will-change-transform"
       style={{
-        background:
-          "radial-gradient(circle 350px at var(--mx, -999px) var(--my, -999px), oklch(0.72 0.155 182 / 0.15), transparent)",
+        width: RADIUS * 2,
+        height: RADIUS * 2,
+        // Off screen until the mouse first moves.
+        transform: `translate3d(${-RADIUS * 3}px, 0, 0)`,
+        background: "radial-gradient(circle closest-side, oklch(0.72 0.155 182 / 0.15), transparent)",
       }}
     />
   );

@@ -33,7 +33,7 @@ export default function Navbar() {
         menuOpen
           ? "bg-background border-b border-border"
           : scrolled
-          ? "bg-background/90 backdrop-blur-md border-b border-border shadow-lg"
+          ? "bg-background/95 border-b border-border shadow-lg"
           : "bg-transparent"
       }`}
     >

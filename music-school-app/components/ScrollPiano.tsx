@@ -218,7 +218,7 @@ export default function ScrollPiano() {
         <motion.div
           aria-hidden
           style={{ opacity: glowOpacity }}
-          className="pointer-events-none absolute bottom-[-20%] left-1/2 h-[70vh] w-[120vw] -translate-x-1/2 rounded-[100%] bg-primary/15 blur-[90px]"
+          className="pointer-events-none absolute bottom-[calc(-20%-90px)] left-1/2 h-[calc(70vh+180px)] w-[calc(120vw+180px)] -translate-x-1/2 bg-radial-[closest-side] from-primary/15 from-50% to-transparent to-100%"
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">

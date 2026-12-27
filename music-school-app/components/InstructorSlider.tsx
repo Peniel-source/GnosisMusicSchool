@@ -43,7 +43,7 @@ export default function InstructorSlider({ instructors }: { instructors: Instruc
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 via-40% to-transparent" />
 
               {/* Counter badge */}
-              <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-background/30 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-white text-xs font-bold tracking-widest">
+              <div className="absolute top-4 sm:top-6 right-4 sm:right-6 bg-black/45 border border-white/20 rounded-full px-3 py-1 text-white text-xs font-bold tracking-widest">
                 {String(index + 1).padStart(2, "0")} / {String(instructors.length).padStart(2, "0")}
               </div>
 

@@ -1,7 +1,14 @@
+"use client";
+
+import { useRef } from "react";
+import { usePauseOffscreen } from "@/lib/hooks/use-pause-offscreen";
+
 const words = ["Piano", "Lead Guitar", "Bass", "Drums", "Saxophone", "Voice", "Gospel", "Highlife", "Afrobeats", "Jazz", "Classical"];
 
 /** Endless band of instruments and styles; pauses for reduced-motion users. */
 export default function Marquee() {
+  const ref = useRef<HTMLDivElement>(null);
+  usePauseOffscreen(ref);
   const row = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {words.map((w, i) => (
@@ -21,7 +28,7 @@ export default function Marquee() {
     </ul>
   );
   return (
-    <div className="relative overflow-hidden border-y border-border bg-surface py-6 sm:py-8">
+    <div ref={ref} className="relative overflow-hidden border-y border-border bg-surface py-6 sm:py-8">
       <div className="marquee-track flex w-max">
         {row(false)}
         {row(true)}
