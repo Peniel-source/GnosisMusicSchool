@@ -8,7 +8,7 @@ import { themeInitScript } from "@/lib/theme-script";
 import HydrationMarker from "@/components/HydrationMarker";
 
 // Fonts are bundled in app/fonts (latin, variable weight) instead of being
-// downloaded from Google Fonts at build time, which broke Netlify builds.
+// downloaded from Google Fonts at build time, which broke builds.
 const playfair = localFont({
   src: "./fonts/playfair-display-latin-wght-normal.woff2",
   variable: "--font-playfair",

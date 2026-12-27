@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, ArrowRight, ArrowLeft, Music, User, Target, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 const instruments = [
   "Vocals", "Piano", "Guitar (Acoustic)", "Electric Guitar",
@@ -73,7 +73,7 @@ export default function RegistrationPage() {
     setSending(true);
     setError(null);
     try {
-      await submitNetlifyForm("registration", { ...form, "bot-field": botField });
+      await submitForm("registration", { ...form, "bot-field": botField });
       setDone(true);
     } catch {
       setError(

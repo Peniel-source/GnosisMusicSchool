@@ -49,8 +49,14 @@ export async function countNewSubmissions(supabase: SupabaseClient): Promise<num
   return count ?? 0;
 }
 
+/** "preferredDate" → "Preferred date" */
+export function fieldLabel(key: string) {
+  const spaced = key.replace(/([A-Z])/g, " $1").replace(/-/g, " ").toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 /** Short one-line summary: who, what, phone. */
-export function submissionSummary(s: Submission) {
+export function submissionSummary(s: Pick<Submission, "data">) {
   const d = s.data;
   const who = d.firstName ? `${d.firstName} ${d.lastName ?? ""}`.trim() : d.studentName || d.name || d.email || "";
   return [who, d.instrument || d.event, d.phone].filter(Boolean).join(" · ");

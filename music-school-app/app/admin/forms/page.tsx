@@ -2,17 +2,12 @@ import Link from "next/link";
 import { Mail, Phone, UserPlus } from "lucide-react";
 import { requireAdmin } from "@/lib/portal/auth";
 import { Card, Empty, ghostButtonClass } from "@/components/portal/ui";
-import { FORM_LABELS, FORM_NAMES, addStudentHref, getSubmissions } from "@/lib/portal/forms";
+import { FORM_LABELS, FORM_NAMES, addStudentHref, fieldLabel, getSubmissions } from "@/lib/portal/forms";
 import { formatDateTime } from "@/lib/portal/format";
 import SubmissionActions from "./SubmissionActions";
 
 // Fields shown in the card header or as buttons, so not repeated in the list.
 const HIDDEN_KEYS = new Set(["email", "phone"]);
-
-function label(key: string) {
-  const spaced = key.replace(/([A-Z])/g, " $1").replace(/-/g, " ").toLowerCase();
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
 
 function filterHref(form?: string, status?: string) {
   const params = new URLSearchParams();
@@ -52,7 +47,7 @@ export default async function FormsPage({ searchParams }: { searchParams: Promis
             <li>Paste everything from <code>supabase/forms.sql</code> in the website code and click <strong>Run</strong>.</li>
             <li>Refresh this page.</li>
           </ol>
-          <p>Until then, submissions still reach Netlify under the site&apos;s Forms tab.</p>
+          <p>Until then, website forms can&apos;t be saved, and visitors are asked to call or email instead.</p>
         </div>
       </Card>
     );
@@ -115,7 +110,7 @@ export default async function FormsPage({ searchParams }: { searchParams: Promis
                 .filter(([k]) => !HIDDEN_KEYS.has(k))
                 .map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label(k)}</dt>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{fieldLabel(k)}</dt>
                     <dd className="text-foreground whitespace-pre-line break-words">{v}</dd>
                   </div>
                 ))}

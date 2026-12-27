@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 
-/** Shown on portal pages until the Supabase keys are set in Netlify. */
+/** Shown on portal pages until the Supabase keys are set in Vercel. */
 export default function PortalOff() {
   return (
     <div className="pt-32 pb-24 min-h-[70vh] flex items-center justify-center px-4">

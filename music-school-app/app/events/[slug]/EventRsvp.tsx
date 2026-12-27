@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { AlertCircle, CalendarCheck, CheckCircle2, History, Loader2 } from "lucide-react";
 import { canRsvp, eventDateText, isPast, type SchoolEvent } from "@/lib/events";
 import { useToday } from "@/lib/hooks/use-today";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 const inputClass =
   "w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors";
@@ -93,7 +93,7 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
 
     setSending(true);
     try {
-      await submitNetlifyForm("event-rsvp", {
+      await submitForm("event-rsvp", {
         event: event.title,
         eventDate: event.ongoing ?? `${eventDateText(event)}${event.date ? ` (${event.date})` : ""}`,
         rsvpType: interestOnly ? "Notify me of next date" : "Attending",

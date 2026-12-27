@@ -23,4 +23,4 @@ These patches are applied directly to node_modules and **must be re-applied afte
 
 ## After `npm install` / reinstall
 Re-apply the two edits above by hand. There is no patch script in the repo yet.
-These patches are only needed on Windows machines whose username contains `#`; Netlify and other machines build without them.
+These patches are only needed on Windows machines whose username contains `#`; Vercel and other machines build without them.

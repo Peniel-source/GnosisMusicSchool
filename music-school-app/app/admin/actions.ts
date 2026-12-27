@@ -40,7 +40,7 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
   await requireAdmin();
   const service = createServiceSupabase();
   if (!service) {
-    return { error: "Adding students needs SUPABASE_SERVICE_ROLE_KEY set in Netlify. See the setup steps in the README." };
+    return { error: "Adding students needs SUPABASE_SERVICE_ROLE_KEY set in Vercel. See the setup steps in supabase/SETUP.md." };
   }
   const email = text(formData, "email").toLowerCase();
   const fullName = text(formData, "full_name", 120);
