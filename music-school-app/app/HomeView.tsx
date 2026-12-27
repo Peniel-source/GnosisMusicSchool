@@ -23,6 +23,7 @@ import {
 import SectionWrapper from "@/components/SectionWrapper";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import HomeEvents from "@/components/HomeEvents";
+import StageStory from "@/components/StageStory";
 import dynamic from "next/dynamic";
 import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
@@ -266,6 +267,9 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
           </div>
         </ScrollScaleWrapper>
       </SectionWrapper>
+
+      {/* ── On stage: photos come together as you scroll ── */}
+      <StageStory />
 
       {/* ── Programs by Age ── */}
       <SectionWrapper variant="default" id="programs">
