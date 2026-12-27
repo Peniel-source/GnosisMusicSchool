@@ -278,6 +278,19 @@ html.theme-fade * {
   animation: marquee 40s linear infinite;
 }
 
+/* Hero dots: the picture holds the same dots twice, so -50% loops seamlessly */
+@keyframes particles-drift {
+  to { transform: translateY(-50%); }
+}
+.particles-drift {
+  animation: particles-drift 55s linear infinite;
+}
+
+/* Looping animations rest while scrolled out of view (lib/hooks/use-pause-offscreen.ts) */
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .float-note, .marquee-track { animation: none; }
 }

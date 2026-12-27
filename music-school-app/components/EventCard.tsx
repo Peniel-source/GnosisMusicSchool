@@ -54,7 +54,7 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
         <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground border-0">{event.type}</Badge>
         {past && (
-          <Badge className="absolute top-3 left-3 bg-background/85 text-muted-foreground border border-border backdrop-blur">
+          <Badge className="absolute top-3 left-3 bg-background/90 text-muted-foreground border border-border">
             Past event
           </Badge>
         )}

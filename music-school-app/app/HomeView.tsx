@@ -25,7 +25,6 @@ import AnimatedCounter from "@/components/AnimatedCounter";
 import HomeEvents from "@/components/HomeEvents";
 import StageStory from "@/components/StageStory";
 import dynamic from "next/dynamic";
-import AntigravityParticles from "@/components/AntigravityParticles";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
 import MouseGlow from "@/components/MouseGlow";
 import ParallaxWrapper from "@/components/ParallaxWrapper";
@@ -117,8 +116,6 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
 
   return (
     <>
-      <AntigravityParticles />
-
       <MouseGlow />
 
       {/* ── Hero ── */}
@@ -186,7 +183,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.15, duration: 0.5 }}
-                    className="bg-surface/80 backdrop-blur-sm border border-border rounded-2xl p-8 text-center flex-1 hover:border-primary/40 transition-colors h-full"
+                    className="bg-surface/90 border border-border rounded-2xl p-8 text-center flex-1 hover:border-primary/40 transition-colors h-full"
                   >
                     <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-5">
                       <span className="font-heading font-bold text-xl text-primary">{item.step}</span>

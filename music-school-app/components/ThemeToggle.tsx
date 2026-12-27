@@ -21,7 +21,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
       }}
       className={cn(
         "relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-border",
-        "bg-surface/60 text-foreground/80 backdrop-blur-sm transition-colors hover:border-primary/50 hover:text-primary",
+        "bg-surface/60 text-foreground/80 transition-colors hover:border-primary/50 hover:text-primary",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className
       )}

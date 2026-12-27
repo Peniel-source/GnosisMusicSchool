@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate } from "animejs";
+import { animate } from "framer-motion";
 
 interface AnimatedCounterProps {
   target: number;
@@ -30,12 +30,10 @@ export default function AnimatedCounter({
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
           started.current = true;
-          const obj = { count: 0 };
-          animate(obj, {
-            count: target,
-            duration,
-            ease: "outExpo",
-            onUpdate: () => setValue(Math.round(obj.count)),
+          animate(0, target, {
+            duration: duration / 1000,
+            ease: [0.16, 1, 0.3, 1],
+            onUpdate: (v) => setValue(Math.round(v)),
           });
         }
       },
