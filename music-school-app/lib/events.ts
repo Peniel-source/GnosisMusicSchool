@@ -19,6 +19,15 @@
  * ─────────────────────────────────────────────────────────────────────────
  */
 
+/** A photo in an event's gallery. Width and height are the file's real size. */
+export interface EventPhoto {
+  src: string;
+  width: number;
+  height: number;
+  /** What the photo shows, for screen readers. Never a child's name. */
+  alt: string;
+}
+
 export interface SchoolEvent {
   /** Web address of the event page: /events/<slug>. Lowercase, dashes, unique. */
   slug: string;
@@ -44,13 +53,16 @@ export interface SchoolEvent {
    * "Throughout the year". These are always listed and never become past.
    */
   ongoing?: string;
-  location: string;
+  /** Leave out until the venue is confirmed. */
+  location?: string;
   /** One or two sentences for the card. */
   description: string;
   /** Optional longer text for the event's own page. One string per paragraph. */
   details?: string[];
   /** Photo in /public, e.g. "/instrument-piano.jpeg". */
   image?: string;
+  /** Photos from the event, shown as a gallery on its own page. */
+  gallery?: EventPhoto[];
   /** Entry price, e.g. "Free" or "GH₵20". */
   price?: string;
   /** Set to false to hide the RSVP form (e.g. students-only events). */
@@ -60,6 +72,32 @@ export interface SchoolEvent {
 export const DEFAULT_EVENT_IMAGE = "/instrument-piano.jpeg";
 
 export const events: SchoolEvent[] = [
+  {
+    slug: "carol-service-2026",
+    title: "Children in Worship & Carol Service",
+    type: "Annual Performance",
+    date: "2026-12-20",
+    dateLabel: "December 2026",
+    description:
+      "Our students sang, danced and played for family and friends at the 2026 carol service.",
+    image: "/gallery/carol-service-2026/trophy.jpeg",
+    gallery: [
+      { src: "/gallery/carol-service-2026/trophy.jpeg", width: 2048, height: 1365, alt: "Students in party masks lifting a trophy together" },
+      { src: "/gallery/carol-service-2026/singing-blue-mic.jpeg", width: 1365, height: 2048, alt: "A young student singing into a microphone with the choir behind" },
+      { src: "/gallery/carol-service-2026/keyboards-duo.jpeg", width: 2048, height: 1365, alt: "Two students playing keyboards on stage" },
+      { src: "/gallery/carol-service-2026/cheering.jpeg", width: 2048, height: 1365, alt: "Students cheering on stage" },
+      { src: "/gallery/carol-service-2026/dance.jpeg", width: 2048, height: 1365, alt: "Students dancing on stage" },
+      { src: "/gallery/carol-service-2026/keyboardist.jpeg", width: 1365, height: 2048, alt: "A keyboard player accompanying the service" },
+      { src: "/gallery/carol-service-2026/choir-solo.jpeg", width: 2048, height: 1365, alt: "A student leading a song with the choir" },
+      { src: "/gallery/carol-service-2026/singing-orange-mic.jpeg", width: 1624, height: 2048, alt: "A student in a green Gnosis shirt singing" },
+      { src: "/gallery/carol-service-2026/trio-singing.jpeg", width: 2048, height: 1365, alt: "Three students singing in front of the drums" },
+      { src: "/gallery/carol-service-2026/dance-boys.jpeg", width: 2048, height: 1365, alt: "Students dancing in front of the Children in Worship banner" },
+      { src: "/gallery/carol-service-2026/solo-singer.jpeg", width: 1619, height: 2048, alt: "A student singing a solo with the keyboards behind" },
+      { src: "/gallery/carol-service-2026/keyboard-trio.jpeg", width: 2048, height: 1404, alt: "Three students playing keyboards side by side" },
+      { src: "/gallery/carol-service-2026/students-watching.jpeg", width: 2048, height: 1365, alt: "Gnosis students watching the performances" },
+      { src: "/gallery/carol-service-2026/hands-up.jpeg", width: 2048, height: 1365, alt: "Students with their hands raised at the end of the night" },
+    ],
+  },
   {
     slug: "children-in-worship-2025",
     title: "Children in Worship",

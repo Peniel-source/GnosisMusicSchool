@@ -46,12 +46,12 @@ const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),
 /* ── data ─────────────────────────────────────────────── */
 
 const instruments = [
-  { icon: Piano,        name: "Piano",       image: "/instrument-piano.jpeg",   description: "From classical foundations to modern improvisation. Lessons from beginner to advanced, with ABRSM exam preparation." },
+  { icon: Piano,        name: "Piano",       image: "/gallery/carol-service-2026/keyboards-duo.jpeg",   description: "From classical foundations to modern improvisation. Lessons from beginner to advanced, with ABRSM exam preparation." },
   { icon: Guitar,       name: "Lead Guitar", image: "/instrument-guitar.jpeg",  description: "Master lead guitar across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife — genre-inclusive learning." },
   { icon: Guitar,       name: "Bass Guitar", image: "/instrument-bass.jpeg",    description: "Groove-focused instruction covering rhythm, timing, and band dynamics — moving students beyond 'playing by ear'." },
   { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
   { icon: Music2,       name: "Saxophone",   image: "/instrument-brass.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
-  { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
+  { icon: Mic2,         name: "Voicing",     image: "/gallery/carol-service-2026/singing-blue-mic.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
 ];
 
 const whyUs = [

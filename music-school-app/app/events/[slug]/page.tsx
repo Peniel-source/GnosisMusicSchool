@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from "lucide-react";
 import { events, getEvent, eventDateText, DEFAULT_EVENT_IMAGE } from "@/lib/events";
+import EventGallery from "@/components/EventGallery";
 import EventRsvp from "./EventRsvp";
 
 // Every event is known at build time, so build each page as static HTML.
@@ -31,7 +32,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const facts = [
     { icon: CalendarDays, label: eventDateText(event) },
     event.time ? { icon: Clock, label: event.time } : null,
-    { icon: MapPin, label: event.location },
+    event.location ? { icon: MapPin, label: event.location } : null,
     event.price ? { icon: Ticket, label: event.price } : null,
   ].filter((f) => f !== null);
 
@@ -82,6 +83,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <EventRsvp event={event} />
           </div>
         </div>
+
+        {event.gallery && <EventGallery photos={event.gallery} title={event.title} />}
       </div>
     </div>
   );

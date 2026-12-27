@@ -24,7 +24,7 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
   const href = `/events/${event.slug}`;
   const cta = past
-    ? "View event"
+    ? event.gallery ? "See photos" : "View event"
     : event.rsvp === false
       ? "Event details"
       : event.ongoing
@@ -77,10 +77,12 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
               {event.time}
             </div>
           )}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="w-4 h-4 text-primary shrink-0" />
-            {event.location}
-          </div>
+          {event.location && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="w-4 h-4 text-primary shrink-0" />
+              {event.location}
+            </div>
+          )}
         </div>
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all duration-200">
           {cta} <ArrowRight className="w-4 h-4" />

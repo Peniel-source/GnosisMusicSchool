@@ -208,16 +208,16 @@ export default function Hero({ instructorCount }: { instructorCount: number }) {
             <div className="hero-clip-up relative h-full w-full overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-border">
               <Image
                 quality={90}
-                src="/hero-bg.jpeg"
-                alt="Gnosis students playing bass and keyboard at the Carol Service"
+                src="/gallery/carol-service-2026/trophy.jpeg"
+                alt="Gnosis students celebrating with a trophy at the 2026 Carol Service"
                 fill
                 priority
                 sizes="(max-width: 1024px) 90vw, 45vw"
                 className="object-cover"
-                style={{ objectPosition: "58% 40%" }}
+                style={{ objectPosition: "60% 40%" }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <p className="absolute bottom-5 left-6 text-sm font-semibold text-white/90">Carol Service · Teshie studio</p>
+              <p className="absolute bottom-5 left-6 text-sm font-semibold text-white/90">Carol Service 2026</p>
             </div>
           </motion.div>
 
