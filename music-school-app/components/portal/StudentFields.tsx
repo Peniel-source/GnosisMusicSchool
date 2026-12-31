@@ -20,7 +20,7 @@ export default async function StudentFields({
         </Field>
       </div>
       <fieldset>
-        <legend className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Roadmaps</legend>
+        <legend className="block text-sm font-medium text-foreground mb-1.5">Roadmaps</legend>
         <div className="flex flex-wrap gap-2">
           {roadmapOptions.map((r) => (
             <label key={r.slug} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10">

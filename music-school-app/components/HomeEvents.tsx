@@ -30,7 +30,7 @@ export default function HomeEvents() {
         transition={{ duration: 0.5 }}
         className="text-center mb-14"
       >
-        <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
+        <h2 className="headline text-foreground mb-4 text-balance">
           <AntigravityTextReveal text={hasDated ? "Upcoming Events" : "Events at Gnosis"} />
         </h2>
         <p className="text-muted-foreground max-w-xl mx-auto">

@@ -37,22 +37,22 @@ const melody: number[][] = [
 
 const stages = [
   {
-    kicker: "01 · Learn",
+    kicker: "Learn",
     title: "Every journey starts with a single note.",
     body: "Reading, rhythm and theory from day one, taught by performers who remember what it felt like to begin.",
   },
   {
-    kicker: "02 · Practise",
+    kicker: "Practise",
     title: "Scales become second nature.",
     body: "Structured two-hour sessions build technique, ear training and the habits that make progress stick.",
   },
   {
-    kicker: "03 · Create",
+    kicker: "Create",
     title: "Then the chords start to sing.",
     body: "Gospel, highlife, afrobeats, jazz and classical. Find the sound that is yours.",
   },
   {
-    kicker: "04 · Perform",
+    kicker: "Perform",
     title: "And one day, you take the stage.",
     body: "Recitals, Children in Worship and our Carol Service give every student a moment in the spotlight.",
   },
@@ -99,7 +99,7 @@ function Keyboard({
                 className={cn(
                   "block h-full rounded-b-md border border-[var(--key-white-edge)] transition-[transform,background,box-shadow] duration-150 ease-out",
                   on
-                    ? "translate-y-[3px] bg-gradient-to-b from-[var(--key-white)] via-[var(--key-white)] to-primary/45 shadow-[0_0_24px_var(--glow)]"
+                    ? "translate-y-[3px] bg-gradient-to-b from-[var(--key-white)] via-[var(--key-white)] to-brass"
                     : "bg-gradient-to-b from-[var(--key-white)] to-[var(--key-white)] shadow-[inset_0_-6px_0_var(--key-white-edge)]"
                 )}
               />
@@ -124,7 +124,7 @@ function Keyboard({
               className={cn(
                 "block h-full rounded-b-[4px] bg-gradient-to-b from-[var(--key-black)] to-black transition-[transform,box-shadow] duration-150",
                 on
-                  ? "translate-y-[2px] shadow-[0_0_18px_var(--glow),inset_0_-3px_0_var(--primary)]"
+                  ? "translate-y-[2px] shadow-[inset_0_-5px_0_var(--brass)]"
                   : "shadow-[inset_0_-5px_0_oklch(0.35_0.01_258),0_3px_4px_oklch(0_0_0/0.4)]"
               )}
             />
@@ -145,7 +145,7 @@ function Keyboard({
               animate={{ opacity: [0, 1, 0], y: -70, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1.1, ease: "easeOut" }}
-              className="pointer-events-none absolute -top-4 -translate-x-1/2 font-heading text-xl text-primary sm:text-2xl"
+              className="pointer-events-none absolute -top-4 -translate-x-1/2 font-heading text-xl text-brass sm:text-2xl"
               style={{ left: `${left}%` }}
             >
               {midi % 2 ? "♪" : "♫"}
@@ -192,7 +192,7 @@ export default function ScrollPiano() {
   /* Reduced motion: a calm, static version with a playable keyboard. */
   if (reduce) {
     return (
-      <section ref={sectionRef} id="journey" className="relative bg-background py-20 lg:py-28">
+      <section ref={sectionRef} id="journey" data-stage className="stage relative py-20 lg:py-28">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-primary">Your musical journey</p>
           <div className="mb-12 grid gap-6 sm:grid-cols-2">
@@ -212,7 +212,7 @@ export default function ScrollPiano() {
   }
 
   return (
-    <section ref={sectionRef} id="journey" className="relative h-[340vh] bg-background">
+    <section ref={sectionRef} id="journey" data-stage className="stage relative h-[340vh]">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-8 sm:px-6">
         {/* ambient glow behind the keys */}
         <motion.div
@@ -227,13 +227,13 @@ export default function ScrollPiano() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={stage}
-                initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -24, filter: "blur(6px)" }}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -24 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
-                <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">{stages[stage].kicker}</p>
-                <h2 className="mb-4 font-heading text-3xl font-bold leading-tight text-foreground text-balance sm:text-4xl lg:text-5xl">
+                <p className="mb-3 text-lg font-medium text-primary">{stages[stage].kicker}</p>
+                <h2 className="mb-4 font-heading text-3xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground text-balance sm:text-5xl lg:text-6xl">
                   {stages[stage].title}
                 </h2>
                 <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">{stages[stage].body}</p>
@@ -261,8 +261,8 @@ export default function ScrollPiano() {
               ))}
             </div>
           </div>
-          <p className="mt-3 text-center text-[11px] uppercase tracking-widest text-muted-foreground/80">
-            Keep scrolling to play
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            Keep scrolling to play, or tap the keys
           </p>
         </div>
       </div>

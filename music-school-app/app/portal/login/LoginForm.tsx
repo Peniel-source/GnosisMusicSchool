@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, KeyRound, Loader2 } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/portal/supabase-browser";
-import { buttonClass, inputClass, Field } from "@/components/portal/ui";
+import { inputClass, labelClass, pressClass } from "@/components/forms/ui";
 
 export default function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
   const router = useRouter();
@@ -56,20 +56,19 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
   }
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-8 shadow-xl">
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">Gnosis portal</p>
-      <h1 className="font-heading font-bold text-3xl text-foreground mt-2">Sign in</h1>
+    <div className="w-full max-w-md justify-self-end rounded-3xl border border-border bg-background/90 p-7 sm:p-9">
+      <h2 className="text-3xl font-semibold tracking-tight">{sent ? "Check your email" : "Sign in"}</h2>
 
       {!sent ? (
         <form onSubmit={sendLink} className="mt-6 space-y-4">
           <p className="text-sm text-muted-foreground">
             Enter the email the school has on file. We&apos;ll email you a sign-in link, so there&apos;s no password to remember.
           </p>
-          <Field label="Email">
+          <label className="block"><span className={labelClass}>Email</span>
             <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} placeholder="you@example.com" />
-          </Field>
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          <button type="submit" disabled={busy} className={`${buttonClass} w-full`}>
+          </label>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <button type="submit" disabled={busy} className={`${pressClass} w-full`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
             Email me a sign-in link
           </button>
@@ -79,11 +78,11 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
           <p className="text-sm text-muted-foreground">
             Check <span className="font-semibold text-foreground">{email}</span> and tap the link. If the email shows a code instead, type it here.
           </p>
-          <Field label="Code from the email">
+          <label className="block"><span className={labelClass}>Code from the email</span>
             <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className={`${inputClass} tracking-[0.4em] text-center text-lg`} placeholder="123456" />
-          </Field>
-          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          <button type="submit" disabled={busy || code.trim().length < 6} className={`${buttonClass} w-full`}>
+          </label>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <button type="submit" disabled={busy || code.trim().length < 6} className={`${pressClass} w-full`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
             Sign in with code
           </button>

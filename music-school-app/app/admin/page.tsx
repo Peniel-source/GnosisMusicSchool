@@ -1,88 +1,51 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/portal/auth";
-import { Card, Empty, Stat } from "@/components/portal/ui";
-import { FORM_LABELS, countNewSubmissions, getSubmissions, submissionSummary } from "@/lib/portal/forms";
-import { formatDate } from "@/lib/portal/format";
-import LessonRow, { type LessonWithStudent } from "./LessonRow";
+import { buildControl, type LessonRecord } from "@/lib/portal/control";
+import { getSubmissions } from "@/lib/portal/forms";
+import { daysAgoInGhana } from "@/lib/portal/format";
+import { getInstructors } from "@/lib/instructors-server";
+import ControlRoom from "@/components/control/ControlRoom";
+import type { PracticeLog, Profile } from "@/lib/portal/types";
+import { setLessonStatus } from "./actions";
+import { setSubmissionStatus } from "./forms/actions";
 
 export default async function AdminHome() {
-  const { supabase } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin();
   const now = new Date();
-  const todayStart = new Date(now.toISOString().slice(0, 10) + "T00:00:00Z");
-  const todayEnd = new Date(todayStart.getTime() + 86400000);
-  const weekAgo = new Date(todayStart.getTime() - 6 * 86400000);
+  const from = daysAgoInGhana(27);
+  // Supabase returns at most 1,000 rows at a time, so the long lists come in parts.
+  const practiceBetween = (first: string, last: string) =>
+    supabase.from("practice_logs").select("student_id, practiced_on, minutes, instrument").gte("practiced_on", first).lte("practiced_on", last);
 
-  const [studentsRes, todayRes, weekRes, practiceRes, forms, newForms] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student").eq("active", true),
+  const [students, lessons, upcoming, practiceBefore, practiceSince, forms, instructors] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, email, instruments").eq("role", "student").eq("active", true).order("full_name"),
     supabase
       .from("lessons")
-      .select("*, student:profiles(full_name)")
-      .gte("starts_at", todayStart.toISOString())
-      .lt("starts_at", todayEnd.toISOString())
+      .select("id, student_id, starts_at, instrument, instructor, location, status")
+      .gte("starts_at", `${from}T00:00:00Z`)
+      .lt("starts_at", `${daysAgoInGhana(-7)}T00:00:00Z`)
       .order("starts_at"),
-    supabase.from("lessons").select("status").gte("starts_at", weekAgo.toISOString()).lt("starts_at", now.toISOString()),
-    supabase.from("practice_logs").select("minutes").gte("practiced_on", weekAgo.toISOString().slice(0, 10)),
-    getSubmissions(supabase, { limit: 8 }),
-    countNewSubmissions(supabase),
+    supabase.from("lessons").select("student_id").eq("status", "scheduled").gte("starts_at", now.toISOString()).order("starts_at"),
+    practiceBetween(from, daysAgoInGhana(14)),
+    practiceBetween(daysAgoInGhana(13), daysAgoInGhana(0)),
+    getSubmissions(supabase, { status: "new", limit: 50 }),
+    getInstructors(),
   ]);
 
-  const today = (todayRes.data ?? []) as LessonWithStudent[];
-  const week = (weekRes.data ?? []) as { status: string }[];
-  const attended = week.filter((l) => l.status === "attended").length;
-  const counted = week.filter((l) => l.status === "attended" || l.status === "absent").length;
-  const practiceMinutes = (practiceRes.data ?? []).reduce((n: number, p: { minutes: number }) => n + p.minutes, 0);
+  const data = buildControl({
+    name: profile.full_name || "admin",
+    now,
+    students: (students.data ?? []) as Profile[],
+    lessons: (lessons.data ?? []) as LessonRecord[],
+    practice: [...(practiceBefore.data ?? []), ...(practiceSince.data ?? [])] as PracticeLog[],
+    booked: new Set((upcoming.data ?? []).map((l) => l.student_id as string)),
+    submissions: forms.submissions,
+    formsError: !forms.error
+      ? null
+      : forms.error === "not-set-up"
+        ? "Website forms aren't connected yet. Run supabase/forms.sql once in Supabase to see registrations and bookings here."
+        : `Website forms couldn't be loaded: ${forms.error}`,
+    instructorName: (slug) => instructors.find((i) => i.slug === slug)?.shortName ?? "",
+  });
 
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat label="Active students" value={studentsRes.count ?? 0} />
-        <Stat label="Lessons today" value={today.length} />
-        <Stat label="Attendance (7 days)" value={counted ? `${Math.round((attended / counted) * 100)}%` : "–"} />
-        <Stat label="Student practice (7 days)" value={`${Math.round(practiceMinutes / 60)} h`} />
-      </div>
-
-      <Card title="Today's lessons" action={<Link href="/admin/lessons" className="text-sm font-semibold text-primary">All lessons</Link>}>
-        {today.length ? (
-          <ul className="divide-y divide-border">
-            {today.map((l) => (
-              <LessonRow key={l.id} lesson={l} />
-            ))}
-          </ul>
-        ) : (
-          <Empty>No lessons scheduled for today.</Empty>
-        )}
-      </Card>
-
-      <Card
-        title={
-          <span className="flex items-center gap-2">
-            Latest website forms
-            {newForms > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{newForms} new</span>}
-          </span>
-        }
-        action={<Link href="/admin/forms" className="text-sm font-semibold text-primary">All forms</Link>}
-      >
-        {forms.error === "not-set-up" ? (
-          <Empty>Run supabase/forms.sql once (see the Website forms tab) to see registrations and bookings here.</Empty>
-        ) : forms.error ? (
-          <Empty>Couldn&apos;t load forms: {forms.error}</Empty>
-        ) : forms.submissions.length === 0 ? (
-          <Empty>No submissions yet.</Empty>
-        ) : (
-          <ul className="divide-y divide-border">
-            {forms.submissions.map((s) => (
-              <li key={s.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                <span className="font-semibold text-foreground min-w-28 flex items-center gap-2">
-                  {s.status === "new" && <span className="w-2 h-2 rounded-full bg-primary" aria-label="New" />}
-                  {FORM_LABELS[s.form_name] ?? s.form_name}
-                </span>
-                <span className="flex-1 text-muted-foreground">{submissionSummary(s)}</span>
-                <span className="text-muted-foreground">{formatDate(s.created_at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-    </div>
-  );
+  return <ControlRoom data={data} mark={setLessonStatus} handle={setSubmissionStatus} />;
 }

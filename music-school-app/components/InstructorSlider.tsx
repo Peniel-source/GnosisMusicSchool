@@ -138,7 +138,7 @@ export default function InstructorSlider({ instructors }: { instructors: Instruc
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href={`/instructors/${current.slug}`}
-                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-5 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all"
+                  className="inline-flex items-center gap-2 bg-brass text-brass-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-brass-light transition-colors"
                 >
                   View profile &amp; book
                 </Link>

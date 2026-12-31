@@ -37,7 +37,7 @@ function refresh() {
 // ── Students ───────────────────────────────────────────────────────────────
 
 export async function createStudent(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireAdmin();
+  const { supabase } = await requireAdmin();
   const service = createServiceSupabase();
   if (!service) {
     return { error: "Adding students needs SUPABASE_SERVICE_ROLE_KEY set in Netlify. See the setup steps in the README." };
@@ -60,6 +60,9 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
   if (error) {
     return { error: /already been registered|already exists/i.test(error.message) ? "A student with that email already exists." : error.message };
   }
+  // Added from a website form: that enrolment is now dealt with.
+  const form = text(formData, "form", 36);
+  if (/^[0-9a-f-]{36}$/i.test(form)) await supabase.from("form_submissions").update({ status: "handled" }).eq("id", form);
   refresh();
   redirect(`/admin/students/${data.user.id}?added=1`);
 }
@@ -95,7 +98,7 @@ export async function toggleStudentMilestone(studentId: string, instrument: stri
     return { error: "Unknown milestone." };
   }
   const { error } = done
-    ? await supabase.from("milestone_progress").upsert({ student_id: studentId, instrument, milestone_key: key, marked_by: me.id })
+    ? await supabase.from("milestone_progress").upsert({ student_id: studentId, instrument, milestone_key: key, marked_by: me.id }, { ignoreDuplicates: true })
     : await supabase.from("milestone_progress").delete().match({ student_id: studentId, instrument, milestone_key: key });
   if (error) return { error: error.message };
   refresh();

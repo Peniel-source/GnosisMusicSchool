@@ -49,7 +49,7 @@ export default async function InstructorPage({
     .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-20 px-4">
+    <div className="min-h-screen bg-background paper pt-24 pb-20 px-4">
       <div className="max-w-6xl mx-auto">
         <Link
           href="/about#instructors"
@@ -79,8 +79,8 @@ export default async function InstructorPage({
 
           {/* Details */}
           <div>
-            <p className="text-primary font-semibold uppercase tracking-widest text-xs mb-3">{instructor.role}</p>
-            <h1 className="font-heading font-black text-4xl sm:text-5xl text-foreground leading-tight mb-5 text-balance">
+            <p className="text-primary font-semibold text-lg mb-3">{instructor.role}</p>
+            <h1 className="headline text-foreground mb-5">
               {instructor.name}
             </h1>
 
@@ -116,7 +116,7 @@ export default async function InstructorPage({
               </div>
               <Link
                 href={bookHref}
-                className="group inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-7 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
+                className="group inline-flex items-center gap-2 bg-brass text-brass-foreground font-bold px-7 py-3 rounded-full hover:bg-brass-light transition-colors"
               >
                 Book with {instructor.shortName}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -126,7 +126,7 @@ export default async function InstructorPage({
             {/* Roadmaps */}
             {instructor.roadmaps.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                <p className="text-sm font-medium text-foreground mb-3">
                   What you&apos;ll learn
                 </p>
                 <div className="flex flex-wrap gap-3">

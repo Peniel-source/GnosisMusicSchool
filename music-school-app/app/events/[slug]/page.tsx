@@ -36,7 +36,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   ].filter((f) => f !== null);
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-20 px-4">
+    <div className="min-h-screen bg-background paper pt-24 pb-20 px-4">
       <div className="max-w-6xl mx-auto">
         <Link
           href="/events"
@@ -62,7 +62,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 {event.type}
               </span>
             </div>
-            <h1 className="font-heading font-black text-4xl sm:text-5xl text-foreground mb-5 text-balance">
+            <h1 className="headline text-foreground mb-5">
               {event.title}
             </h1>
             <ul className="flex flex-col gap-2 mb-6">

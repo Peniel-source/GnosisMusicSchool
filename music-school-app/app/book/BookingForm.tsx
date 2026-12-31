@@ -5,7 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { AlertCircle, CalendarCheck, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import { BotField, FormError, inputClass, Key, labelClass, pressClass, Sending, Ticket } from "@/components/forms/ui";
+import StringsBand from "@/components/story/StringsBand";
+import { shapeFor } from "@/lib/strings/shape";
+import SoundToggle from "@/components/forms/SoundToggle";
+import { playNote } from "@/lib/sound";
 import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 import {
   BOOKABLE_INSTRUMENTS,
@@ -18,10 +23,6 @@ import {
 } from "@/lib/instructors";
 
 const NO_PREFERENCE = "no-preference";
-
-const inputClass =
-  "w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors";
-const labelClass = "block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5";
 
 function toDateInput(d: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -89,6 +90,11 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pluck, setPluck] = useState(0);
+  const ring = (note: number) => {
+    playNote(note);
+    setPluck((n) => n + 1);
+  };
 
   function update<K extends keyof typeof form>(field: K, value: (typeof form)[K]) {
     setForm((p) => ({ ...p, [field]: value }));
@@ -146,7 +152,8 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
         "bot-field": botField,
       });
       setDone(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      [60, 64, 67, 72].forEach((n, i) => playNote(n, i * 0.14));
+      window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
       setError(
         `Sorry, we couldn't send your request. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
@@ -156,47 +163,60 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
     }
   }
 
+  const ticket = (
+    <Ticket
+      title={form.studentName || form.name || "Trial lesson"}
+      price="GH₵50"
+      rows={[
+        ["Playing", form.instrument],
+        ["With", instructorLabel],
+        ["Day", formatDate(form.preferredDate)],
+        ["Time", timeLabel],
+      ]}
+    />
+  );
+
   if (done) {
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-surface border border-border rounded-2xl p-8 sm:p-10 text-center"
-      >
-        <div className="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-6 teal-glow">
-          <CheckCircle2 className="w-10 h-10 text-primary" />
+      <section data-stage className="stage relative isolate flex min-h-svh items-center overflow-hidden">
+        <StringsBand pluck={1} className="-z-10" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-28 pb-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div>
+            <h1 className="text-[clamp(2.8rem,6.5vw,5.6rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-balance">Thanks, {form.name.split(" ")[0]}. We&apos;ll call you</h1>
+            <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-foreground/80">
+              We&apos;ll call or WhatsApp {form.phone} within 24 hours to agree the exact time. Your place isn&apos;t booked until then. Need it sooner? Call {SCHOOL_PHONE_DISPLAY}.
+            </p>
+            <Link href="/" className={`${pressClass} mt-9`}>Back to the homepage</Link>
+          </div>
+          <motion.div
+            initial={{ y: 260, rotate: 14, opacity: 0 }}
+            animate={{ y: 0, rotate: -3, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.2 }}
+            className="justify-self-center"
+          >
+            {ticket}
+          </motion.div>
         </div>
-        <h2 className="font-heading font-black text-3xl sm:text-4xl text-foreground mb-4">Request received</h2>
-        <p className="text-muted-foreground mb-6 leading-relaxed max-w-lg mx-auto">
-          Thanks, <strong className="text-foreground">{form.name.split(" ")[0]}</strong>. You asked for a{" "}
-          <strong className="text-foreground">{form.instrument.toLowerCase()}</strong> trial
-          {chosen ? <> with <strong className="text-foreground">{chosen.shortName}</strong></> : null} on{" "}
-          <strong className="text-foreground">{formatDate(form.preferredDate)}</strong>,{" "}
-          {timeLabel.toLowerCase()}. We&apos;ll call or WhatsApp you on{" "}
-          <strong className="text-primary">{form.phone}</strong> within 24 hours to confirm the exact time.
-        </p>
-        <p className="text-xs text-muted-foreground mb-8">
-          Your slot isn&apos;t booked until we confirm. Need it sooner? Call {SCHOOL_PHONE_DISPLAY}.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-        >
-          Back to Homepage
-        </Link>
-      </motion.div>
+      </section>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-surface border border-border rounded-2xl p-6 sm:p-8 space-y-10">
-      {/* Honeypot for spam bots. Real visitors never see or fill this. */}
-      <p className="hidden" aria-hidden="true">
-        <label>
-          Don&apos;t fill this out:{" "}
-          <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(e) => setBotField(e.target.value)} />
-        </label>
-      </p>
+    <div className="lg:grid lg:grid-cols-[1fr_1.15fr]">
+      {/* The stage: the strings become the chosen instrument and the ticket fills in. */}
+      <section data-stage className="stage relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-svh">
+        <StringsBand shape={shapeFor(form.instrument)} centred pluck={pluck} className="-z-10 opacity-35 lg:opacity-100" />
+        <div className="flex h-full flex-col justify-between gap-10 px-4 pt-28 pb-12 sm:px-6 lg:px-10">
+          <div>
+            <h1 className="text-[clamp(2.7rem,5.4vw,5.2rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-balance">Book a trial lesson</h1>
+            <p className="mt-5 max-w-[40ch] leading-relaxed text-foreground/80">Pick an instrument, an instructor and a time. We&apos;ll call or WhatsApp you to confirm.</p>
+            <SoundToggle className="mt-6 bg-background/60" />
+          </div>
+          <div className="hidden lg:block">{ticket}</div>
+        </div>
+      </section>
+    <form onSubmit={submit} noValidate className="paper mx-auto w-full max-w-3xl space-y-14 bg-background px-4 py-14 sm:px-8 lg:px-14 lg:py-28">
+      <BotField value={botField} onChange={setBotField} />
 
       {/* Arrived from an instructor's profile: show who they're booking with. */}
       {chosen && chosen.slug === initial.instructor && (
@@ -227,20 +247,10 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
       <fieldset>
         <Legend n={1} title="Choose an instrument" />
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {BOOKABLE_INSTRUMENTS.map((inst) => (
-            <button
-              key={inst}
-              type="button"
-              aria-pressed={form.instrument === inst}
-              onClick={() => chooseInstrument(inst)}
-              className={`py-3 px-4 rounded-xl border text-sm font-medium text-left transition-all ${
-                form.instrument === inst
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-              }`}
-            >
+          {BOOKABLE_INSTRUMENTS.map((inst, i) => (
+            <Key key={inst} on={form.instrument === inst} onClick={() => { chooseInstrument(inst); ring(60 + [0, 2, 4, 5, 7, 9, 11, 12][i % 8]); }}>
               {inst}
-            </button>
+            </Key>
           ))}
         </div>
       </fieldset>
@@ -259,7 +269,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
                   key={inst.slug}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => update("instructor", inst.slug)}
+                  onClick={() => { update("instructor", inst.slug); ring(64); }}
                   className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
                     selected ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
                   }`}
@@ -287,7 +297,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
             <button
               type="button"
               aria-pressed={form.instructor === NO_PREFERENCE}
-              onClick={() => update("instructor", NO_PREFERENCE)}
+              onClick={() => { update("instructor", NO_PREFERENCE); ring(64); }}
               className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
                 form.instructor === NO_PREFERENCE ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
               }`}
@@ -323,7 +333,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
         <Legend n={3} title="Pick a preferred time" />
         <div className="grid sm:grid-cols-[minmax(0,220px)_1fr] gap-4 sm:gap-6">
           <div>
-            <label htmlFor="preferredDate" className={labelClass}>Day *</label>
+            <label htmlFor="preferredDate" className={labelClass}>Day</label>
             <input
               id="preferredDate"
               type="date"
@@ -341,26 +351,13 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
             />
           </div>
           <div>
-            <span className={labelClass}>Time of day *</span>
+            <span className={labelClass}>Time of day</span>
             <div className="grid grid-cols-2 gap-2">
               {TIME_WINDOWS.map((w) => (
-                <button
-                  key={w.value}
-                  type="button"
-                  disabled={weekend && w.value === WEEKEND_CLOSED}
-                  aria-pressed={form.preferredTime === w.value}
-                  onClick={() => update("preferredTime", w.value)}
-                  className={`py-2.5 px-3 rounded-xl border text-left transition-all disabled:opacity-40 disabled:pointer-events-none ${
-                    form.preferredTime === w.value
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">{w.label}</span>
-                  <span className="block text-xs opacity-80">
-                    {weekend && w.label === "Morning" ? "10am – 12pm" : w.hint}
-                  </span>
-                </button>
+                <Key key={w.value} on={form.preferredTime === w.value} disabled={weekend && w.value === WEEKEND_CLOSED} onClick={() => { update("preferredTime", w.value); ring(67); }}>
+                  <span className="block">{w.label}</span>
+                  <span className="block text-sm opacity-80">{weekend && w.label === "Morning" ? "10am – 12pm" : w.hint}</span>
+                </Key>
               ))}
             </div>
             {weekend && (
@@ -384,7 +381,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
       <fieldset>
         <Legend n={4} title="Your details" />
         <div className="grid sm:grid-cols-2 gap-4">
-          <Field id="name" label="Your name *" value={form.name} onChange={(v) => update("name", v)} placeholder="Ama Mensah" autoComplete="name" />
+          <Field id="name" label="Your name" value={form.name} onChange={(v) => update("name", v)} placeholder="Ama Mensah" autoComplete="name" />
           <Field
             id="studentName"
             label="Student's name (if not you)"
@@ -392,13 +389,13 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
             onChange={(v) => update("studentName", v)}
             placeholder="e.g. your child's name"
           />
-          <Field id="phone" label="Phone / WhatsApp *" type="tel" value={form.phone} onChange={(v) => update("phone", v)} placeholder="026 000 0000" autoComplete="tel" />
+          <Field id="phone" label="Phone / WhatsApp" type="tel" value={form.phone} onChange={(v) => update("phone", v)} placeholder="026 000 0000" autoComplete="tel" />
           <Field id="email" label="Email (optional)" type="email" value={form.email} onChange={(v) => update("email", v)} placeholder="ama@example.com" autoComplete="email" />
           <div>
             <label htmlFor="age" className={labelClass}>Student&apos;s age</label>
             <select id="age" value={form.age} onChange={(e) => update("age", e.target.value)} className={inputClass}>
               <option value="">Select age range...</option>
-              {["4–7 years", "8–12 years", "13–17 years", "18–25 years", "26–40 years", "41+ years"].map((a) => (
+              {["6–7 years", "8–12 years", "13–17 years", "18–25 years", "26–40 years", "41+ years"].map((a) => (
                 <option key={a} value={a}>{a}</option>
               ))}
             </select>
@@ -426,57 +423,25 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
         </div>
       </fieldset>
 
-      {/* Summary + submit */}
-      <div className="border-t border-border pt-6">
-        {form.instrument && (
-          <div className="flex items-start gap-3 bg-background border border-border rounded-xl p-4 mb-5 text-sm">
-            <CalendarCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-            <p className="text-muted-foreground">
-              <strong className="text-foreground">{form.instrument}</strong> trial
-              {instructorLabel ? <> · <span className="text-foreground">{instructorLabel}</span></> : null}
-              {form.preferredDate ? <> · <span className="text-foreground">{formatDate(form.preferredDate)}</span></> : null}
-              {form.preferredTime ? <> · <span className="text-foreground">{timeLabel}</span></> : null}
-            </p>
-            <span className="ml-auto shrink-0 font-heading font-bold text-lg text-primary">GH₵50</span>
-          </div>
-        )}
-
-        {error && (
-          <div role="alert" className="mb-5 flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-xs text-muted-foreground max-w-sm">
-            The trial lesson is GH₵50. This is a request, not a confirmed booking. We&apos;ll contact you within 24
-            hours to confirm the time.
-          </p>
-          <button
-            type="submit"
-            disabled={sending}
-            className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold px-7 py-3 rounded-full teal-glow hover:opacity-90 transition-all text-sm disabled:opacity-60 disabled:pointer-events-none"
-          >
-            {sending ? (
-              <>Sending… <Loader2 className="w-4 h-4 animate-spin" /></>
-            ) : (
-              <>Request trial lesson <CheckCircle2 className="w-4 h-4" /></>
-            )}
-          </button>
-        </div>
+      <div className="space-y-6 border-t border-border pt-10">
+        <div className="lg:hidden">{ticket}</div>
+        <FormError>{error}</FormError>
+        <p className="max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
+          The trial lesson is GH₵50. This is a request, not a confirmed booking. We&apos;ll contact you within 24 hours to confirm the time.
+        </p>
+        <button type="submit" disabled={sending} className={pressClass}>
+          <Sending busy={sending}>Request trial lesson</Sending>
+        </button>
       </div>
     </form>
+    </div>
   );
 }
 
 function Legend({ n, title }: { n: number; title: string }) {
   return (
-    <legend className="flex items-center gap-3 mb-4">
-      <span className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-bold flex items-center justify-center">
-        {n}
-      </span>
-      <span className="font-heading font-bold text-xl text-foreground">{title}</span>
+    <legend className="mb-5 flex items-baseline gap-3 text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
+      <span className="text-primary">{n}</span> {title}
     </legend>
   );
 }

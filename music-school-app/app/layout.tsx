@@ -9,13 +9,6 @@ import HydrationMarker from "@/components/HydrationMarker";
 
 // Fonts are bundled in app/fonts (latin, variable weight) instead of being
 // downloaded from Google Fonts at build time, which broke Netlify builds.
-const playfair = localFont({
-  src: "./fonts/playfair-display-latin-wght-normal.woff2",
-  variable: "--font-playfair",
-  weight: "400 900",
-  display: "swap",
-});
-
 const dmSans = localFont({
   src: "./fonts/dm-sans-latin-wght-normal.woff2",
   variable: "--font-dm-sans",
@@ -38,8 +31,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Light by default, whatever the phone's system setting.
-  themeColor: "#fbf9f4",
+  // The petrol of the opening stage.
+  themeColor: "#082529",
 };
 
 export default function RootLayout({
@@ -52,7 +45,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${playfair.variable} ${dmSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         {/* Sets light/dark before first paint to avoid a theme flash */}
@@ -64,7 +57,7 @@ export default function RootLayout({
           <NavbarWrapper />
         </HideOnAdmin>
         <main className="flex-1">{children}</main>
-        <HideOnAdmin>
+        <HideOnAdmin rooms>
           <Footer />
         </HideOnAdmin>
       </body>

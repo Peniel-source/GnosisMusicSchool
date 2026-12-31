@@ -38,7 +38,7 @@ export default function EventCard({ event, past = false, index = 0 }: EventCardP
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ delay: index * 0.1, duration: 0.5 }}
-      className="group relative flex flex-col bg-surface border border-border rounded-2xl overflow-hidden hover:border-primary/40 transition-all duration-300 hover:shadow-[0_0_30px_oklch(0.72_0.155_182/15%)]"
+      className="group relative flex flex-col bg-surface border border-border rounded-2xl overflow-hidden hover:border-primary/40 transition-all duration-300 hover:shadow-[0_0_30px_rgb(11_120_117/15%)]"
     >
       <div className="relative h-40 sm:h-48 overflow-hidden">
         <motion.div style={{ scale }} className="absolute inset-0">

@@ -19,7 +19,7 @@ export async function toggleMilestone(instrument: string, key: string, done: boo
   const { error } = done
     ? await supabase
         .from("milestone_progress")
-        .upsert({ student_id: profile.id, instrument, milestone_key: key, marked_by: profile.id })
+        .upsert({ student_id: profile.id, instrument, milestone_key: key, marked_by: profile.id }, { ignoreDuplicates: true })
     : await supabase
         .from("milestone_progress")
         .delete()
@@ -57,4 +57,10 @@ export async function deletePracticeLog(id: string) {
   const { supabase, profile } = await requireStudent();
   await supabase.from("practice_logs").delete().match({ id, student_id: profile.id });
   revalidatePath("/portal", "layout");
+}
+
+/** Remembers on the student's own login that they've seen the studio opening, so it plays once on any device. */
+export async function markStudioSeen() {
+  const { supabase, studioSeen } = await requireStudent();
+  if (!studioSeen) await supabase.auth.updateUser({ data: { studio_seen: true } });
 }

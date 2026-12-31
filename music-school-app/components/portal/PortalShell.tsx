@@ -11,7 +11,6 @@ export interface PortalTab {
 /** Page frame for the student and admin portals: title row, tabs, sign out. */
 export default function PortalShell({
   title,
-  subtitle,
   tabs,
   home,
   note,
@@ -19,7 +18,6 @@ export default function PortalShell({
   children,
 }: {
   title: string;
-  subtitle?: string;
   /** Small line under the heading, e.g. who is signed in. */
   note?: string;
   /** Admin pages hide the public site header and use a slim admin bar instead. */
@@ -31,14 +29,13 @@ export default function PortalShell({
   return (
     <>
     {admin && <AdminBar />}
-    <div className={`${admin ? "pt-8 lg:pt-10" : "pt-24 lg:pt-28"} pb-20 min-h-screen bg-background`}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className={`${admin ? "pt-8 lg:pt-10" : "pt-24 lg:pt-28"} pb-20 min-h-screen bg-background paper`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <Link href={home} className="text-xs font-bold uppercase tracking-widest text-primary">
+            <Link href={home} className="text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
               {title}
             </Link>
-            {subtitle && <p className="font-heading font-bold text-2xl sm:text-3xl text-foreground mt-1">{subtitle}</p>}
             {note && <p className="text-sm text-muted-foreground mt-1">{note}</p>}
           </div>
           <form action="/auth/signout" method="post">

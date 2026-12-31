@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import PortalOff from "@/components/portal/PortalOff";
 import { portalEnabled } from "@/lib/portal/config";
 import { getCurrentProfile } from "@/lib/portal/auth";
+import StringsBand from "@/components/story/StringsBand";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = { title: "Student login · Gnosis Fundamental Music Academy" };
@@ -19,8 +20,12 @@ export default async function LoginPage({
 
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/portal";
   return (
-    <div className="pt-32 pb-24 min-h-[80vh] flex items-center justify-center px-4">
-      <LoginForm next={safeNext} linkError={error === "link"} />
-    </div>
+    <section data-stage className="stage relative isolate flex min-h-svh items-center overflow-hidden">
+      <StringsBand shape="string" at={-0.62} className="-z-10" />
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-28 pb-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-8">
+        <h1 className="text-[clamp(2.8rem,7.5vw,6.8rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-balance">Your studio is waiting</h1>
+        <LoginForm next={safeNext} linkError={error === "link"} />
+      </div>
+    </section>
   );
 }

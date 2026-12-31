@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { allRoadmapSlugs, instrumentToSlug, slugToRoadmap } from "@/lib/roadmap";
+import PageStage from "@/components/story/PageStage";
+import { shapeFor } from "@/lib/strings/shape";
 import { isBookableInstrument } from "@/lib/instructors";
 
 /**
@@ -34,28 +36,14 @@ export default function RoadmapView({ slug }: { slug: string }) {
     .map((s) => ({ slug: s, name: slugToRoadmap(s)!.instrument }));
 
   return (
-    <div className="bg-background pt-24 pb-20 sm:pt-28">
-      {/* ── Intro ── */}
-      <header className="mx-auto max-w-5xl px-4 sm:px-6">
-        <Link
-          href="/#instruments"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" /> All instruments
-        </Link>
-
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
-          Learning roadmap
-        </p>
-        <h1 className="font-heading text-4xl font-bold leading-tight text-foreground sm:text-5xl">
-          {instrument}
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {tagline} Here is how lessons usually progress, phase by phase. Every student moves at
-          their own pace, and your instructor adjusts the plan to suit you.
-        </p>
-
-        <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card">
+    <>
+      <PageStage
+        title={instrument}
+        lead={`${tagline} Here is how lessons usually progress, phase by phase. Every student moves at their own pace.`}
+        shape={shapeFor(instrument)}
+        back={{ href: "/#instruments", label: "All instruments" }}
+      >
+        <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-border rounded-xl border border-border bg-background/70">
           <div className="px-4 py-3">
             <dt className="text-xs text-muted-foreground">Phases</dt>
             <dd className="mt-0.5 text-lg font-semibold text-foreground">{phases.length}</dd>
@@ -75,9 +63,9 @@ export default function RoadmapView({ slug }: { slug: string }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href={bookHref}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-teal-dark"
+            className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-3 text-sm font-semibold text-brass-foreground transition-colors hover:bg-brass-light"
           >
-            Book an intro lesson (GH₵50) <ArrowRight className="h-4 w-4" />
+            Book an intro lesson (GH₵50)
           </Link>
           <Link
             href="/contact"
@@ -86,10 +74,11 @@ export default function RoadmapView({ slug }: { slug: string }) {
             Ask a question
           </Link>
         </div>
-      </header>
+      </PageStage>
+      <div className="paper bg-background pb-20">
 
       {/* ── Phase overview ── */}
-      <nav aria-label="Phases" className="mx-auto mt-14 max-w-5xl px-4 sm:px-6">
+      <nav aria-label="Phases" className="mx-auto pt-14 max-w-5xl px-4 sm:px-6">
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {phases.map((phase) => (
             <li key={phase.number}>
@@ -97,7 +86,7 @@ export default function RoadmapView({ slug }: { slug: string }) {
                 href={`#phase-${phase.number}`}
                 className="flex h-full flex-col rounded-xl border border-border bg-surface px-4 py-4 transition-colors hover:border-primary/50"
               >
-                <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                <span className="text-sm font-semibold text-primary">
                   Phase {phase.number}
                 </span>
                 <span className="mt-1 font-heading text-lg font-semibold text-foreground">
@@ -188,9 +177,9 @@ export default function RoadmapView({ slug }: { slug: string }) {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href={bookHref}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-teal-dark"
+              className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-3 text-sm font-semibold text-brass-foreground transition-colors hover:bg-brass-light"
             >
-              Book an intro lesson (GH₵50) <ArrowRight className="h-4 w-4" />
+              Book an intro lesson (GH₵50)
             </Link>
             <Link
               href="/pricing"
@@ -219,5 +208,6 @@ export default function RoadmapView({ slug }: { slug: string }) {
         </div>
       </section>
     </div>
+    </>
   );
 }

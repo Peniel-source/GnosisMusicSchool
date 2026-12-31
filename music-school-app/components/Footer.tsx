@@ -30,6 +30,8 @@ const explore = [
   { label: "Our Instructors", href: "/about#instructors" },
   { label: "Pricing", href: "/pricing" },
   { label: "Events", href: "/events" },
+  { label: "Play the Studio", href: "/studio" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Blog", href: "/#blog" },
   { label: "Book a Trial Lesson", href: "/book" },
   { label: "Enrol", href: "/registration" },

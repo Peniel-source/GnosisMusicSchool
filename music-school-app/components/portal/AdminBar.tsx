@@ -6,8 +6,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 /** Slim top bar for the admin portal, used instead of the public site header. */
 export default function AdminBar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
         <Link href="/admin" className="flex items-center gap-2 shrink-0">
           <span className="w-8 h-8 rounded-full overflow-hidden shrink-0">
             <Image quality={90} src="/favicon.ico" alt="Gnosis Music School" width={32} height={32} className="object-cover w-full h-full" />

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import PageStage from "@/components/story/PageStage";
 import SectionWrapper from "@/components/SectionWrapper";
 
 const tiers = [
@@ -81,69 +82,11 @@ const faqs = [
 export default function PricingPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative pt-32 pb-20 bg-background text-center overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
-        </div>
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6">
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-6"
-          >
-            Transparent Pricing
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="font-heading font-black text-5xl lg:text-6xl text-foreground mb-5 leading-tight"
-          >
-            Invest in Your <span className="gradient-text">Musical Growth</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl text-muted-foreground leading-relaxed"
-          >
-            No hidden fees. No long-term contracts. Just structured, caring music lessons at a price that makes sense.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Philosophy Card */}
-      <SectionWrapper variant="surface">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mx-auto bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30 rounded-2xl p-8 text-center teal-glow"
-        >
-          <div className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-5">
-            <Sparkles className="w-3.5 h-3.5" />
-            Our Pricing Philosophy
-          </div>
-          <h2 className="font-heading font-black text-3xl text-foreground mb-4">Moderate Fees with a Sacrificial Heart</h2>
-          <p className="text-muted-foreground mb-8 max-w-lg mx-auto leading-relaxed">
-            Our fees are kept moderate because our mandate is sacrificial — this is not about profit. We are privileged to be a partner in God&apos;s kingdom, and we find greater fulfilment in imparting musical skills to people than in anything else. We also welcome partners and sponsors who share our vision.
-          </p>
-          <ul className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center mb-8">
-            {["All instruments same price", "Ages 6 and above", "Weekend studio classes", "Weekday home tuition", "Online available"].map((f) => (
-              <li key={f} className="flex items-center gap-1.5 text-sm text-foreground/80">
-                <CheckCircle2 className="w-4 h-4 text-primary shrink-0" /> {f}
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/registration"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold text-lg px-10 py-4 rounded-full hover:opacity-90 transition-all"
-          >
-            Enrol Now <ArrowRight className="w-5 h-5" />
-          </Link>
-        </motion.div>
-      </SectionWrapper>
+      <PageStage
+        title="One fee, every instrument"
+        lead="No hidden costs and no long contracts. Choose how many times a week you want to play."
+        shape="Lead Guitar"
+      />
 
       {/* Membership Tiers */}
       <SectionWrapper variant="default">
@@ -153,7 +96,7 @@ export default function PricingPage() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <h2 className="font-heading font-bold text-4xl lg:text-5xl text-foreground mb-4">Monthly Fees</h2>
+          <h2 className="headline text-foreground mb-4">Monthly Fees</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">Same price for all instruments. Choose how many times a week you&apos;d like to attend.</p>
         </motion.div>
 
@@ -167,7 +110,7 @@ export default function PricingPage() {
               transition={{ delay: i * 0.12, duration: 0.5 }}
               className={`relative flex flex-col rounded-2xl p-8 border transition-all duration-300 ${
                 tier.highlight
-                  ? "bg-gradient-to-b from-primary/10 to-primary/5 border-primary/50 shadow-[0_0_40px_oklch(0.72_0.155_182/20%)]"
+                  ? "bg-gradient-to-b from-primary/10 to-primary/5 border-primary/50 shadow-lg"
                   : "bg-surface border-border hover:border-primary/30"
               }`}
             >
@@ -199,7 +142,7 @@ export default function PricingPage() {
                 href={tier.href}
                 className={`block text-center font-bold py-3 rounded-full transition-all ${
                   tier.highlight
-                    ? "bg-primary text-primary-foreground teal-glow hover:opacity-90"
+                    ? "bg-brass text-brass-foreground hover:bg-brass-light"
                     : "border border-primary/50 text-primary hover:bg-primary/10"
                 }`}
               >
@@ -210,6 +153,23 @@ export default function PricingPage() {
         </div>
       </SectionWrapper>
 
+      {/* Why the fees are low */}
+      <section data-stage className="stage py-24 lg:py-32">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:px-8">
+          <h2 className="headline text-foreground">Moderate fees with a sacrificial heart</h2>
+          <div>
+            <p className="max-w-[56ch] text-lg leading-relaxed text-foreground/80">
+              Our fees are kept moderate because our mandate is sacrificial. This is not about profit. We are privileged to be a partner in God&apos;s kingdom, and we find greater fulfilment in imparting musical skills to people than in anything else. We also welcome partners and sponsors who share our vision.
+            </p>
+            <ul className="mt-8 grid gap-x-8 border-t border-border sm:grid-cols-2">
+              {["All instruments same price", "Ages 6 and above", "Weekend studio classes", "Weekday home tuition", "Online available"].map((f) => (
+                <li key={f} className="border-b border-border py-3 text-foreground">{f}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <SectionWrapper variant="surface">
         <motion.div
@@ -218,7 +178,7 @@ export default function PricingPage() {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="font-heading font-bold text-4xl text-foreground mb-4">Frequently Asked Questions</h2>
+          <h2 className="headline text-foreground mb-4">Frequently Asked Questions</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">Everything you need to know before booking.</p>
         </motion.div>
         <div className="max-w-3xl mx-auto">

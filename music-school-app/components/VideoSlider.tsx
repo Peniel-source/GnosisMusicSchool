@@ -73,7 +73,7 @@ export default function VideoSlider() {
     <div className="max-w-4xl mx-auto px-4">
       {/* Header */}
       <div className="text-center mb-10">
-        <h2 className="font-heading font-bold text-4xl lg:text-5xl text-foreground mb-4">
+        <h2 className="headline text-foreground mb-4">
           See Us in Action
         </h2>
         <p className="text-muted-foreground max-w-xl mx-auto">

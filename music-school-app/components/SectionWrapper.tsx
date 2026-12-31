@@ -15,8 +15,8 @@ export default function SectionWrapper({
   id,
 }: SectionWrapperProps) {
   const variants = {
-    default: "bg-background",
-    surface: "bg-surface",
+    default: "bg-background paper",
+    surface: "bg-surface paper-2",
     dark: "bg-surface border-y border-border",
   };
 

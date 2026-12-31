@@ -93,7 +93,7 @@ export default async function EditInstructorPage({
 
         <Card title="Lessons and website" className="lg:col-span-3 space-y-4">
           <fieldset>
-            <legend className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+            <legend className="block text-sm font-medium text-foreground mb-1.5">
               Trial lessons they can take (booking form)
             </legend>
             <div className="flex flex-wrap gap-2">
@@ -106,7 +106,7 @@ export default async function EditInstructorPage({
             </div>
           </fieldset>
           <fieldset>
-            <legend className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Roadmaps linked from their profile</legend>
+            <legend className="block text-sm font-medium text-foreground mb-1.5">Roadmaps linked from their profile</legend>
             <div className="flex flex-wrap gap-2">
               {roadmapOptions.map((r) => (
                 <label key={r.slug} className={chip}>

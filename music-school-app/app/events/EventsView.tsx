@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CalendarPlus, Phone } from "lucide-react";
 import EventCard from "@/components/EventCard";
+import PageStage from "@/components/story/PageStage";
 import { splitEvents } from "@/lib/events";
 import { useToday } from "@/lib/hooks/use-today";
 import { SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
@@ -12,21 +13,14 @@ export default function EventsView() {
   const { upcoming, ongoing, past } = splitEvents(today);
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-20 px-4">
+    <>
+      <PageStage
+        title="Life at Gnosis, on stage"
+        lead="Recitals, carol services, workshops and showcases. Family and friends are always welcome. RSVP so we can save you a seat."
+        shape="stave"
+      />
+      <div className="paper bg-background px-4 pt-20 pb-20">
       <div className="max-w-7xl mx-auto sm:px-2 lg:px-4">
-        <div className="text-center mb-14">
-          <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-4">
-            Events
-          </span>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-foreground mb-3 text-balance">
-            Life at Gnosis, on stage
-          </h1>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Recitals, carol services, workshops and showcases. Family and friends are always welcome. RSVP so we
-            can save you a seat.
-          </p>
-        </div>
-
         <Section title="Upcoming">
           {upcoming.length > 0 ? (
             <Grid>
@@ -47,7 +41,7 @@ export default function EventsView() {
               <div className="flex flex-wrap justify-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all"
+                  className="inline-flex items-center gap-2 bg-brass text-brass-foreground font-semibold px-6 py-2.5 rounded-full hover:bg-brass-light transition-colors"
                 >
                   Ask about events
                 </Link>
@@ -82,14 +76,15 @@ export default function EventsView() {
           </Section>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-16">
-      <h2 className="font-heading font-bold text-2xl sm:text-3xl text-foreground mb-6">{title}</h2>
+      <h2 className="headline text-foreground mb-8">{title}</h2>
       {children}
     </section>
   );

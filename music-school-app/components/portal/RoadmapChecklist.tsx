@@ -4,6 +4,7 @@ import { useOptimistic, useTransition, useState } from "react";
 import { Check } from "lucide-react";
 import type { InstrumentRoadmap } from "@/lib/roadmap";
 import { milestoneKey } from "@/lib/portal/progress";
+import { playNote } from "@/lib/sound";
 import { ProgressBar } from "./ui";
 
 type Toggle = (instrument: string, key: string, done: boolean) => Promise<{ error: string | null }>;
@@ -37,6 +38,7 @@ export default function RoadmapChecklist({
   function toggle(key: string) {
     const nextDone = !optimistic.has(key);
     setError("");
+    playNote(nextDone ? 60 + ((optimistic.size * 2) % 24) : 55);
     startTransition(async () => {
       setOptimistic({ key, done: nextDone });
       const res = await onToggle(slug, key, nextDone);
@@ -48,7 +50,7 @@ export default function RoadmapChecklist({
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
-          <h2 className="font-heading font-bold text-2xl text-foreground">{roadmap.instrument}</h2>
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground">{roadmap.instrument}</h2>
           <p className="text-sm text-muted-foreground">{roadmap.tagline}</p>
         </div>
         <p className="text-sm font-semibold text-primary">
@@ -89,11 +91,11 @@ export default function RoadmapChecklist({
                           isDone ? "border-primary bg-primary text-primary-foreground" : "border-border group-hover:border-primary/50"
                         }`}
                       >
-                        {isDone && <Check className="h-3.5 w-3.5" />}
+                        {isDone && <Check className="tick-in h-3.5 w-3.5" />}
                       </span>
                       <span>
                         <span className={`block text-sm font-medium ${isDone ? "text-muted-foreground line-through" : "text-foreground"}`}>{m.title}</span>
-                        <span className="block text-xs text-muted-foreground">{m.skills.join(" · ")}</span>
+                        <span className="block text-xs text-muted-foreground">{m.skills.join(", ")}</span>
                       </span>
                     </button>
                   </li>

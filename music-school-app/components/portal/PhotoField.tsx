@@ -85,7 +85,7 @@ export default function PhotoField({
 
   return (
     <div>
-      <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">{label}</span>
+      <span className="block text-sm font-medium text-foreground mb-1.5">{label}</span>
       <input type="hidden" name={name} value={url} />
       {positionName && <input type="hidden" name={positionName} value={pos} />}
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setTheme, useTheme } from "@/lib/theme";
 
+const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
+
+/** A sun that folds its rays in and turns into a moon (.theme-sun in globals.css). */
 export default function ThemeToggle({ className }: { className?: string }) {
   const theme = useTheme();
   const isDark = theme === "dark";
@@ -26,20 +27,16 @@ export default function ThemeToggle({ className }: { className?: string }) {
         className
       )}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {theme !== null && (
-          <motion.span
-            key={theme}
-            initial={{ y: 14, rotate: -90, opacity: 0 }}
-            animate={{ y: 0, rotate: 0, opacity: 1 }}
-            exit={{ y: -14, rotate: 90, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="flex"
-          >
-            {isDark ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
-          </motion.span>
-        )}
-      </AnimatePresence>
+      <svg viewBox="0 0 24 24" aria-hidden className="theme-sun h-5 w-5" data-moon={isDark || undefined}>
+        <mask id="theme-bite">
+          <rect width="24" height="24" fill="#fff" />
+          <circle className="theme-bite" cx="26" cy="4" r="7" fill="#000" />
+        </mask>
+        <circle className="theme-disc" cx="12" cy="12" r="8" fill="currentColor" mask="url(#theme-bite)" />
+        <g className="theme-rays" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          {RAYS.map((a) => <line key={a} x1="12" y1="1.8" x2="12" y2="4.2" transform={`rotate(${a} 12 12)`} />)}
+        </g>
+      </svg>
     </button>
   );
 }

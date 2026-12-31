@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Calendar, User, Tag, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import PageStage from "@/components/story/PageStage";
+import CallToPlay from "@/components/story/CallToPlay";
 import { getPostBySlug, blogPosts, type ContentBlock } from "@/lib/blog";
 
 function renderBlock(block: ContentBlock, i: number) {
@@ -96,71 +98,12 @@ export default function BlogPostView({ slug }: { slug: string }) {
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative pt-28 pb-0 bg-background overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-radial from-primary/10 to-transparent to-70%" />
-        </div>
-
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Back link */}
-          <motion.div
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="mb-8"
-          >
-            <Link
-              href="/#blog"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors font-medium"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to Blog
-            </Link>
-          </motion.div>
-
-          {/* Tag */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap items-center gap-3 mb-5"
-          >
-            <span className="inline-flex items-center gap-1.5 bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full">
-              <Tag className="w-3 h-3" />
-              {post.tag}
-            </span>
-          </motion.div>
-
-          {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 }}
-            className="font-heading font-black text-4xl sm:text-5xl lg:text-6xl text-foreground leading-tight mb-6"
-          >
-            {post.title}
-          </motion.h1>
-
-          {/* Meta row */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.14 }}
-            className="flex flex-wrap items-center gap-5 text-sm text-muted-foreground mb-10 pb-10 border-b border-border"
-          >
-            <span className="flex items-center gap-1.5">
-              <User className="w-4 h-4 text-primary" />
-              {post.author}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-primary" />
-              {post.date}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-primary" />
-              {post.readingTime}
-            </span>
-          </motion.div>
-        </div>
-
+      <PageStage
+        title={post.title}
+        lead={<>{post.author}, {post.date}. {post.readingTime}.</>}
+        back={{ href: "/#blog", label: "All posts" }}
+      />
+      <section className="bg-background pt-14">
         {/* Hero image */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -168,7 +111,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
           transition={{ delay: 0.18 }}
           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
         >
-          <div className="relative h-64 sm:h-80 md:h-[440px] rounded-2xl overflow-hidden border border-border shadow-2xl">
+          <div className="relative h-64 sm:h-80 md:h-[440px] rounded-2xl overflow-hidden border border-border ">
             <Image
               quality={90}
               src={post.image}
@@ -282,25 +225,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* CTA */}
-      <section className="py-16 bg-background text-center border-t border-border">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <p className="text-muted-foreground mb-2 text-sm uppercase tracking-widest font-semibold">Ready to start?</p>
-          <h2 className="font-heading font-bold text-3xl text-foreground mb-6">
-            Book Your GH₵50 Intro Lesson
-          </h2>
-          <Link
-            href="/book"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-full teal-glow hover:opacity-90 transition-all"
-          >
-            Enrol Now <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-      </section>
+      <CallToPlay title="Come and try a lesson" text="An intro lesson is GH₵50, on any instrument." href="/book" action="Book an intro lesson" />
     </>
   );
 }

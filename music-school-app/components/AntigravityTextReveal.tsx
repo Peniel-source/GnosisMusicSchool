@@ -1,83 +1,27 @@
 "use client";
 
-import React from "react";
-import { motion, Variants } from "framer-motion";
+import { Fragment } from "react";
+import { motion, type Variants } from "framer-motion";
 
-interface AntigravityTextRevealProps {
-  text: string;
-  className?: string;
-  delay?: number;
-}
+const line: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.05 } } };
+// Transform only, so the browser can run it off the main thread.
+const word: Variants = {
+  hidden: { transform: "translateY(110%)" },
+  visible: { transform: "translateY(0%)", transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+};
 
-export default function AntigravityTextReveal({
-  text,
-  className = "",
-  delay = 0,
-}: AntigravityTextRevealProps) {
-  // Split into words, then characters, so the reveal never breaks a word
-  // across two lines on small screens.
-  const words = text.split(" ");
-  const charCount = text.length;
-
-  const container: Variants = {
-    hidden: { opacity: 0 },
-    visible: () => ({
-      opacity: 1,
-      transition: { staggerChildren: 0.03, delayChildren: delay },
-    }),
-  };
-
-  const child: Variants = {
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      },
-    },
-    hidden: {
-      opacity: 0,
-      x: -10,
-    },
-  };
-
+/** A heading whose words rise into place the first time it is scrolled to. */
+export default function AntigravityTextReveal({ text }: { text: string }) {
   return (
-    <motion.span
-      variants={container}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
-      className={className}
-    >
-      {words.map((word, w) => (
-        <React.Fragment key={w}>
-          {w > 0 && " "}
-          <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
-            {word.split("").map((char, index) => (
-              <motion.span variants={child} key={index} style={{ display: "inline-block" }}>
-                {char}
-              </motion.span>
-            ))}
+    <motion.span variants={line} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+      {text.split(" ").map((w, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
+            <motion.span variants={word} className="inline-block">{w}</motion.span>
           </span>
-        </React.Fragment>
+        </Fragment>
       ))}
-      <motion.span
-        initial={{ scaleY: 0, opacity: 0 }}
-        whileInView={{ 
-          scaleY: [0, 1, 1, 0], 
-          opacity: [0, 1, 1, 0],
-          x: [0, 0] // dummy to sync with text
-        }}
-        transition={{ 
-          duration: 0.8, 
-          delay: delay + (charCount * 0.03),
-          times: [0, 0.1, 0.9, 1]
-        }}
-        viewport={{ once: true }}
-        className="inline-block w-[2px] h-[1.2em] bg-primary align-middle ml-1"
-      />
     </motion.span>
   );
 }

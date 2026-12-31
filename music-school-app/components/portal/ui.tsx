@@ -15,7 +15,7 @@ export function Card({
     <section className={`rounded-2xl border border-border bg-surface p-5 sm:p-6 ${className}`}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-3 mb-4">
-          {title && <h2 className="font-heading font-bold text-lg text-foreground">{title}</h2>}
+          {title && <h2 className="text-xl font-semibold tracking-tight text-foreground">{title}</h2>}
           {action}
         </div>
       )}
@@ -39,8 +39,8 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="font-heading font-black text-3xl text-foreground mt-1">{value}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="font-semibold tracking-tight text-3xl text-foreground mt-1">{value}</p>
     </div>
   );
 }
@@ -64,7 +64,7 @@ export const inputClass =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
 
 export const buttonClass =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 transition-opacity";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-brass px-5 py-2.5 text-sm font-semibold text-brass-foreground hover:bg-brass-light disabled:opacity-60 transition-colors";
 
 export const ghostButtonClass =
   "inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors";
@@ -72,7 +72,7 @@ export const ghostButtonClass =
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">{label}</span>
+      <span className="block text-sm font-medium text-foreground mb-1.5">{label}</span>
       {children}
       {hint && <span className="block text-xs text-muted-foreground mt-1">{hint}</span>}
     </label>

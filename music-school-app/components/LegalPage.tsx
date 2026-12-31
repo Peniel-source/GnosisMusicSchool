@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import PageStage from "./story/PageStage";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -15,18 +16,14 @@ export default function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div className="min-h-screen bg-background pt-28 pb-20 px-4">
+    <>
+    <PageStage title={title} lead={`Last updated ${updated}`} shape="string" />
+    <div className="paper bg-background pt-16 pb-20 px-4">
       <article className="max-w-3xl mx-auto">
-        <header className="mb-10">
-          <span className="inline-block bg-primary/10 border border-primary/30 text-primary text-xs font-semibold uppercase tracking-widest px-4 py-2 rounded-full mb-4">
-            Last updated {updated}
-          </span>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-foreground mb-4 text-balance">{title}</h1>
-          <div className="text-muted-foreground leading-relaxed space-y-3">{intro}</div>
-        </header>
+        <div className="mb-10 text-lg text-muted-foreground leading-relaxed space-y-3">{intro}</div>
 
         <nav aria-label="On this page" className="mb-12 rounded-2xl border border-border bg-surface p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">On this page</p>
+          <p className="text-sm font-semibold text-foreground mb-3">On this page</p>
           <ol className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm list-decimal list-inside">
             {sections.map((s) => (
               <li key={s.id}>
@@ -50,5 +47,6 @@ export default function LegalPage({
         </div>
       </article>
     </div>
+    </>
   );
 }

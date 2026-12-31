@@ -3,14 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { AlertCircle, CalendarCheck, CheckCircle2, History, Loader2 } from "lucide-react";
+import { CalendarCheck, CheckCircle2, History } from "lucide-react";
 import { canRsvp, eventDateText, isPast, type SchoolEvent } from "@/lib/events";
 import { useToday } from "@/lib/hooks/use-today";
+import { BotField, FormError, inputClass, labelClass, pressClass, Sending } from "@/components/forms/ui";
 import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
-const inputClass =
-  "w-full bg-background border border-border rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-colors";
-const labelClass = "block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5";
 
 export default function EventRsvp({ event }: { event: SchoolEvent }) {
   const today = useToday();
@@ -32,7 +30,7 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
         </p>
         <Link
           href="/events"
-          className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-2.5 rounded-full teal-glow hover:opacity-90 transition-all"
+          className="inline-flex items-center gap-2 bg-brass text-brass-foreground font-semibold px-6 py-2.5 rounded-full hover:bg-brass-light transition-colors"
         >
           Upcoming events
         </Link>
@@ -55,10 +53,10 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
         <Card className="text-center">
-          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-4 teal-glow">
+          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 className="w-8 h-8 text-primary" />
           </div>
-          <h2 className="font-heading font-bold text-2xl text-foreground mb-3">
+          <h2 className="font-heading font-semibold text-3xl tracking-tight text-foreground mb-3">
             {interestOnly ? "You're on the list" : "See you there"}
           </h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -118,7 +116,7 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
     <Card>
       <div className="flex items-center gap-3 mb-1">
         <CalendarCheck className="w-6 h-6 text-primary" />
-        <h2 className="font-heading font-bold text-2xl text-foreground">{interestOnly ? "Get notified" : "RSVP"}</h2>
+        <h2 className="font-heading font-semibold text-3xl tracking-tight text-foreground">{interestOnly ? "Get notified" : "RSVP"}</h2>
       </div>
       <p className="text-sm text-muted-foreground mb-6">
         {interestOnly
@@ -126,18 +124,13 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
           : "Let us know you're coming so we can save you a seat."}
       </p>
       <form onSubmit={submit} noValidate className="space-y-4">
-        <p className="hidden" aria-hidden="true">
-          <label>
-            Don&apos;t fill this out:{" "}
-            <input name="bot-field" tabIndex={-1} autoComplete="off" value={botField} onChange={(e) => setBotField(e.target.value)} />
-          </label>
-        </p>
+        <BotField value={botField} onChange={setBotField} />
         <div>
-          <label htmlFor="rsvp-name" className={labelClass}>Your name *</label>
+          <label htmlFor="rsvp-name" className={labelClass}>Your name</label>
           <input id="rsvp-name" autoComplete="name" value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Ama Mensah" className={inputClass} />
         </div>
         <div>
-          <label htmlFor="rsvp-phone" className={labelClass}>Phone / WhatsApp *</label>
+          <label htmlFor="rsvp-phone" className={labelClass}>Phone / WhatsApp</label>
           <input id="rsvp-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="026 000 0000" className={inputClass} />
         </div>
         <div>
@@ -165,17 +158,9 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
             className={`${inputClass} resize-none`}
           />
         </div>
-        {error && (
-          <p role="alert" className="flex items-start gap-2 text-sm text-destructive">
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold px-6 py-3 rounded-full teal-glow hover:opacity-90 transition-all disabled:opacity-60"
-        >
-          {sending ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</> : interestOnly ? "Notify me" : "Send RSVP"}
+        <FormError>{error}</FormError>
+        <button type="submit" disabled={sending} className={`${pressClass} w-full`}>
+          <Sending busy={sending}>{interestOnly ? "Notify me" : "Send RSVP"}</Sending>
         </button>
       </form>
     </Card>

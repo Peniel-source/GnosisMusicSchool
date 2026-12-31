@@ -1,419 +1,132 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import {
-  Mic2,
-  Piano,
-  Guitar,
-  Music2,
-  Drum,
-  ArrowRight,
-  CheckCircle2,
-  Star,
-  Users,
-  Clock,
-  Award,
-  Heart,
-  Lightbulb,
-  CalendarDays,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import SectionWrapper from "@/components/SectionWrapper";
-import AnimatedCounter from "@/components/AnimatedCounter";
 import HomeEvents from "@/components/HomeEvents";
 import StageStory from "@/components/StageStory";
-import dynamic from "next/dynamic";
 import AntigravityTextReveal from "@/components/AntigravityTextReveal";
-import MouseGlow from "@/components/MouseGlow";
-import ParallaxWrapper from "@/components/ParallaxWrapper";
-import ScrollScaleWrapper from "@/components/ScrollScaleWrapper";
 import ScrollPiano from "@/components/ScrollPiano";
-import GuitarStrings from "@/components/GuitarStrings";
-import InstrumentShowcase from "@/components/InstrumentShowcase";
-import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
+import Overture from "@/components/story/Overture";
+import Programs from "@/components/story/Programs";
 import { blogPosts } from "@/lib/blog";
 import type { Instructor } from "@/lib/instructors";
-import { PROGRAM_EVENT } from "@/components/FooterProgramLink";
+import { testimonials } from "@/lib/testimonials";
+import { cn } from "@/lib/utils";
 
 const InstructorSlider = dynamic(() => import("@/components/InstructorSlider"), { ssr: false });
-const VideoSlider      = dynamic(() => import("@/components/VideoSlider"),      { ssr: false });
-import { testimonials } from "@/lib/testimonials";
-const TestimonialSlider= dynamic(() => import("@/components/TestimonialSlider"),{ ssr: false });
+const VideoSlider = dynamic(() => import("@/components/VideoSlider"), { ssr: false });
+const TestimonialSlider = dynamic(() => import("@/components/TestimonialSlider"), { ssr: false });
 
 /* ── data ─────────────────────────────────────────────── */
 
 const instruments = [
-  { icon: Piano,        name: "Piano",       image: "/instrument-piano.jpeg",   description: "From classical foundations to modern improvisation. Lessons from beginner to advanced, with ABRSM exam preparation." },
-  { icon: Guitar,       name: "Lead Guitar", image: "/instrument-guitar.jpeg",  description: "Master lead guitar across gospel, afrobeats, rock, jazz, blues, pop, reggae, and highlife — genre-inclusive learning." },
-  { icon: Guitar,       name: "Bass Guitar", image: "/instrument-bass.jpeg",    description: "Groove-focused instruction covering rhythm, timing, and band dynamics — moving students beyond 'playing by ear'." },
-  { icon: Drum,         name: "Drums",       image: "/instrument-drum.jpeg",    description: "Coordination, independence, and pocket — from rudiments to full kit performance with experienced stage musicians." },
-  { icon: Music2,       name: "Saxophone",   image: "/instrument-brass.jpeg",description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
-  { icon: Mic2,         name: "Voicing",     image: "/instrument-vocals.jpeg",  description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
+  { name: "Piano", description: "From classical foundations to modern improvisation. Lessons from beginner to advanced, with ABRSM exam preparation." },
+  { name: "Lead Guitar", description: "Master lead guitar across gospel, highlife, afrobeats, jazz, blues, rock, pop and reggae." },
+  { name: "Bass Guitar", description: "Groove-focused instruction covering rhythm, timing, and band dynamics, so you can do more than play by ear." },
+  { name: "Drums", description: "Coordination, independence and pocket, from rudiments to full kit performance with experienced stage musicians." },
+  { name: "Saxophone", description: "Breath control, tone development, and musical expression across a range of styles and repertoire." },
+  { name: "Voicing", description: "Build confidence, range, and stage presence. Develop your natural voice with guidance from multiple dedicated coaches." },
 ];
 
 const whyUs = [
-  { icon: Star, title: "Instructors Who Keep Learning", description: "Every instructor is an active performer and teacher who is still growing on the instrument they teach." },
-  { icon: Users, title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
-  { icon: Clock, title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
-  { icon: Award, title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
-  { icon: Heart, title: "Nurturing Environment", description: "We celebrate every win and support every challenge in a warm, judgment-free creative space." },
-  { icon: Lightbulb, title: "Proven Curriculum", description: "Our structured method blends music theory, ear training, technique, and creativity for total musicianship." },
+  { title: "Instructors Who Keep Learning", description: "Every instructor is an active performer and teacher who is still growing on the instrument they teach." },
+  { title: "Small Class Sizes", description: "Capped enrollment ensures every student receives personalized attention and rapid progression." },
+  { title: "Flexible Scheduling", description: "Lessons available mornings, evenings, and weekends to fit your family's busy lifestyle." },
+  { title: "Performance Opportunities", description: "Our annual Children in Worship and Carol Service programs, plus workshops with experienced musicians, put students on stage." },
+  { title: "Nurturing Environment", description: "We celebrate every win and support every challenge in a warm, judgment-free creative space." },
+  { title: "Proven Curriculum", description: "Our structured method blends music theory, ear training, technique, and creativity for total musicianship." },
 ];
 
-const programs = {
-  kids: {
-    title: "Special Class (Ages 6–12)",
-    description: "Our youngest musicians are immersed in a structured, nurturing environment that converts raw musical interest into real skill. Two-hour sessions designed to build technique, confidence, and a lifelong love of music — in an atmosphere of discipline and encouragement.",
-    features: ["One-on-one & group sessions", "2-hour meetings per session", "Weekend & weekday options", "Annual performance showcase"],
-    image: "/program-kids.jpeg",
-  },
-  teens: {
-    title: "Royal Class (Ages 13–20)",
-    description: "Teens develop serious musical skill with sessions tailored to their energy and creativity. We prepare students for school, church, and competitive performance environments — building real confidence on stage and off it.",
-    features: ["Individual & group classes", "2-hour sessions", "Performance preparation", "Theory & ear training"],
-    image: "/program-teens.jpeg",
-  },
-  adults: {
-    title: "Executive Class (21+)",
-    description: "It's never too late to learn. Our adult program meets you exactly where you are, converting your passion for music into real skill, confidence, and creativity. Flexible scheduling fits your lifestyle — including home tuition and online classes.",
-    features: ["One-on-one lessons", "Flexible weekday & weekend hours", "Home tuition available", "Online classes available"],
-    image: "/program-adults.jpeg",
-  },
-  private: {
-    title: "Private & Online Lessons",
-    description: "Our one-on-one lessons are fully customised to your goals, timeline, and learning style. Whether in-person at our Teshie studio, in your home, or online — your dedicated instructor builds a curriculum around you.",
-    features: ["Any instrument, any level", "Customised curriculum", "Home tuition weekdays", "Online — weekdays & weekends"],
-    image: "/program-private.jpeg",
-  },
-};
+const steps = [
+  { title: "Register", desc: "Tell us who is learning, which instrument, and the days that suit you. It takes a few minutes." },
+  { title: "Choose your schedule", desc: "Come once or twice a week: at our Teshie studio on weekends, at home on weekdays, or online any day." },
+  { title: "Start learning", desc: "Join your class. Sessions last two hours, with instructors who perform themselves." },
+];
 
-
+const heading = "font-heading max-w-[18ch] text-[clamp(2.3rem,5.4vw,5rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance text-foreground";
 
 /* ── page ─────────────────────────────────────────────── */
 
 export default function HomeView({ instructors }: { instructors: Instructor[] }) {
-  const [activeProgram, setActiveProgram] = useState<keyof typeof programs>("kids");
-
-  // Footer links like /#program-teens open the matching programme tab.
-  useEffect(() => {
-    const pick = (hash: string) => {
-      const key = hash.replace(/^#program-/, "");
-      if (hash.startsWith("#program-") && key in programs) setActiveProgram(key as keyof typeof programs);
-    };
-    pick(window.location.hash);
-    const onPick = (e: Event) => pick((e as CustomEvent<string>).detail);
-    const onHash = () => pick(window.location.hash);
-    window.addEventListener(PROGRAM_EVENT, onPick);
-    window.addEventListener("hashchange", onHash);
-    return () => {
-      window.removeEventListener(PROGRAM_EVENT, onPick);
-      window.removeEventListener("hashchange", onHash);
-    };
-  }, []);
-
   return (
     <>
-      <MouseGlow />
+      {/* The show: strings, then the piano, then students on stage */}
+      <Overture instruments={instruments} instructors={instructors} />
+      <ScrollPiano />
+      <StageStory />
 
-      {/* ── Hero ── */}
-      <Hero instructorCount={instructors.length} />
-
-      <Marquee />
-
-      {/* ── Trust Bar ── */}
-      <div className="bg-surface border-y border-border py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-            {[
-              { value: "8", label: "Instructors" },
-              { value: "6", label: "Instruments" },
-              { value: "50+", label: "Active Students" },
-              { value: "15+", label: "Years of Experience" },
-            ].map((item, i) => (
-              <div key={item.label} className="flex items-center gap-2">
-                <span className="font-heading font-bold text-xl text-primary">{item.value}</span>
-                <span className="text-sm text-muted-foreground">{item.label}</span>
-                {i < 3 && <span className="hidden sm:block w-px h-4 bg-border ml-3" />}
-              </div>
-            ))}
+      {/* A way into the playable studio and the gallery behind it */}
+      <section data-stage className="stage relative isolate flex min-h-[min(92svh,54rem)] items-end overflow-hidden">
+        <Image src="/studio-room.webp" alt="The Gnosis studio room, with a grand piano, saxophone, drum kit, guitars and an archway into the gallery" fill sizes="100vw" quality={75} className="-z-20 object-cover object-[46%_40%]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/35 to-background/10" />
+        <div className="mx-auto w-full max-w-7xl px-4 pt-72 pb-16 sm:px-6 lg:px-8 lg:pb-20">
+          <h2 className={heading}><AntigravityTextReveal text="Step inside and play something" /></h2>
+          <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-foreground/85">
+            Every instrument in this room makes a sound. When you&apos;re done, walk through the arch and see our students on stage.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/studio" className="rounded-full bg-brass px-8 py-3.5 text-lg font-semibold text-brass-foreground transition-colors hover:bg-brass-light">Enter the studio</Link>
+            <Link href="/gallery" className="rounded-full border border-foreground/40 bg-background/50 px-8 py-3.5 text-lg font-semibold text-foreground transition-colors hover:border-foreground">See the gallery</Link>
           </div>
-        </div>
-      </div>
-
-      {/* ── How It Works ── */}
-      <section className="relative py-20 lg:py-28 overflow-hidden">
-        {/* Background image */}
-        <Image
-          quality={90}
-          src="/how-it-does-not-works-bg.jpeg"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/75 to-background/90" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-14"
-          >
-            <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-              <AntigravityTextReveal text="How It Works" />
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">Three simple steps stand between you and a lifetime of musical growth.</p>
-          </motion.div>
-          <ScrollScaleWrapper>
-            <div className="flex flex-col md:flex-row items-stretch gap-4">
-              {[
-                { step: "01", title: "Register", desc: "Fill in the enrolment form with your details, your chosen instrument, and preferred schedule. It takes just a few minutes." },
-                { step: "02", title: "Choose Your Schedule", desc: "Pick once or twice a week — at our Teshie studio on weekends, via home tuition on weekdays, or online anytime." },
-                { step: "03", title: "Start Learning", desc: "Join your class and begin your journey. Two-hour sessions with instructors who are themselves performers." },
-              ].map((item, i) => (
-                <div key={i} className="flex flex-col md:flex-row items-center flex-1">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.15, duration: 0.5 }}
-                    className="bg-surface/90 border border-border rounded-2xl p-8 text-center flex-1 hover:border-primary/40 transition-colors h-full"
-                  >
-                    <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto mb-5">
-                      <span className="font-heading font-bold text-xl text-primary">{item.step}</span>
-                    </div>
-                    <h3 className="font-heading font-bold text-xl text-foreground mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-                  </motion.div>
-                  {i < 2 && (
-                    <div className="flex items-center justify-center w-10 shrink-0 text-primary/30 rotate-90 md:rotate-0 my-2 md:my-0">
-                      <ArrowRight className="w-6 h-6" />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </ScrollScaleWrapper>
         </div>
       </section>
 
-      {/* ── Scroll-driven piano: the student journey ── */}
-      <ScrollPiano />
+      {/* The lights come up: classes and how to join */}
+      <Programs />
 
-      {/* ── Instruments We Teach: each instrument assembles as you scroll ── */}
-      <InstrumentShowcase instruments={instruments} />
-
-      <GuitarStrings caption="Six strings · one groove · scroll or run your cursor across" className="border-y border-border" />
-
-      {/* ── Events (data in lib/events.ts) ── */}
-      <HomeEvents />
+      {/* ── How it works: a real sequence, so it is numbered ── */}
+      <section className="paper-2 bg-surface py-24 lg:py-36">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className={heading}><AntigravityTextReveal text="Three steps to your first lesson" /></h2>
+          <ol className="mt-14 grid gap-10 md:grid-cols-3 lg:mt-20">
+            {steps.map((item, i) => (
+              <li key={item.title} className="border-t-2 border-primary pt-6">
+                <p className="font-heading text-xl font-semibold text-foreground lg:text-2xl">{i + 1}. {item.title}</p>
+                <p className="mt-3 max-w-[38ch] leading-relaxed text-muted-foreground">{item.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       {/* ── Instructors Slider ── */}
-      <section className="bg-surface py-20 border-y border-border">
-        <div className="max-w-7xl mx-auto px-4 text-center mb-10">
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-6xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Learn From Musicians Who Love to Teach" />
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Our instructors are working musicians and patient teachers who keep learning alongside their students.
-          </p>
+      <section className="paper bg-background py-24 lg:py-36">
+        <div className="mx-auto mb-12 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className={heading}><AntigravityTextReveal text="Learn from musicians who love to teach" /></h2>
         </div>
         <InstructorSlider instructors={instructors} />
       </section>
 
-      {/* ── Why Choose Us ── */}
-      <SectionWrapper variant="surface">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Why Gnosis?" />
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            We&apos;re not just a music school — we&apos;re a creative community built on standards that make a real difference.
-          </p>
-        </motion.div>
-        <ScrollScaleWrapper>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {whyUs.map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ delay: i * 0.08, duration: 0.5 }}
-                className="bg-background border border-border rounded-2xl p-6 hover:border-primary/40 transition-colors"
-              >
-                <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
-                  <item.icon className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="font-heading font-semibold text-lg text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
-              </motion.div>
+      {/* ── Why Gnosis ── */}
+      <section data-stage className="stage py-24 lg:py-36">
+        <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-8">
+          <h2 className={cn(heading, "self-start lg:sticky lg:top-32")}><AntigravityTextReveal text="Why families choose Gnosis" /></h2>
+          <dl className="divide-y divide-border">
+            {whyUs.map((item) => (
+              <div key={item.title} className="py-8 first:pt-0 last:pb-0">
+                <dt className="font-heading text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">{item.title}</dt>
+                <dd className="mt-3 max-w-[56ch] leading-relaxed text-muted-foreground lg:text-lg">{item.description}</dd>
+              </div>
             ))}
-          </div>
-        </ScrollScaleWrapper>
-      </SectionWrapper>
-
-      {/* ── On stage: photos come together as you scroll ── */}
-      <StageStory />
-
-      {/* ── Programs by Age ── */}
-      <SectionWrapper variant="default" id="programs">
-        {/* Scroll targets for the footer's programme links (see FooterProgramLink). */}
-        {Object.keys(programs).map((key) => (
-          <span key={key} id={`program-${key}`} aria-hidden className="block scroll-mt-24" />
-        ))}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">
-            <AntigravityTextReveal text="Programs For Every Stage" />
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">Music education that grows with you — from your first notes to the concert stage.</p>
-        </motion.div>
-
-        {/* Category pills */}
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
-          {[
-            { value: "kids" as const, label: "Special Class (6–12)" },
-            { value: "teens" as const, label: "Royal Class (13–20)" },
-            { value: "adults" as const, label: "Executive Class (21+)" },
-            { value: "private" as const, label: "Private & Online" },
-          ].map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => setActiveProgram(tab.value)}
-              className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
-                activeProgram === tab.value
-                  ? "bg-primary text-primary-foreground teal-glow"
-                  : "bg-surface border border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          </dl>
         </div>
-
-        {/* Program content */}
-        {(() => {
-          const prog = programs[activeProgram];
-          return (
-            <motion.div
-              key={activeProgram}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="grid md:grid-cols-2 gap-10 items-center"
-            >
-              <div className="relative rounded-2xl overflow-hidden h-56 sm:h-72 md:h-96 border border-border">
-                <Image
-                  quality={90}
-                  src={prog.image}
-                  alt={prog.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <h3 className="font-heading font-bold text-3xl text-foreground mb-4">{prog.title}</h3>
-                <p className="text-muted-foreground leading-relaxed mb-6">{prog.description}</p>
-                <ul className="space-y-2 mb-8">
-                  {prog.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-foreground/80">
-                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/registration"
-                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full teal-glow hover:opacity-90 transition-all"
-                >
-                  Enroll Now <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </motion.div>
-          );
-        })()}
-      </SectionWrapper>
-
-      {/* ── Animated Stats ── */}
-      <div className="bg-surface border-y border-border py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-10">
-            <AnimatedCounter target={8} label="Instructors" />
-            <AnimatedCounter target={15} suffix="+" label="Years of Experience" />
-            <AnimatedCounter target={6} label="Instruments Offered" />
-            <AnimatedCounter target={35} suffix="+" label="Active Students" />
-          </div>
-        </div>
-      </div>
-
-      <GuitarStrings className="border-y border-border" />
-
-      {/* ── CTA Banner ── */}
-      <section className="relative py-24 overflow-hidden bg-background">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-radial from-primary/16 to-transparent to-70% rounded-full" />
-        </div>
-        <ParallaxWrapper offset={-40}>
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="font-heading font-black text-3xl sm:text-4xl lg:text-6xl text-foreground mb-6 text-balance">
-                <AntigravityTextReveal text="Your Musical Journey " />
-                <span className="gradient-text">
-                  <AntigravityTextReveal text="Starts Today" delay={0.4} />
-                </span>
-              </h2>
-              <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                Enrol today — once or twice a week, at our studio, at home, or online. Fees from GH₵450/month.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Link
-                  href="/registration"
-                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-bold text-lg px-10 py-4 rounded-full teal-glow hover:opacity-90 transition-all"
-                >
-                  Enrol Now <ArrowRight className="w-5 h-5" />
-                </Link>
-                <a href="tel:+233265410878" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-medium">
-                  <CalendarDays className="w-5 h-5 text-primary" />
-                  Call Us: 026 541 0878
-                </a>
-              </div>
-            </motion.div>
-          </div>
-        </ParallaxWrapper>
       </section>
 
+      {/* ── Events (data in lib/events.ts) ── */}
+      <HomeEvents />
+
       {/* ── Video Slider ── */}
-      <section className="py-24 bg-surface border-y border-border">
+      <section className="paper-2 py-24 bg-surface border-y border-border">
         <VideoSlider />
       </section>
 
       {/* ── Testimonials ── */}
       {testimonials.length > 0 && (
-        <section className="py-24 bg-background">
+        <section className="paper py-24 bg-background">
           <TestimonialSlider />
         </section>
       )}
@@ -427,7 +140,7 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
           transition={{ duration: 0.5 }}
           className="text-center mb-14"
         >
-          <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-5xl text-foreground mb-4 text-balance">From Our Blog</h2>
+          <h2 className="headline text-foreground mb-4 text-balance">From Our Blog</h2>
           <p className="text-muted-foreground max-w-xl mx-auto">Practical tips, research, and stories from inside the Gnosis community.</p>
         </motion.div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -468,6 +181,25 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
         </div>
       </SectionWrapper>
 
+      {/* ── Last call ── */}
+      <section data-stage className="stage py-28 text-center lg:py-44">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="font-heading text-[clamp(2.8rem,8vw,7.5rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-balance text-foreground">
+            <AntigravityTextReveal text="Come and play your first note" />
+          </h2>
+          <p className="mx-auto mt-7 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
+            Once or twice a week, at our studio, at home or online. Fees start at GH₵450 a month.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/registration" className="rounded-full bg-brass px-9 py-4 text-lg font-semibold text-brass-foreground transition-colors hover:bg-brass-light">
+              Enrol now
+            </Link>
+            <a href="tel:+233265410878" className="rounded-full border border-foreground/30 px-9 py-4 text-lg font-semibold text-foreground transition-colors hover:border-foreground">
+              Call 026 541 0878
+            </a>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -224,7 +224,7 @@ const drums: ArtPart[] = [
       <>
         <circle pathLength={1} cx="150" cy="205" r="58" />
         <circle pathLength={1} cx="150" cy="205" r="46" strokeWidth="1" />
-        <text x="150" y="211" textAnchor="middle" fontSize="16" fontWeight="700" fill={accent} stroke="none" style={{ fontFamily: "var(--font-playfair), serif" }}>
+        <text x="150" y="211" textAnchor="middle" fontSize="16" fontWeight="700" fill={accent} stroke="none">
           GNOSIS
         </text>
       </>

@@ -74,7 +74,7 @@ export default function TestimonialSlider() {
             ))}
             <span className="ml-2 font-bold text-foreground">{average.toFixed(1)} / 5.0</span>
           </div>
-          <h2 className="font-heading font-bold text-3xl text-foreground">What Our Community Says</h2>
+          <h2 className="headline text-foreground">What Our Community Says</h2>
         </div>
         <div className="flex gap-2">
           <button

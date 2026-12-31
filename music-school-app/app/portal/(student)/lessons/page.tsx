@@ -12,7 +12,7 @@ function LessonList({ lessons, instructorName }: { lessons: Lesson[]; instructor
         <li key={l.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="font-medium text-foreground min-w-48">{formatDateTime(l.starts_at)}</span>
           <span className="text-sm text-muted-foreground flex-1">
-            {[roadmapLabel(l.instrument), instructorName(l.instructor), l.location].filter(Boolean).join(" · ")}
+            {[roadmapLabel(l.instrument), instructorName(l.instructor), l.location].filter(Boolean).join(", ")}
           </span>
           <StatusBadge status={l.status} />
           {l.notes && <p className="basis-full text-sm text-muted-foreground">{l.notes}</p>}

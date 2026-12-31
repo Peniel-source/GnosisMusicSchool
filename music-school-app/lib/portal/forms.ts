@@ -60,7 +60,7 @@ export function submissionSummary(s: Submission) {
 export function addStudentHref(s: Submission) {
   const d = s.data;
   const name = d.firstName ? `${d.firstName} ${d.lastName ?? ""}`.trim() : d.studentName || d.name || "";
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ form: s.id });
   if (name) params.set("name", name);
   if (d.email) params.set("email", d.email);
   if (d.phone) params.set("phone", d.phone);

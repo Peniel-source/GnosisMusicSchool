@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -45,9 +46,7 @@ export default async function StudentPage({
         <ArrowLeft className="w-4 h-4" /> All students
       </Link>
       {added && (
-        <p className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
-          {student.full_name} was added. Ask them to sign in at <strong>/portal/login</strong> with {student.email}.
-        </p>
+        <Welcome student={student} />
       )}
 
       <div className="grid gap-6 lg:grid-cols-5">
@@ -135,6 +134,28 @@ export default async function StudentPage({
           </Card>
         );
       })}
+    </div>
+  );
+}
+
+/** After adding a student: their sign-in address, ready to send. */
+async function Welcome({ student }: { student: Profile }) {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const address = `${host.startsWith("localhost") ? "http" : "https"}://${host}/portal/login`;
+  const first = student.full_name.split(" ")[0];
+  const message = `Hi ${first}, welcome to Gnosis Music Academy! Your studio is ready. Sign in at ${address} with ${student.email}. There's no password: we email you a sign-in link.`;
+  // Ghana numbers are written 024…, WhatsApp needs 23324…
+  const digits = student.phone.replace(/\D/g, "").replace(/^0(?=\d{9}$)/, "233");
+  return (
+    <div className="stage flex flex-wrap items-center justify-between gap-5 rounded-3xl p-6 sm:p-7">
+      <div className="max-w-xl">
+        <p className="text-2xl font-semibold tracking-tight">{student.full_name} is in</p>
+        <p className="mt-1.5 text-foreground/80">Send them their sign-in address: <strong className="font-semibold text-foreground">{address}</strong>. They sign in with {student.email}.</p>
+      </div>
+      <a href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brass px-6 py-3 font-semibold text-brass-foreground transition-colors hover:bg-brass-light">
+        Send on WhatsApp
+      </a>
     </div>
   );
 }

@@ -48,7 +48,7 @@ export default function PracticeForm({
         <textarea name="notes" rows={3} maxLength={1000} className={inputClass} placeholder="Scales in G, first page of my exam piece..." />
       </Field>
       {state.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}
-      {state.ok && <p className="text-sm text-primary">Saved. Keep it up!</p>}
+      {state.ok && <p className="text-sm text-primary">Saved to your practice log.</p>}
       <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>
         {pending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
         Add entry

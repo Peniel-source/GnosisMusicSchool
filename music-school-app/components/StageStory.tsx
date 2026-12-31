@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -73,15 +72,14 @@ function Photo({ tile }: { tile: Tile }) {
 function Finale({ className }: { className?: string }) {
   return (
     <div className={cn("absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-6 pt-32 pb-10 text-white sm:px-10 lg:px-16 lg:pb-14", className)}>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/80">Gnosis students on stage</p>
-      <h2 className="max-w-3xl font-heading text-4xl font-black leading-[1.05] text-balance sm:text-5xl lg:text-7xl">
+      <h2 className="max-w-3xl font-heading text-4xl font-semibold leading-[0.98] tracking-[-0.035em] text-balance sm:text-6xl lg:text-8xl">
         Your first lesson can lead here.
       </h2>
       <Link
         href="/book"
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-bold text-primary-foreground transition-opacity hover:opacity-90"
+        className="mt-6 inline-flex items-center gap-2 rounded-full bg-brass px-7 py-3 font-semibold text-brass-foreground transition-colors hover:bg-brass-light"
       >
-        Book an intro lesson <ArrowRight className="h-4 w-4" />
+        Book an intro lesson
       </Link>
     </div>
   );
@@ -101,7 +99,7 @@ const finalePhoto = (
 
 const wall = "grid grid-cols-6 grid-rows-10 gap-2 lg:grid-cols-10 lg:grid-rows-6 lg:gap-3";
 const middle = "col-[1/7] row-[5/7] lg:col-[4/8] lg:row-[3/5] flex items-center justify-center px-4 text-center";
-const lineText = "font-heading text-3xl font-black leading-tight text-foreground text-balance sm:text-5xl";
+const lineText = "font-heading text-3xl font-semibold tracking-[-0.03em] leading-tight text-foreground text-balance sm:text-5xl";
 
 export default function StageStory() {
   const ref = useRef<HTMLElement>(null);
@@ -115,14 +113,17 @@ export default function StageStory() {
     setFinale(v > FINALE + 0.14);
   });
 
-  // The finale photo is always full size; a window onto it opens from the middle.
-  const open = useTransform(scrollYProgress, [FINALE, FINALE + 0.17], [0, 1], { clamp: true });
-  const clipPath = useTransform(open, (o) => `inset(${50 - 50 * o}% ${50 - 50 * o}% round ${24 * (1 - o)}px)`);
-  const scale = useTransform(open, [0, 1], [1.2, 1]);
+  // A window onto the finale photo opens from the middle. The window grows while
+  // the photo inside shrinks by the same amount, so only layers move and nothing
+  // is repainted (a clip-path here made the page hitch).
+  const open = useTransform(scrollYProgress, [FINALE, FINALE + 0.17], [0.04, 1], { clamp: true });
+  const windowTransform = useTransform(open, (o) => `scale(${o})`);
+  const photoTransform = useTransform(open, (o) => `scale(${(1.2 - 0.2 * o) / o})`);
+  const opacity = useTransform(open, (o) => (o > 0.04 ? 1 : 0));
 
   if (reduce) {
     return (
-      <section aria-label="Gnosis students on stage" className="bg-background py-16">
+      <section aria-label="Gnosis students on stage" data-stage className="stage py-16">
         <div className={cn(wall, "mx-auto h-[90svh] max-w-7xl px-4")}>
           {tiles.map((t) => (
             <div key={t.src} className={cn("relative overflow-hidden rounded-xl", t.place)}>
@@ -142,7 +143,7 @@ export default function StageStory() {
   }
 
   return (
-    <section ref={ref} aria-label="Gnosis students on stage" className="relative h-[360vh] bg-background">
+    <section ref={ref} aria-label="Gnosis students on stage" data-stage className="stage relative h-[360vh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className={cn(wall, "absolute inset-0 px-2 pt-20 pb-2 lg:px-3 lg:pb-3")}>
           <div className={cn(middle, "relative")}>
@@ -164,14 +165,14 @@ export default function StageStory() {
           ))}
         </div>
 
-        <motion.div style={{ clipPath }} className={cn("absolute inset-0", !finale && "pointer-events-none")}>
-          <motion.div style={{ scale }} className="absolute inset-0">
+        <motion.div style={{ transform: windowTransform, opacity }} className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform">
+          <motion.div style={{ transform: photoTransform }} className="absolute inset-0 will-change-transform">
             {finalePhoto}
           </motion.div>
-          <Finale
-            className={cn("transition-[opacity,translate,visibility] duration-500", finale ? "opacity-100" : "invisible translate-y-8 opacity-0")}
-          />
         </motion.div>
+        <Finale
+          className={cn("transition-[opacity,translate,visibility] duration-500", finale ? "opacity-100" : "invisible translate-y-8 opacity-0")}
+        />
       </div>
     </section>
   );

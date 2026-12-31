@@ -21,7 +21,7 @@ function guessRoadmaps(instrument?: string) {
 export default async function StudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; show?: string; name?: string; email?: string; phone?: string; instrument?: string }>;
+  searchParams: Promise<{ q?: string; show?: string; name?: string; email?: string; phone?: string; instrument?: string; form?: string }>;
 }) {
   const { supabase } = await requireAdmin();
   const sp = await searchParams;
@@ -72,9 +72,10 @@ export default async function StudentsPage({
       <Card title="Add a student" className="lg:col-span-2 h-fit">
         <div id="add" />
         <p className="text-sm text-muted-foreground mb-4">
-          This creates their login. Then tell them to sign in at <span className="font-semibold text-foreground">/portal/login</span> with this email.
+          This creates their login. Next you can send them their sign-in address.
         </p>
         <ActionForm action={createStudent} submitLabel="Add student">
+          {sp.form && <input type="hidden" name="form" value={sp.form} />}
           <Field label="Email">
             <input type="email" name="email" required defaultValue={sp.email} className={inputClass} />
           </Field>
