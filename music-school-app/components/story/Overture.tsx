@@ -1,5 +1,6 @@
 "use client";
 
+import { Fee } from "@/components/SchoolSettings";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { instrumentToSlug } from "@/lib/roadmap";
@@ -57,7 +58,7 @@ function useReduced() {
 const actions = (
   <div className="mt-8 flex flex-wrap gap-3">
     <Link href="/book" className="rounded-full bg-brass px-7 py-4 font-semibold text-brass-foreground transition-colors hover:bg-brass-light">
-      Book an intro lesson for GH₵50
+      Book an intro lesson for <Fee of="intro" />
     </Link>
     <Link href="/pricing" className="rounded-full border border-foreground/30 bg-background/70 px-7 py-4 font-semibold text-foreground transition-colors hover:border-foreground">
       See monthly fees

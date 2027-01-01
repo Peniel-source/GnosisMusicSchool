@@ -5,6 +5,7 @@ import { requireStudent } from "@/lib/portal/auth";
 import { slugToRoadmap } from "@/lib/roadmap";
 import { milestoneKey } from "@/lib/portal/progress";
 import { todayInGhana } from "@/lib/portal/format";
+import { getSettings } from "@/lib/settings-server";
 
 function isValidMilestone(instrument: string, key: string) {
   const roadmap = slugToRoadmap(instrument);
@@ -16,6 +17,7 @@ export async function toggleMilestone(instrument: string, key: string, done: boo
   if (!profile.instruments.includes(instrument) || !isValidMilestone(instrument, key)) {
     return { error: "That milestone isn't on your roadmap." };
   }
+  if (!(await getSettings()).switches.studentsCanTick) return { error: "Your instructor ticks milestones with you in your lessons." };
   const { error } = done
     ? await supabase
         .from("milestone_progress")

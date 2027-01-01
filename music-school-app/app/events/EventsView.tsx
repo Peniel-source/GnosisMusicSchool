@@ -1,14 +1,15 @@
 "use client";
 
+import { CallLink, useSchoolReach } from "@/components/SchoolSettings";
 import Link from "next/link";
 import { CalendarPlus, Phone } from "lucide-react";
 import EventCard from "@/components/EventCard";
 import PageStage from "@/components/story/PageStage";
 import { splitEvents } from "@/lib/events";
 import { useToday } from "@/lib/hooks/use-today";
-import { SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
 
 export default function EventsView() {
+  const reach = useSchoolReach();
   const today = useToday();
   const { upcoming, ongoing, past } = splitEvents(today);
 
@@ -36,7 +37,7 @@ export default function EventsView() {
               <h3 className="font-heading font-bold text-xl text-foreground mb-2">New dates coming soon</h3>
               <p className="text-sm text-muted-foreground max-w-md mx-auto mb-5">
                 We&apos;re planning the next recitals and showcases. Follow the workshops below to hear first, or
-                call us on {SCHOOL_PHONE_DISPLAY}.
+                {reach}.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link
@@ -45,12 +46,7 @@ export default function EventsView() {
                 >
                   Ask about events
                 </Link>
-                <a
-                  href="tel:+233265410878"
-                  className="inline-flex items-center gap-2 border border-border text-foreground font-semibold px-6 py-2.5 rounded-full hover:border-primary/40 transition-colors"
-                >
-                  <Phone className="w-4 h-4" /> Call
-                </a>
+                <CallLink label={<><Phone className="w-4 h-4" /> Call</>} className="inline-flex items-center gap-2 border border-border text-foreground font-semibold px-6 py-2.5 rounded-full hover:border-primary/40 transition-colors" />
               </div>
             </div>
           )}

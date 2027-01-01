@@ -1,5 +1,6 @@
 "use client";
 
+import { useSettings } from "@/components/SchoolSettings";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
@@ -10,13 +11,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import PageStage from "@/components/story/PageStage";
+import { hoursLabel, type Settings } from "@/lib/settings";
 import SectionWrapper from "@/components/SectionWrapper";
 
-const tiers = [
+const tiersFor = ({ fees }: Settings) => [
   {
     name: "Once a Week",
-    price: 450,
-    usd: "$39.34",
+    price: fees.once,
+    usd: fees.onceUsd,
     badge: null,
     description: "Ideal for students building consistent habits and steady musical progress.",
     features: [
@@ -33,8 +35,8 @@ const tiers = [
   },
   {
     name: "Twice a Week",
-    price: 700,
-    usd: "$61.19",
+    price: fees.twice,
+    usd: fees.twiceUsd,
     badge: "Most Progress",
     description: "For students who are serious about their musical journey and want to advance faster.",
     features: [
@@ -52,7 +54,7 @@ const tiers = [
   },
 ];
 
-const faqs = [
+const faqsFor = ({ hours }: Settings) => [
   {
     q: "What age can students start at Gnosis?",
     a: "We admit students from age six (6) and above. Our classes are grouped by age: Special Class (ages 6–12), Royal Class (ages 13–20), and Executive Class (21 and above), so every student learns alongside peers at a similar stage.",
@@ -63,7 +65,7 @@ const faqs = [
   },
   {
     q: "What are the class schedule options?",
-    a: "We offer Weekend School at our Teshie studio — Saturdays and Sundays 10am–6pm. Home Tuition is available on weekdays, and Online Classes are available both weekdays and weekends. Students attend once or twice (or more) per week.",
+    a: `We offer Weekend School at our Teshie studio (Saturday ${hoursLabel(hours.saturday)}, Sunday ${hoursLabel(hours.sunday)}). Home Tuition is available on weekdays, and Online Classes are available both weekdays and weekends. Students attend once or twice (or more) per week.`,
   },
   {
     q: "How long is each session?",
@@ -80,6 +82,8 @@ const faqs = [
 ];
 
 export default function PricingPage() {
+  const settings = useSettings();
+  const tiers = tiersFor(settings), faqs = faqsFor(settings);
   return (
     <>
       <PageStage
@@ -128,7 +132,7 @@ export default function PricingPage() {
                   <span className="font-heading font-black text-5xl text-primary">GH₵{tier.price}</span>
                   <span className="text-muted-foreground mb-1.5">/month</span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">≈ {tier.usd} USD/month</p>
+                {tier.usd && <p className="text-xs text-muted-foreground mt-1">≈ {tier.usd} USD/month</p>}
               </div>
               <ul className="space-y-2.5 mb-8 flex-1">
                 {tier.features.map((f) => (

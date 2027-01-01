@@ -6,13 +6,13 @@ import { Mail, KeyRound, Loader2 } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/portal/supabase-browser";
 import { inputClass, labelClass, pressClass } from "@/components/forms/ui";
 
-export default function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
+export default function LoginForm({ next, linkError, paused }: { next: string; linkError: boolean; paused: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(linkError ? "That sign-in link has expired or was already used. Request a new one below." : "");
+  const [error, setError] = useState(paused ? "This login is paused. Please contact the school." : linkError ? "That sign-in link has expired or was already used. Request a new one below." : "");
 
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
@@ -30,7 +30,7 @@ export default function LoginForm({ next, linkError }: { next: string; linkError
     if (error) {
       setError(
         /signups? not allowed|not found|otp_disabled/i.test(error.message)
-          ? "We couldn't find a student account with that email. Please contact the school to be added."
+          ? "We couldn't find an account with that email. Please contact the school to be added."
           : /rate limit|too many|security purposes/i.test(error.message)
           ? "Too many sign-in emails were sent just now. Please wait a few minutes and try again."
           : error.message

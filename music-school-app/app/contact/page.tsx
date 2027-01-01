@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useSchoolReach, useSettings } from "@/components/SchoolSettings";
+import { Fragment, useState } from "react";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
 import PageStage from "@/components/story/PageStage";
 import { BotField, FormError, inputClass, labelClass, pressClass, Sending } from "@/components/forms/ui";
 import SectionWrapper from "@/components/SectionWrapper";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { openingHours, phoneLink } from "@/lib/settings";
+import { submitNetlifyForm } from "@/lib/submitForm";
 
 export default function ContactPage() {
+  const settings = useSettings();
+  const { contact } = settings;
+  const reach = useSchoolReach();
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +33,7 @@ export default function ContactPage() {
       setSubmitted(true);
     } catch {
       setError(
-        `Sorry, your message couldn't be sent. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
+        `Sorry, your message couldn't be sent. Please try again, or ${reach}.`,
       );
     } finally {
       setSending(false);
@@ -140,9 +145,9 @@ export default function ContactPage() {
               <h2 className="font-heading font-semibold text-3xl tracking-tight text-foreground mb-6">Find us</h2>
               <div className="space-y-5">
                 {[
-                  { icon: Phone, label: "Phone", value: "026 541 0878\n054 760 3878", href: "tel:+233265410878" },
-                  { icon: Mail, label: "Email", value: "adamselisha2015@yahoo.com", href: "mailto:adamselisha2015@yahoo.com" },
-                  { icon: MapPin, label: "Address", value: "Paris Villa, Teshie Tsuibleoo\nLekma Agblezaa Road", href: null },
+                  { icon: Phone, label: "Phone", value: contact.phones.join("\n"), href: contact.phones[0] ? `tel:${phoneLink(contact.phones[0])}` : null },
+                  { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+                  { icon: MapPin, label: "Address", value: contact.address, href: null },
                 ].map(({ icon: Icon, label, value, href }) => (
                   <div key={label} className="flex items-start gap-4 p-4 bg-background border border-border rounded-xl">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
@@ -166,9 +171,7 @@ export default function ContactPage() {
                   <div>
                     <p className="text-sm text-muted-foreground mb-1.5">Studio Hours</p>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-foreground">
-                      <span className="text-muted-foreground">Mon – Fri</span><span>9:00 AM – 8:00 PM</span>
-                      <span className="text-muted-foreground">Saturday</span><span>10:00 AM – 6:00 PM</span>
-                      <span className="text-muted-foreground">Sunday</span><span>10:00 AM – 6:00 PM</span>
+                      {openingHours(settings).map((d) => <Fragment key={d.days}><span className="text-muted-foreground">{d.days}</span><span>{d.hours}</span></Fragment>)}
                     </div>
                   </div>
                 </div>
@@ -178,7 +181,7 @@ export default function ContactPage() {
             {/* Map */}
             <div className="rounded-2xl overflow-hidden border border-border h-56">
               <iframe
-                src="https://www.google.com/maps?q=Paris+Villa,+Teshie+Tsuibleoo,+Lekma+Agblezaa+Road,+Accra,+Ghana&output=embed"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(contact.address)}&output=embed`}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

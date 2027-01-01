@@ -3,28 +3,14 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/portal/auth";
-import { SUPABASE_URL } from "@/lib/portal/config";
+import { photoPosition, safeChanges, splitTags, validPhoto } from "@/lib/portal/profile-edits";
+import type { FormState } from "@/lib/portal/types";
 import { BOOKABLE_INSTRUMENTS } from "@/lib/instructors";
 import { INSTRUCTORS_TAG } from "@/lib/instructors-server";
 import { allRoadmapSlugs } from "@/lib/roadmap";
 
-export type FormState = { error: string | null; ok?: string };
-
-const PHOTO_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/instructor-photos/`;
-
 function text(formData: FormData, name: string, max = 300) {
   return String(formData.get(name) ?? "").trim().slice(0, max);
-}
-
-/** A site photo ("/ceo-img.jpeg") or one uploaded to our Supabase bucket. */
-function photo(value: string) {
-  if (/^\/[\w\-./]+\.(jpe?g|png|webp|avif)$/i.test(value)) return value;
-  if (value.startsWith(PHOTO_PREFIX)) return value;
-  return null;
-}
-
-function position(value: string) {
-  return /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(value) ? value : "50% 25%";
 }
 
 function slugify(name: string) {
@@ -68,10 +54,10 @@ export async function updateInstructor(slug: string, _prev: FormState, formData:
   const { supabase } = await requireAdmin();
   const name = text(formData, "name", 120);
   if (!name) return { error: "The name can't be empty." };
-  const image = photo(text(formData, "image", 500));
+  const image = text(formData, "image", 500);
   const cardImage = text(formData, "card_image", 500);
-  if (!image) return { error: "Add a portrait photo." };
-  if (cardImage && !photo(cardImage)) return { error: "That About page photo isn't valid. Upload it again." };
+  if (!validPhoto(image)) return { error: "Add a portrait photo." };
+  if (cardImage && !validPhoto(cardImage)) return { error: "That About page photo isn't valid. Upload it again." };
 
   const bookable = new Set<string>(BOOKABLE_INSTRUMENTS);
   const roadmapSlugs = new Set(allRoadmapSlugs());
@@ -85,14 +71,10 @@ export async function updateInstructor(slug: string, _prev: FormState, formData:
       teaches: formData.getAll("teaches").map(String).filter((t) => bookable.has(t)),
       roadmaps: formData.getAll("roadmaps").map(String).filter((r) => roadmapSlugs.has(r)),
       image,
-      image_position: position(text(formData, "image_position", 20)),
+      image_position: photoPosition(text(formData, "image_position", 20)),
       card_image: cardImage,
       bio: text(formData, "bio", 3000),
-      tags: text(formData, "tags", 300)
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .slice(0, 6),
+      tags: splitTags(text(formData, "tags", 300)),
       sort_order: Math.max(0, Math.min(9999, Math.round(Number(formData.get("sort_order")) || 100))),
       visible: formData.get("visible") === "on",
       updated_at: new Date().toISOString(),
@@ -103,8 +85,32 @@ export async function updateInstructor(slug: string, _prev: FormState, formData:
   return { error: null, ok: "Saved. The website now shows these changes." };
 }
 
+/** Puts an instructor's suggested profile on the website. */
+export async function approveEdit(slug: string): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from("instructor_edits").select("changes").eq("instructor", slug).maybeSingle();
+  if (!data) return { error: "The instructor took this change back." };
+  const { error } = await supabase.from("instructors").update({ ...safeChanges(data.changes), updated_at: new Date().toISOString() }).eq("slug", slug);
+  if (error) return { error: error.message };
+  await supabase.from("instructor_edits").delete().eq("instructor", slug);
+  publish();
+  return { error: null, ok: "Approved. It is on the website now." };
+}
+
+export async function declineEdit(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.from("instructor_edits").update({ declined: text(formData, "reason", 500) }).eq("instructor", slug);
+  if (error) return { error: error.message };
+  revalidatePath("/admin", "layout");
+  revalidatePath("/teach", "layout");
+  return { error: null, ok: "Declined. They see your reason on their profile page." };
+}
+
 export async function deleteInstructor(slug: string) {
   const { supabase } = await requireAdmin();
+  // Deleting would leave their students with nobody: the page asks to hand them over first.
+  const { count } = await supabase.from("student_instructors").select("student_id", { count: "exact", head: true }).eq("instructor", slug);
+  if (count) return;
   await supabase.from("instructors").delete().eq("slug", slug);
   publish();
   redirect("/admin/instructors");

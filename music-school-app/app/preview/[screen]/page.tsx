@@ -16,14 +16,14 @@ export default async function Preview({ params }: { params: Promise<{ screen: st
   const { screen } = await params;
   if (screen === "student" || screen === "student-first-visit") {
     return (
-      <PortalShell title="Ama's studio" note="Preview with sample data" tabs={studentTabs} home="/portal">
+      <PortalShell area="Studio" title="Ama's studio" note="Preview with sample data" tabs={studentTabs} home="/portal">
         <StudioPreview data={sampleStudio()} firstVisit={screen === "student-first-visit"} />
       </PortalShell>
     );
   }
   if (screen === "admin") {
     return (
-      <PortalShell admin title="Control room" note="Preview with sample data" tabs={adminTabs} home="/admin">
+      <PortalShell title="Control room" note="Preview with sample data" tabs={adminTabs} home="/admin">
         <ControlPreview data={sampleControl()} />
       </PortalShell>
     );

@@ -1,5 +1,6 @@
 -- Gnosis student + admin portal: database schema.
 -- Run this once in Supabase: Dashboard > SQL Editor > New query > paste > Run.
+-- Then run instructors.sql, forms.sql and staff.sql, in that order.
 -- It is safe to run again (it only creates what is missing).
 
 -- ── Profiles: one row per login (student or admin) ─────────────────────────
@@ -44,11 +45,11 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- True when the signed-in user is an admin. security definer so it can read
+-- True when the signed-in user is an admin whose login isn't paused. security definer so it can read
 -- profiles without tripping the policies below.
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin' and active);
 $$;
 
 -- ── Roadmap progress: one row per milestone a student has completed ────────

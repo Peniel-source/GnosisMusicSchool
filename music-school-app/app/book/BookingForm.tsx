@@ -1,5 +1,6 @@
 "use client";
 
+import { ClosedStage, useSchoolReach, useSettings } from "@/components/SchoolSettings";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,8 +11,9 @@ import { BotField, FormError, inputClass, Key, labelClass, pressClass, Sending, 
 import StringsBand from "@/components/story/StringsBand";
 import { shapeFor } from "@/lib/strings/shape";
 import SoundToggle from "@/components/forms/SoundToggle";
+import { hoursLabel, type Settings } from "@/lib/settings";
 import { playNote } from "@/lib/sound";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitNetlifyForm } from "@/lib/submitForm";
 import {
   BOOKABLE_INSTRUMENTS,
   TIME_WINDOWS,
@@ -40,16 +42,26 @@ function formatDate(value: string) {
   });
 }
 
-/** Studio hours (see Footer): Mon–Fri 9am–8pm, Sat–Sun 10am–6pm. */
-function isWeekend(value: string) {
-  if (!value) return false;
+/** The school's opening hours on a date. Before a day is picked, a weekday's. */
+function hoursOn(value: string, hours: Settings["hours"]) {
+  if (!value) return hours.weekdays;
   const [y, m, d] = value.split("-").map(Number);
   const day = new Date(y, m - 1, d).getDay();
-  return day === 0 || day === 6;
+  return day === 0 ? hours.sunday : day === 6 ? hours.saturday : hours.weekdays;
 }
-const WEEKEND_CLOSED = "Evening (6pm – 8pm)";
+
+/** The parts of a day the school is open, such as Morning, "10am – 12pm". */
+function windowsOn(value: string, hours: Settings["hours"]) {
+  const open = hoursOn(value, hours);
+  return TIME_WINDOWS.map((w) => {
+    const from = Math.max(w.from, open?.open ?? 0), to = Math.min(w.to, open?.close ?? 0);
+    return { label: w.label as string, hint: to - from >= 30 ? hoursLabel({ open: from, close: to }) : null };
+  });
+}
 
 export default function BookingForm({ instructors }: { instructors: Instructor[] }) {
+  const settings = useSettings();
+  const reach = useSchoolReach();
   const getInstructor = (slug: string) => findInstructor(instructors, slug);
   const params = useSearchParams();
 
@@ -107,9 +119,10 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
     });
   }
 
-  const weekend = isWeekend(form.preferredDate);
-  // Weekend mornings start at 10am, so say so in the summary and the submission.
-  const timeLabel = weekend ? form.preferredTime.replace("9am", "10am") : form.preferredTime;
+  const windows = windowsOn(form.preferredDate, settings.hours);
+  const shut = Boolean(form.preferredDate) && !hoursOn(form.preferredDate, settings.hours);
+  const time = windows.find((w) => w.label === form.preferredTime && w.hint);
+  const timeLabel = time ? `${time.label} (${time.hint})` : "";
   const available = form.instrument ? instructorsFor(instructors, form.instrument) : [];
   const chosen = getInstructor(form.instructor);
   const instructorLabel = chosen ? chosen.name : form.instructor === NO_PREFERENCE ? "No preference" : "";
@@ -119,9 +132,8 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
     if (!form.instructor) return "Please choose an instructor, or pick “No preference”.";
     if (!form.preferredDate) return "Please choose a preferred day.";
     if (form.preferredDate < minDate) return "Please choose a day from tomorrow onwards.";
-    if (!form.preferredTime) return "Please choose a preferred time of day.";
-    if (isWeekend(form.preferredDate) && form.preferredTime === WEEKEND_CLOSED)
-      return "Weekend lessons end at 6pm. Please pick an earlier time.";
+    if (shut) return "The school is closed on that day. Please pick another.";
+    if (!time) return "Please choose a preferred time of day.";
     if (!form.name.trim()) return "Please enter your name.";
     if (form.phone.replace(/\D/g, "").length < 9) return "Please enter a phone or WhatsApp number we can reach you on.";
     if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) return "Please check your email address.";
@@ -156,17 +168,19 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
       window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
       setError(
-        `Sorry, we couldn't send your request. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
+        `Sorry, we couldn't send your request. Please try again, or ${reach}.`,
       );
     } finally {
       setSending(false);
     }
   }
 
+  if (!settings.switches.bookingOpen && !done) return <ClosedStage title="Trial lessons are paused" text="We aren't taking new trial bookings just now. Leave us a message and we'll tell you when they open again." />;
+
   const ticket = (
     <Ticket
       title={form.studentName || form.name || "Trial lesson"}
-      price="GH₵50"
+      price={`GH₵${settings.fees.intro}`}
       rows={[
         ["Playing", form.instrument],
         ["With", instructorLabel],
@@ -184,7 +198,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
           <div>
             <h1 className="text-[clamp(2.8rem,6.5vw,5.6rem)] leading-[0.95] font-semibold tracking-[-0.035em] text-balance">Thanks, {form.name.split(" ")[0]}. We&apos;ll call you</h1>
             <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-foreground/80">
-              We&apos;ll call or WhatsApp {form.phone} within 24 hours to agree the exact time. Your place isn&apos;t booked until then. Need it sooner? Call {SCHOOL_PHONE_DISPLAY}.
+              We&apos;ll call or WhatsApp {form.phone} within 24 hours to agree the exact time. Your place isn&apos;t booked until then. Need it sooner? You can also {reach}.
             </p>
             <Link href="/" className={`${pressClass} mt-9`}>Back to the homepage</Link>
           </div>
@@ -344,7 +358,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
                 setForm((p) => ({
                   ...p,
                   preferredDate: value,
-                  preferredTime: isWeekend(value) && p.preferredTime === WEEKEND_CLOSED ? "" : p.preferredTime,
+                  preferredTime: windowsOn(value, settings.hours).some((w) => w.label === p.preferredTime && w.hint) ? p.preferredTime : "",
                 }));
               }}
               className={inputClass}
@@ -353,16 +367,14 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
           <div>
             <span className={labelClass}>Time of day</span>
             <div className="grid grid-cols-2 gap-2">
-              {TIME_WINDOWS.map((w) => (
-                <Key key={w.value} on={form.preferredTime === w.value} disabled={weekend && w.value === WEEKEND_CLOSED} onClick={() => { update("preferredTime", w.value); ring(67); }}>
+              {windows.map((w) => (
+                <Key key={w.label} on={form.preferredTime === w.label} disabled={!w.hint} onClick={() => { update("preferredTime", w.label); ring(67); }}>
                   <span className="block">{w.label}</span>
-                  <span className="block text-sm opacity-80">{weekend && w.label === "Morning" ? "10am – 12pm" : w.hint}</span>
+                  <span className="block text-sm opacity-80">{w.hint ?? "Closed"}</span>
                 </Key>
               ))}
             </div>
-            {weekend && (
-              <p className="text-xs text-muted-foreground mt-2">Weekend lessons run 10am – 6pm.</p>
-            )}
+            {shut && <p className="text-sm text-foreground mt-2">The school is closed on that day. Please pick another.</p>}
           </div>
         </div>
         <div className="mt-4">
@@ -427,7 +439,7 @@ export default function BookingForm({ instructors }: { instructors: Instructor[]
         <div className="lg:hidden">{ticket}</div>
         <FormError>{error}</FormError>
         <p className="max-w-[56ch] text-sm leading-relaxed text-muted-foreground">
-          The trial lesson is GH₵50. This is a request, not a confirmed booking. We&apos;ll contact you within 24 hours to confirm the time.
+          The trial lesson is GH₵{settings.fees.intro}. This is a request, not a confirmed booking. We&apos;ll contact you within 24 hours to confirm the time.
         </p>
         <button type="submit" disabled={sending} className={pressClass}>
           <Sending busy={sending}>Request trial lesson</Sending>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CallLink, Fee } from "@/components/SchoolSettings";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -188,15 +189,13 @@ export default function HomeView({ instructors }: { instructors: Instructor[] })
             <AntigravityTextReveal text="Come and play your first note" />
           </h2>
           <p className="mx-auto mt-7 max-w-[46ch] text-lg leading-relaxed text-muted-foreground">
-            Once or twice a week, at our studio, at home or online. Fees start at GH₵450 a month.
+            Once or twice a week, at our studio, at home or online. Fees start at <Fee of="once" /> a month.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link href="/registration" className="rounded-full bg-brass px-9 py-4 text-lg font-semibold text-brass-foreground transition-colors hover:bg-brass-light">
               Enrol now
             </Link>
-            <a href="tel:+233265410878" className="rounded-full border border-foreground/30 px-9 py-4 text-lg font-semibold text-foreground transition-colors hover:border-foreground">
-              Call 026 541 0878
-            </a>
+            <CallLink className="rounded-full border border-foreground/30 px-9 py-4 text-lg font-semibold text-foreground transition-colors hover:border-foreground" />
           </div>
         </div>
       </section>

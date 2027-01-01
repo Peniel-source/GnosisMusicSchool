@@ -23,6 +23,7 @@ export default function ControlRoom({ data, mark, handle }: { data: ControlData;
   const jobs = [
     data.forms.length && `${count(data.forms.length, "message")} to answer`,
     data.unmarked.length && `${count(data.unmarked.length, "lesson")} to mark`,
+    data.edits.length && `${count(data.edits.length, "profile")} to approve`,
   ].filter(Boolean);
   const hour = new Date(data.now).getUTCHours();
 
@@ -38,7 +39,7 @@ export default function ControlRoom({ data, mark, handle }: { data: ControlData;
             </h1>
             <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-foreground/85">
               {today ? `${count(today, "lesson")} today` : "No lessons today"}
-              {jobs.length ? `, with ${jobs.join(" and ")}.` : ", and nothing is waiting for you."}
+              {jobs.length ? `, with ${jobs.length > 2 ? `${jobs.slice(0, -1).join(", ")} and ${jobs.at(-1)}` : jobs.join(" and ")}.` : ", and nothing is waiting for you."}
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link href="/admin/lessons" className="rounded-full bg-brass px-6 py-3 font-semibold text-brass-foreground transition-colors hover:bg-brass-light">Schedule a lesson</Link>
@@ -111,7 +112,7 @@ function Queue({ data, mark, handle }: { data: ControlData; mark: MarkLesson; ha
   return (
     <section className="studio-card p-6 lg:col-span-6">
       <h2 className="studio-title">Needs you</h2>
-      {!forms.length && !lessons.length && !data.quiet.length && !data.unbooked.length && !data.formsError && (
+      {!forms.length && !lessons.length && !data.quiet.length && !data.unbooked.length && !data.unassigned.length && !data.edits.length && !data.formsError && (
         <p className="mt-5 flex items-center gap-2 text-muted-foreground"><Check className="h-5 w-5 text-primary" /> Everyone has been answered and every lesson is marked.</p>
       )}
       {data.formsError && <p className="mt-4 text-sm text-muted-foreground">{data.formsError}</p>}
@@ -125,6 +126,12 @@ function Queue({ data, mark, handle }: { data: ControlData; mark: MarkLesson; ha
             </span>
           </li>
         ))}
+        {data.edits.map((e) => (
+          <li key={e.slug} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <span><span className="block font-semibold">{e.name}</span><span className="text-sm text-muted-foreground">Wants to change their public profile</span></span>
+            <Link href={`/admin/instructors/${e.slug}`} className={small}>Look at it</Link>
+          </li>
+        ))}
         {lessons.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <span><Link href={`/admin/students/${l.studentId}`} className="block font-semibold hover:text-primary">{l.student}</Link><span className="text-sm text-muted-foreground">{[l.instrument, l.when].filter(Boolean).join(", ")}</span></span>
@@ -134,6 +141,7 @@ function Queue({ data, mark, handle }: { data: ControlData; mark: MarkLesson; ha
             </span>
           </li>
         ))}
+        <People title="An instrument without an instructor" people={data.unassigned} />
         <People title="No lesson booked" people={data.unbooked} />
         <People title="No practice in two weeks" people={data.quiet} />
       </ul>

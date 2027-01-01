@@ -9,7 +9,11 @@ import PhotoField from "@/components/portal/PhotoField";
 import { BOOKABLE_INSTRUMENTS } from "@/lib/instructors";
 import { roadmapOptions } from "@/lib/portal/progress";
 import type { InstructorRow } from "@/lib/instructors-server";
-import { deleteInstructor, updateInstructor } from "../actions";
+import Image from "next/image";
+import { formatDate } from "@/lib/portal/format";
+import { listAssignments } from "@/lib/portal/people";
+import { safeChanges, type ProfileEdit } from "@/lib/portal/profile-edits";
+import { approveEdit, declineEdit, deleteInstructor, updateInstructor } from "../actions";
 
 const chip =
   "inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10";
@@ -24,7 +28,12 @@ export default async function EditInstructorPage({
   const { supabase } = await requireAdmin();
   const { slug } = await params;
   const { new: isNew } = await searchParams;
-  const { data } = await supabase.from("instructors").select("*").eq("slug", slug).maybeSingle();
+  const [{ data }, waiting, students] = await Promise.all([
+    supabase.from("instructors").select("*").eq("slug", slug).maybeSingle(),
+    supabase.from("instructor_edits").select("*").eq("instructor", slug).maybeSingle(),
+    listAssignments(supabase, { instructor: slug }),
+  ]);
+  const edit = waiting.data as ProfileEdit | null;
   const row = data as InstructorRow | null;
   if (!row) notFound();
 
@@ -46,7 +55,9 @@ export default async function EditInstructorPage({
         </p>
       )}
 
-      <ActionForm action={updateInstructor.bind(null, row.slug)} submitLabel="Save changes" className="grid gap-6 lg:grid-cols-5 items-start"
+      {edit && edit.declined === null && <Suggested row={row} edit={edit} />}
+
+      <ActionForm key={row.updated_at} action={updateInstructor.bind(null, row.slug)} submitLabel="Save changes" className="grid gap-6 lg:grid-cols-5 items-start"
         footerClassName="lg:col-span-5 flex flex-wrap items-center justify-end gap-4"
       >
         <Card title="Photos" className="lg:col-span-2 lg:row-span-2 space-y-6">
@@ -129,9 +140,46 @@ export default async function EditInstructorPage({
       </ActionForm>
 
       <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
-        Remove {row.name} completely
-        <DeleteButton action={deleteInstructor.bind(null, row.slug)} label="Delete instructor" />
+        {students.length > 0 ? (
+          <p>{row.name} still teaches {new Set(students.map((s) => s.student_id)).size === 1 ? "a student" : `${new Set(students.map((s) => s.student_id)).size} students`}. To remove them, first <Link href="/admin/access" className="font-semibold text-primary hover:underline">hand their students over</Link>.</p>
+        ) : (
+          <>Remove {row.name} completely <DeleteButton action={deleteInstructor.bind(null, row.slug)} label="Delete instructor" /></>
+        )}
       </div>
     </div>
+  );
+}
+
+/** What the instructor wants to change, beside how it is now. */
+function Suggested({ row, edit }: { row: InstructorRow; edit: ProfileEdit }) {
+  const next = safeChanges(edit.changes);
+  const photo = next.image || next.image_position ? { src: next.image ?? row.image, at: next.image_position ?? row.image_position } : null;
+  const face = (src: string, at: string, alt: string) => (
+    <div className="relative h-52 w-40 overflow-hidden rounded-xl"><Image src={src} alt={alt} fill sizes="160px" className="object-cover" style={{ objectPosition: at }} /></div>
+  );
+  const rows = [
+    photo && { label: "Photo", now: face(row.image, row.image_position, "Photo now"), then: face(photo.src, photo.at, "Suggested photo") },
+    next.bio !== undefined && { label: "Bio", now: <p className="whitespace-pre-line">{row.bio || "Empty"}</p>, then: <p className="whitespace-pre-line">{next.bio || "Empty"}</p> },
+    next.tags && { label: "Highlights", now: row.tags.join(", ") || "None", then: next.tags.join(", ") || "None" },
+  ].filter((r) => !!r);
+  return (
+    <section className="rounded-2xl border-2 border-brass bg-surface p-5 sm:p-7">
+      <h2 className="text-2xl font-semibold tracking-tight">{row.name} would like to change their profile</h2>
+      <p className="mt-1 text-muted-foreground">Sent {formatDate(edit.submitted_at)}. Nothing changes on the website until you approve it.</p>
+      <div className="mt-6 space-y-6">
+        {rows.map((r) => (
+          <div key={r.label} className="grid gap-4 md:grid-cols-2">
+            <div className="text-muted-foreground"><p className="mb-1.5 text-sm">{r.label} now</p>{r.now}</div>
+            <div><p className="mb-1.5 text-sm font-semibold text-primary">{r.label} after</p>{r.then}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-7 flex flex-wrap items-end justify-between gap-5 border-t border-border pt-5">
+        <ActionForm action={approveEdit.bind(null, row.slug)} submitLabel="Approve and publish"><span className="sr-only">Approve</span></ActionForm>
+        <ActionForm action={declineEdit.bind(null, row.slug)} submitLabel="Decline" quiet className="flex flex-wrap items-end gap-3 sm:[&_input]:w-80" footerClassName="flex items-center gap-3">
+          <Field label="Reason, if you decline"><input name="reason" maxLength={500} className={inputClass} placeholder="Please use a brighter photo" /></Field>
+        </ActionForm>
+      </div>
+    </section>
   );
 }

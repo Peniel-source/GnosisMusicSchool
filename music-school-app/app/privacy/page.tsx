@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 import { site } from "@/lib/site";
+import { SchoolAddress, SchoolContact } from "@/components/SchoolSettings";
 
 // TEMPLATE: written as a starting point for the school, not legal advice.
 // Have it reviewed (ideally by someone familiar with Ghana's Data Protection
@@ -14,17 +15,7 @@ export const metadata: Metadata = {
     "How Gnosis Fundamental Music Academy collects, uses and protects the personal information you share through our website, forms and payments.",
 };
 
-const contactLine = (
-  <>
-    email <a href={`mailto:${site.email}`}>{site.email}</a> or call{" "}
-    {site.phones.map((p, i) => (
-      <span key={p.tel}>
-        {i > 0 && " or "}
-        <a href={`tel:${p.tel}`}>{p.display}</a>
-      </span>
-    ))}
-  </>
-);
+const contactLine = <SchoolContact />;
 
 const sections: LegalSection[] = [
   {
@@ -32,7 +23,7 @@ const sections: LegalSection[] = [
     title: "Who we are",
     body: (
       <p>
-        {site.name} (&quot;Gnosis&quot;, &quot;we&quot;, &quot;us&quot;) is a music school at {site.address}. We are
+        {site.name} (&quot;Gnosis&quot;, &quot;we&quot;, &quot;us&quot;) is a music school at <SchoolAddress />. We are
         responsible for the personal information described in this policy. To reach us about anything here,{" "}
         {contactLine}.
       </p>

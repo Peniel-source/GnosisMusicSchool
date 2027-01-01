@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fee } from "@/components/SchoolSettings";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -107,7 +108,7 @@ export default async function InstructorPage({
                   <h2 className="font-heading font-bold text-xl text-foreground">
                     Book a trial lesson with {instructor.shortName}
                   </h2>
-                  <p className="text-sm font-semibold text-primary mt-0.5">GH₵50 trial lesson</p>
+                  <p className="text-sm font-semibold text-primary mt-0.5"><Fee of="intro" /> trial lesson</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     Teaches {instructor.teaches.join(" and ").toLowerCase()}. Pick a day and time that suits you, and
                     the school will call or WhatsApp you to confirm.

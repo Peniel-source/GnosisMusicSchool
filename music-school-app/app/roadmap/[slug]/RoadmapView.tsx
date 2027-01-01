@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
 import { allRoadmapSlugs, instrumentToSlug, slugToRoadmap } from "@/lib/roadmap";
 import PageStage from "@/components/story/PageStage";
+import { Fee } from "@/components/SchoolSettings";
 import { shapeFor } from "@/lib/strings/shape";
 import { isBookableInstrument } from "@/lib/instructors";
 
@@ -65,7 +66,7 @@ export default function RoadmapView({ slug }: { slug: string }) {
             href={bookHref}
             className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-3 text-sm font-semibold text-brass-foreground transition-colors hover:bg-brass-light"
           >
-            Book an intro lesson (GH₵50)
+            Book an intro lesson (<Fee of="intro" />)
           </Link>
           <Link
             href="/contact"
@@ -179,7 +180,7 @@ export default function RoadmapView({ slug }: { slug: string }) {
               href={bookHref}
               className="inline-flex items-center gap-2 rounded-full bg-brass px-6 py-3 text-sm font-semibold text-brass-foreground transition-colors hover:bg-brass-light"
             >
-              Book an intro lesson (GH₵50)
+              Book an intro lesson (<Fee of="intro" />)
             </Link>
             <Link
               href="/pricing"

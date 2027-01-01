@@ -16,12 +16,17 @@ export default function RoadmapChecklist({
   done,
   currentPhase,
   onToggle,
+  readOnly = false,
+  taughtBy,
 }: {
   slug: string;
   roadmap: InstrumentRoadmap;
   done: string[];
   currentPhase: number;
   onToggle: Toggle;
+  readOnly?: boolean;
+  /** The instructor's name, for the student. */
+  taughtBy?: string;
 }) {
   const [, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -51,10 +56,10 @@ export default function RoadmapChecklist({
       <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground">{roadmap.instrument}</h2>
-          <p className="text-sm text-muted-foreground">{roadmap.tagline}</p>
+          <p className="text-sm text-muted-foreground">{taughtBy ? `With ${taughtBy}` : roadmap.tagline}</p>
         </div>
         <p className="text-sm font-semibold text-primary">
-          {optimistic.size} / {total} · {percent}%
+          {optimistic.size} of {total}, {percent}%
         </p>
       </div>
       <ProgressBar percent={percent} />
@@ -71,7 +76,7 @@ export default function RoadmapChecklist({
                 Phase {phase.number}: {phase.name}
               </p>
               <p className="text-xs text-muted-foreground">
-                {phase.level} · {phase.duration}
+                {phase.level}, {phase.duration}
               </p>
             </div>
             <ul className="space-y-2">
@@ -82,8 +87,9 @@ export default function RoadmapChecklist({
                   <li key={key}>
                     <button
                       type="button"
+                      disabled={readOnly}
                       onClick={() => toggle(key)}
-                      className="group flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left hover:bg-muted/60 transition-colors"
+                      className="group flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left enabled:hover:bg-muted/60 transition-colors"
                       aria-pressed={isDone}
                     >
                       <span

@@ -3,8 +3,10 @@ import localFont from "next/font/local";
 import "./globals.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import Footer from "@/components/Footer";
-import HideOnAdmin from "@/components/HideOnAdmin";
+import HideInPortals from "@/components/HideInPortals";
 import { themeInitScript } from "@/lib/theme-script";
+import { SettingsProvider } from "@/components/SchoolSettings";
+import { getSettings } from "@/lib/settings-server";
 import HydrationMarker from "@/components/HydrationMarker";
 
 // Fonts are bundled in app/fonts (latin, variable weight) instead of being
@@ -23,23 +25,26 @@ const geistMono = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Gnosis Fundamental Music Academy",
-  description:
-    "Music lessons for kids, teens, and adults in Teshie, Accra. Private lessons, group workshops, and live performances. Book your GH₵50 intro lesson today.",
-  keywords: "music school, music lessons, piano, guitar, vocals, drums, music academy",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { fees } = await getSettings();
+  return {
+    title: "Gnosis Fundamental Music Academy",
+    description: `Music lessons for kids, teens, and adults in Teshie, Accra. Private lessons, group workshops, and live performances. Book your GH₵${fees.intro} intro lesson today.`,
+    keywords: "music school, music lessons, piano, guitar, vocals, drums, music academy",
+  };
+}
 
 export const viewport: Viewport = {
   // The petrol of the opening stage.
   themeColor: "#082529",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSettings();
   return (
     <html
       lang="en"
@@ -53,13 +58,15 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
         <HydrationMarker />
-        <HideOnAdmin>
+        <SettingsProvider value={settings}>
+        <HideInPortals>
           <NavbarWrapper />
-        </HideOnAdmin>
+        </HideInPortals>
         <main className="flex-1">{children}</main>
-        <HideOnAdmin rooms>
+        <HideInPortals rooms>
           <Footer />
-        </HideOnAdmin>
+        </HideInPortals>
+        </SettingsProvider>
       </body>
     </html>
   );

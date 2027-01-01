@@ -2,10 +2,10 @@ import { requireAdmin } from "@/lib/portal/auth";
 import { buildControl, type LessonRecord } from "@/lib/portal/control";
 import { getSubmissions } from "@/lib/portal/forms";
 import { daysAgoInGhana } from "@/lib/portal/format";
-import { getInstructors } from "@/lib/instructors-server";
+import { listTeachers } from "@/lib/portal/people";
 import ControlRoom from "@/components/control/ControlRoom";
 import type { PracticeLog, Profile } from "@/lib/portal/types";
-import { setLessonStatus } from "./actions";
+import { setLessonStatus } from "@/lib/portal/staff-actions";
 import { setSubmissionStatus } from "./forms/actions";
 
 export default async function AdminHome() {
@@ -16,7 +16,7 @@ export default async function AdminHome() {
   const practiceBetween = (first: string, last: string) =>
     supabase.from("practice_logs").select("student_id, practiced_on, minutes, instrument").gte("practiced_on", first).lte("practiced_on", last);
 
-  const [students, lessons, upcoming, practiceBefore, practiceSince, forms, instructors] = await Promise.all([
+  const [students, lessons, upcoming, practiceBefore, practiceSince, forms, instructors, assignments, edits] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email, instruments").eq("role", "student").eq("active", true).order("full_name"),
     supabase
       .from("lessons")
@@ -28,7 +28,9 @@ export default async function AdminHome() {
     practiceBetween(from, daysAgoInGhana(14)),
     practiceBetween(daysAgoInGhana(13), daysAgoInGhana(0)),
     getSubmissions(supabase, { status: "new", limit: 50 }),
-    getInstructors(),
+    listTeachers(supabase),
+    supabase.from("student_instructors").select("student_id, instrument"),
+    supabase.from("instructor_edits").select("instructor").is("declined", null),
   ]);
 
   const data = buildControl({
@@ -38,6 +40,8 @@ export default async function AdminHome() {
     lessons: (lessons.data ?? []) as LessonRecord[],
     practice: [...(practiceBefore.data ?? []), ...(practiceSince.data ?? [])] as PracticeLog[],
     booked: new Set((upcoming.data ?? []).map((l) => l.student_id as string)),
+    taught: assignments.data && new Set(assignments.data.map((a) => `${a.student_id}|${a.instrument}`)),
+    edits: (edits.data ?? []).map((e) => e.instructor as string),
     submissions: forms.submissions,
     formsError: !forms.error
       ? null

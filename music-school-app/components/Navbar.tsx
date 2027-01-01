@@ -1,5 +1,6 @@
 "use client";
 
+import { Fee } from "@/components/SchoolSettings";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -180,7 +181,7 @@ export default function Navbar() {
               href="/book"
               className="hidden sm:inline-flex items-center gap-2 bg-brass text-brass-foreground font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-brass-light transition-colors duration-200"
             >
-              Book Intro — GH₵50
+              Book Intro, <Fee of="intro" />
             </Link>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
@@ -231,7 +232,7 @@ export default function Navbar() {
                   onClick={() => setMenuOpen(false)}
                   className="block w-full text-center bg-brass text-brass-foreground font-semibold py-3 rounded-full"
                 >
-                  Book Intro Lesson — GH₵50
+                  Book intro lesson, <Fee of="intro" />
                 </Link>
               </motion.div>
             </nav>

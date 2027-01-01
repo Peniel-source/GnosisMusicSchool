@@ -15,6 +15,9 @@ const places = [
   { name: "Website forms", detail: "Page", href: "/admin/forms" },
   { name: "Instructors", detail: "Page", href: "/admin/instructors" },
   { name: "All students", detail: "Page", href: "/admin/students" },
+  { name: "Access: who can sign in, and handing students over", detail: "Page", href: "/admin/access" },
+  { name: "Settings: fees, hours, contact details", detail: "Page", href: "/admin/settings" },
+  { name: "Activity: who changed what", detail: "Page", href: "/admin/activity" },
 ];
 
 /** Ctrl K: jump to any student or page. */

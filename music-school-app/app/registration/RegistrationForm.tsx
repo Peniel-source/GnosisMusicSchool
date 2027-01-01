@@ -1,5 +1,6 @@
 "use client";
 
+import { ClosedStage, useSchoolReach, useSettings } from "@/components/SchoolSettings";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -9,7 +10,7 @@ import StaveProgress, { TUNE } from "@/components/forms/StaveProgress";
 import SoundToggle from "@/components/forms/SoundToggle";
 import { BotField, FormError, inputClass, Key, labelClass, pressClass, Sending, Ticket } from "@/components/forms/ui";
 import { playNote } from "@/lib/sound";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitNetlifyForm } from "@/lib/submitForm";
 
 const instruments = [
   "Piano", "Vocals", "Guitar (Acoustic)", "Electric Guitar", "Bass Guitar",
@@ -28,6 +29,8 @@ const LAST = questions.length - 1;
 const EMAIL = /^\S+@\S+\.\S+$/;
 
 export default function RegistrationForm() {
+  const settings = useSettings();
+  const reach = useSchoolReach();
   const [step, setStep] = useState(0);
   const [forward, setForward] = useState(true);
   const [pluck, setPluck] = useState(0);
@@ -94,17 +97,19 @@ export default function RegistrationForm() {
       setPluck((n) => n + 1);
       TUNE.forEach((note, i) => playNote(note.midi, i * 0.16));
     } catch {
-      setError(`We couldn't send your registration. Try again, or call ${SCHOOL_PHONE_DISPLAY} or email ${SCHOOL_EMAIL}.`);
+      setError(`We couldn't send your registration. Try again, or ${reach}.`);
     } finally {
       setSending(false);
     }
   }
 
   const name = form.firstName.trim();
+  if (!settings.switches.registrationOpen && !done) return <ClosedStage title="Enrolment is closed for now" text="Our classes are full at the moment. Leave us a message and we'll tell you as soon as places open." />;
+
   const ticket = (
     <Ticket
       title={`${form.firstName} ${form.lastName}`.trim() || "Your name here"}
-      price="GH₵50"
+      price={`GH₵${settings.fees.intro}`}
       rows={[
         ["Playing", form.instrument],
         ["Age", form.age],
@@ -241,7 +246,7 @@ export default function RegistrationForm() {
                     <div className="space-y-6">
                       {ticket}
                       <p className="max-w-md text-sm leading-relaxed text-foreground/75">
-                        Your intro lesson is 45 minutes for GH₵50. If you join, it counts towards your first month.
+                        Your intro lesson is 45 minutes for GH₵{settings.fees.intro}. If you join, it counts towards your first month.
                       </p>
                       <div className="max-w-md">
                         <label htmlFor="notes" className={labelClass}>Anything your instructor should know? (optional)</label>

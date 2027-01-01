@@ -9,7 +9,11 @@ import { createInstructor } from "./actions";
 
 export default async function InstructorsAdminPage() {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.from("instructors").select("*").order("sort_order").order("name");
+  const [{ data, error }, edits] = await Promise.all([
+    supabase.from("instructors").select("*").order("sort_order").order("name"),
+    supabase.from("instructor_edits").select("instructor").is("declined", null),
+  ]);
+  const waiting = new Set((edits.data ?? []).map((e) => e.instructor as string));
 
   if (error) {
     return (
@@ -49,8 +53,9 @@ export default async function InstructorsAdminPage() {
                     <p className="font-semibold text-foreground truncate">{r.name}</p>
                     <p className="text-sm text-muted-foreground truncate">{r.role || "No role yet"}</p>
                   </div>
+                  {waiting.has(r.slug) && <span className="rounded-full bg-brass px-3 py-1 text-sm font-semibold text-brass-foreground">Change to approve</span>}
                   {!r.visible && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
                       <EyeOff className="w-3.5 h-3.5" /> Hidden
                     </span>
                   )}

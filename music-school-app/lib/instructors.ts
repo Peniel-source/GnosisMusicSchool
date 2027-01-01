@@ -175,10 +175,10 @@ export function isBookableInstrument(value: string | null | undefined): value is
   return !!value && (BOOKABLE_INSTRUMENTS as readonly string[]).includes(value);
 }
 
-/** Lesson time windows offered on the booking form. */
+/** Parts of the day offered on the booking form, in minutes after midnight. The opening hours trim them. */
 export const TIME_WINDOWS = [
-  { value: "Morning (9am – 12pm)", label: "Morning", hint: "9am – 12pm" },
-  { value: "Afternoon (12pm – 3pm)", label: "Afternoon", hint: "12pm – 3pm" },
-  { value: "After school (3pm – 6pm)", label: "After school", hint: "3pm – 6pm" },
-  { value: "Evening (6pm – 8pm)", label: "Evening", hint: "6pm – 8pm" },
+  { label: "Morning", from: 0, to: 720 },
+  { label: "Afternoon", from: 720, to: 900 },
+  { label: "After school", from: 900, to: 1080 },
+  { label: "Evening", from: 1080, to: 1440 },
 ] as const;

@@ -1,9 +1,11 @@
 import { playNote } from "@/lib/sound";
+import { createWave, reaches } from "./wave";
 
 /**
- * Runs the studio's opening: the cards go up one by one, an energy wave knocks
- * them into place, and a camera glides between them for the tour. Only
- * transforms and opacity move, so the browser's compositor does the work.
+ * Runs the studio's opening: the cards go up one by one, a wave sweeps down the
+ * screen and knocks them into place, and a camera glides between them for the
+ * tour. The cards and camera only use transforms and opacity, so the browser's
+ * compositor does that work. The wave itself is in wave.ts.
  */
 
 export const STOPS: { card: string; building: string; title: string; text: string; note: number }[] = [
@@ -30,6 +32,7 @@ export function createDirector(el: HTMLElement, layer: HTMLElement) {
   let run = 0;
   let at = { x: 0, y: 0, s: 1 };
   let loose: Animation[] = [];
+  let blast: ReturnType<typeof createWave> | null = null;
 
   /** Glides the whole studio so that one area fills the screen. No area means its normal place. */
   function look(area: Area | null, ms: number, { max = 1.35, foot = 0.3 } = {}) {
@@ -74,6 +77,8 @@ export function createDirector(el: HTMLElement, layer: HTMLElement) {
     run++;
     loose.forEach((a) => a.cancel());
     loose = [];
+    blast?.stop();
+    blast = null;
     layer.replaceChildren();
     el.setAttribute("data-phase", "ready");
     el.removeAttribute("data-rest");
@@ -88,6 +93,7 @@ export function createDirector(el: HTMLElement, layer: HTMLElement) {
     const alive = () => run === me;
     el.setAttribute("data-phase", "waiting");
     el.setAttribute("data-rest", ""); // the strings hold still, leaving the graphics chip to the show
+    blast = createWave();
     await sleep(700);
     if (!alive()) return false;
 
@@ -136,57 +142,42 @@ export function createDirector(el: HTMLElement, layer: HTMLElement) {
       if (!alive()) return false;
     }
 
-    // Everything is up, and shaky. Gather energy on the stage…
-    if (small) look(whole, 800, { max: 0.8, foot: 0.1 });
+    // Everything is up, and shaky. Power gathers along the top of the screen…
+    // A phone stays close to the top of the studio, or the cards would be too small to see bend.
+    if (small) look({ ...whole, height: Math.min(whole.height, (whole.width * window.innerHeight * 1.3) / window.innerWidth) }, 800, { max: 0.8, foot: 0.1 });
     caption("And now, bring it to life");
     await sleep(small ? 1100 : 900);
     if (!alive()) return false;
     wave();
-    const source = spot(cards[0]);
-    const ox = source.left + source.width / 2, oy = source.top + source.height / 2;
-    const reach = Math.hypot(el.offsetWidth, el.offsetHeight) * 1.15;
-    const core = document.createElement("div");
-    core.className = "studio-core";
-    Object.assign(core.style, { left: `${ox}px`, top: `${oy}px` });
-    layer.append(core);
-    core.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.25)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%,-50%) scale(0.35)", opacity: 1 }], { duration: 720, easing: "ease-in", fill: "forwards" });
-    await sleep(700);
+    await new Promise<void>((go) => blast!.play(go));
     if (!alive()) return false;
-    core.remove();
 
-    // …and let it go. Each card is hit when the front reaches it.
-    const TRAVEL = 1150;
-    for (let r = 0; r < 3; r++) {
-      const ring = document.createElement("div");
-      ring.className = "studio-wave";
-      Object.assign(ring.style, { left: `${ox - 360}px`, top: `${oy - 360}px` });
-      layer.append(ring);
-      ring.animate([{ transform: "scale(0)", opacity: 1 }, { opacity: 0.9, offset: 0.6 }, { transform: `scale(${reach / 360})`, opacity: 0 }], { duration: TRAVEL, delay: r * 130, easing: "cubic-bezier(0.2, 0.6, 0.5, 1)", fill: "both" });
-    }
-    [48, 55, 60, 64, 67, 72].forEach((n, i) => playNote(n, i * 0.05));
+    // …and tears down it. Each card is struck when the front reaches it.
+    const view = el.getBoundingClientRect();
+    const centre = view.left + view.width / 2;
+    [72, 67, 64, 60, 55, 48].forEach((n, i) => playNote(n, i * 0.11));
     const landing = cards.map((card, i) => {
-      const box = spot(card);
-      const dx = box.left + box.width / 2 - ox, dy = box.top + box.height / 2 - oy;
-      const far = Math.hypot(dx, dy);
-      const delay = 60 + (far / reach) * TRAVEL * 0.55;
-      const push = i ? 46 / Math.max(far, 1) : 0;
-      const side = i % 2 ? 1 : -1;
+      const box = card.getBoundingClientRect();
+      const delay = reaches(box.top + box.height * 0.35);
+      const side = box.left + box.width / 2 < centre ? -1 : 1;
       const flash = layer.querySelectorAll<HTMLElement>(".studio-chalk")[i];
       flash?.classList.add("studio-flash");
-      flash?.animate([{ opacity: 0 }, { opacity: 0.75, offset: 0.15 }, { opacity: 0 }], { duration: 700, delay, fill: "both" });
+      flash?.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.12 }, { opacity: 0 }], { duration: 800, delay, fill: "both" });
       // Starts from wherever the card is hanging and ends exactly in place.
       const hanging = getComputedStyle(card).transform;
       return card.animate(
         [
-          { transform: hanging, easing: "ease-out" },
-          { transform: `translate3d(${dx * push}px, ${dy * push}px, 0) rotate(${side * -3}deg) scale(${i ? 1.05 : 1.08})`, offset: 0.2, easing: SPRING },
+          { transform: hanging, easing: "ease-in" },
+          { transform: `translate3d(${side * 16}px, 62px, 0) skewX(${side * 7}deg) scale(1.05, 0.86)`, offset: 0.15, easing: "ease-out" },
+          { transform: `translate3d(${side * -7}px, -20px, 0) skewX(${side * -3.5}deg) scale(0.985, 1.06)`, offset: 0.38, easing: SPRING },
           { transform: "none" },
         ],
-        { duration: 1150, delay, fill: "both" }
+        { duration: 1250, delay, fill: "both" }
       );
     });
     loose.push(...landing);
-    await sleep(TRAVEL * 0.6);
+    // The camera waits until the front has left the bottom of the screen.
+    await sleep(reaches(window.innerHeight * 1.12));
     if (!alive()) return false;
     look(null, 1100);
     await Promise.allSettled(landing.map((a) => a.finished));

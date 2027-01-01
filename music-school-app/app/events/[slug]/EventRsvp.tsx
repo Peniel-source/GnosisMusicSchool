@@ -1,5 +1,6 @@
 "use client";
 
+import { useSchoolReach } from "@/components/SchoolSettings";
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -7,11 +8,12 @@ import { CalendarCheck, CheckCircle2, History } from "lucide-react";
 import { canRsvp, eventDateText, isPast, type SchoolEvent } from "@/lib/events";
 import { useToday } from "@/lib/hooks/use-today";
 import { BotField, FormError, inputClass, labelClass, pressClass, Sending } from "@/components/forms/ui";
-import { submitNetlifyForm, SCHOOL_EMAIL, SCHOOL_PHONE_DISPLAY } from "@/lib/submitForm";
+import { submitNetlifyForm } from "@/lib/submitForm";
 
 
 export default function EventRsvp({ event }: { event: SchoolEvent }) {
   const today = useToday();
+  const reach = useSchoolReach();
   const [form, setForm] = useState({ name: "", phone: "", email: "", guests: "1", notes: "" });
   const [botField, setBotField] = useState("");
   const [sending, setSending] = useState(false);
@@ -43,7 +45,7 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
       <Card>
         <h2 className="font-heading font-bold text-xl text-foreground mb-2">No RSVP needed</h2>
         <p className="text-sm text-muted-foreground">
-          Questions? Call {SCHOOL_PHONE_DISPLAY} or email {SCHOOL_EMAIL}.
+          For questions, {reach}.
         </p>
       </Card>
     );
@@ -105,7 +107,7 @@ export default function EventRsvp({ event }: { event: SchoolEvent }) {
       setDone(true);
     } catch {
       setError(
-        `Sorry, we couldn't send your RSVP. Please try again, or call ${SCHOOL_PHONE_DISPLAY} / email ${SCHOOL_EMAIL}.`,
+        `Sorry, we couldn't send your RSVP. Please try again, or ${reach}.`,
       );
     } finally {
       setSending(false);

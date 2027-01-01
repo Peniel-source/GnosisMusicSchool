@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 import { site } from "@/lib/site";
+import { SchoolAddress, SchoolContact } from "@/components/SchoolSettings";
 
 // TEMPLATE: written as a starting point for the school, not legal advice.
 // The fee, missed-lesson and refund rules below are sensible defaults; check
@@ -22,7 +23,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         These terms apply when you use this website, book a trial lesson, enrol, RSVP to an event or pay fees to{" "}
-        {site.name} (&quot;Gnosis&quot;, &quot;we&quot;, &quot;us&quot;), {site.address}. By using the website or our
+        {site.name} (&quot;Gnosis&quot;, &quot;we&quot;, &quot;us&quot;), <SchoolAddress />. By using the website or our
         services you agree to them. If a student is under 18, the parent or guardian who books or enrols them agrees on
         their behalf.
       </p>
@@ -189,8 +190,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We may update these terms from time to time; the date at the top shows the latest version. These terms are
-        governed by the laws of Ghana. Questions? Email <a href={`mailto:${site.email}`}>{site.email}</a> or call{" "}
-        <a href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>.
+        governed by the laws of Ghana. For questions, <SchoolContact />.
       </p>
     ),
   },

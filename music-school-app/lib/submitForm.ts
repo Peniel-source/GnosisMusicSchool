@@ -42,6 +42,3 @@ export async function submitNetlifyForm(
     throw new Error("Form submission failed");
   }
 }
-
-export const SCHOOL_EMAIL = "adamselisha2015@yahoo.com";
-export const SCHOOL_PHONE_DISPLAY = "026 541 0878";

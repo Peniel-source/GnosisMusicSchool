@@ -50,13 +50,13 @@ On Windows, if your username contains `#`, Tailwind needs two small hand-patches
 - **Images:** put them in `music-school-app/public/` and show them with `next/image`. Keep photos at most about 1920 px on the long side and save them as JPEG (quality around 80) so pages stay fast; Netlify resizes and converts them to WebP/AVIF for each visitor.
 - **Light and dark mode:** colours live in `music-school-app/app/globals.css`. Add a new colour to both `:root` and `.dark`.
 
-## Student and admin portal
+## Student, instructor and admin portals
 
-`/portal` (students) and `/admin` (staff) use Supabase for logins and the
+`/portal` (students), `/teach` (instructors) and `/admin` (super admins) use Supabase for logins and the
 database. They are off until the Supabase keys are set in Netlify; see
 [`music-school-app/supabase/SETUP.md`](music-school-app/supabase/SETUP.md).
-Code lives in `app/portal`, `app/admin`, `app/auth`, `components/portal`,
-`lib/portal` and `proxy.ts`; the database schema is `supabase/schema.sql`.
+Code lives in `app/portal`, `app/teach`, `app/admin`, `app/auth`, `components/portal`,
+`lib/portal` and `proxy.ts`; the database is set up by the files in `supabase/`.
 
 ## Deploying
 

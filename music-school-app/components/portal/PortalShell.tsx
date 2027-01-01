@@ -1,35 +1,38 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import PortalTabs from "./PortalTabs";
-import AdminBar from "./AdminBar";
+import PortalBar from "./PortalBar";
 
 export interface PortalTab {
   label: string;
   href: string;
 }
 
-/** Page frame for the student and admin portals: title row, tabs, sign out. */
+/** Page frame for every portal: title row, tabs, sign out. */
 export default function PortalShell({
   title,
   tabs,
   home,
   note,
-  admin = false,
+  area = title,
+  both = false,
   children,
 }: {
   title: string;
   /** Small line under the heading, e.g. who is signed in. */
   note?: string;
-  /** Admin pages hide the public site header and use a slim admin bar instead. */
-  admin?: boolean;
+  /** Name in the top bar, when it isn't the title. */
+  area?: string;
+  /** A super admin who also teaches can switch between the two. */
+  both?: boolean;
   tabs: PortalTab[];
   home: string;
   children: React.ReactNode;
 }) {
   return (
     <>
-    {admin && <AdminBar />}
-    <div className={`${admin ? "pt-8 lg:pt-10" : "pt-24 lg:pt-28"} pb-20 min-h-screen bg-background paper`}>
+    <PortalBar area={area} home={home} switchTo={both ? (home === "/teach" ? { href: "/admin", label: "Control room" } : { href: "/teach", label: "My teaching" }) : undefined} />
+    <div className="pt-8 lg:pt-10 pb-20 min-h-screen bg-background paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>

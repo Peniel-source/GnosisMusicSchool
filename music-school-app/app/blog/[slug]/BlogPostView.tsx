@@ -1,5 +1,6 @@
 "use client";
 
+import { useSettings } from "@/components/SchoolSettings";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -90,6 +91,7 @@ function renderBlock(block: ContentBlock, i: number) {
 }
 
 export default function BlogPostView({ slug }: { slug: string }) {
+  const { fees } = useSettings();
   const post = getPostBySlug(slug);
 
   if (!post) notFound();
@@ -225,7 +227,7 @@ export default function BlogPostView({ slug }: { slug: string }) {
         </section>
       )}
 
-      <CallToPlay title="Come and try a lesson" text="An intro lesson is GH₵50, on any instrument." href="/book" action="Book an intro lesson" />
+      <CallToPlay title="Come and try a lesson" text={`An intro lesson is GH₵${fees.intro}, on any instrument.`} href="/book" action="Book an intro lesson" />
     </>
   );
 }

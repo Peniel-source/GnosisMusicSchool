@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, Mail, MapPin } from "lucide-react";
-import { site, type SocialKey } from "@/lib/site";
+import { getSettings } from "@/lib/settings-server";
+import { openingHours, phoneLink } from "@/lib/settings";
+import type { SocialKey } from "@/lib/site";
 import { SocialIcon, socialLabels } from "@/components/SocialIcon";
 import { portalEnabled } from "@/lib/portal/config";
 import FooterProgramLink from "@/components/FooterProgramLink";
@@ -38,10 +40,11 @@ const explore = [
   { label: "Contact", href: "/contact" },
 ];
 
-// Only profiles with a URL in lib/site.ts are shown.
-const socials = (Object.entries(site.social) as [SocialKey, string][]).filter(([, url]) => url.trim() !== "");
-
-export default function Footer() {
+export default async function Footer() {
+  const settings = await getSettings();
+  const { contact } = settings;
+  // Only profiles with an address are shown.
+  const socials = (Object.entries(contact.social) as [SocialKey, string][]).filter(([, url]) => url.trim() !== "");
   return (
     <footer className="bg-surface border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -134,23 +137,21 @@ export default function Footer() {
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <span>
-                  <a href="tel:+233265410878" className="hover:text-primary transition-colors block">026 541 0878</a>
-                  <a href="tel:+233547603878" className="hover:text-primary transition-colors block">054 760 3878</a>
+                  {contact.phones.map((p) => <a key={p} href={`tel:${phoneLink(p)}`} className="hover:text-primary transition-colors block">{p}</a>)}
                 </span>
               </li>
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <a href="mailto:adamselisha2015@yahoo.com" className="hover:text-primary transition-colors [overflow-wrap:anywhere]">adamselisha2015@yahoo.com</a>
+                <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors [overflow-wrap:anywhere]">{contact.email}</a>
               </li>
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>Paris Villa, Teshie Tsuibleoo<br />Lekma Agblezaa Road</span>
+                <span>{contact.address}</span>
               </li>
             </ul>
             <div className="mt-6">
               <p className="text-xs text-muted-foreground mb-1 font-medium uppercase tracking-wider">Studio Hours</p>
-              <p className="text-sm text-muted-foreground">Mon–Fri: 9am – 8pm</p>
-              <p className="text-sm text-muted-foreground">Sat–Sun: 10am – 6pm</p>
+              {openingHours(settings).map((d) => <p key={d.days} className="text-sm text-muted-foreground">{d.days}: {d.hours}</p>)}
             </div>
           </div>
         </div>
@@ -161,7 +162,7 @@ export default function Footer() {
           </p>
           <div className="flex gap-4">
             {portalEnabled && (
-              <Link href="/portal/login" className="text-xs text-muted-foreground hover:text-primary transition-colors">Student login</Link>
+              <Link href="/portal/login" className="text-xs text-muted-foreground hover:text-primary transition-colors">Sign in</Link>
             )}
             <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link>

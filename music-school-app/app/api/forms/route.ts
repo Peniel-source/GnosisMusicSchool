@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServiceSupabase } from "@/lib/portal/supabase-server";
+import { getSettings } from "@/lib/settings-server";
 import { FORM_NAMES, type FormName } from "@/lib/portal/forms";
 
 /**
@@ -24,6 +25,10 @@ export async function POST(request: NextRequest) {
   const formName = body.formName;
   if (typeof formName !== "string" || !FORM_NAMES.includes(formName as FormName)) {
     return NextResponse.json({ stored: false, error: "Unknown form" }, { status: 400 });
+  }
+  const { switches } = await getSettings();
+  if ((formName === "registration" && !switches.registrationOpen) || (formName === "trial-booking" && !switches.bookingOpen)) {
+    return NextResponse.json({ stored: false, error: "Closed for now" }, { status: 403 });
   }
   if (!body.fields || typeof body.fields !== "object" || Array.isArray(body.fields)) {
     return NextResponse.json({ stored: false, error: "Bad request" }, { status: 400 });

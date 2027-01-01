@@ -16,7 +16,7 @@ export function sampleStudio() {
       .map((milestone_key) => ({ student_id: id, instrument: slug, milestone_key, completed_at: at(-3, 10) }));
   const days = [6, 5, 4, 3, 2, 1, 0].map(daysAgoInGhana);
   return buildStudio({
-    profile: { id, email: "", full_name: "Ama Mensah", phone: "", role: "student", instruments: ["piano", "drums"].filter((s) => slugToRoadmap(s)), instructor: "", notes: "", active: true, created_at: at(-40, 9) },
+    profile: { id, email: "", full_name: "Ama Mensah", phone: "", role: "student", instruments: ["piano", "drums"].filter((s) => slugToRoadmap(s)), teaches_as: null, active: true, created_at: at(-40, 9) },
     days,
     progress: [...done("piano", 5), ...done("drums", 2)],
     practice: [25, 0, 40, 15, 0, 35, 20].flatMap((minutes, i) => (minutes ? [{ id: String(i), student_id: id, practiced_on: days[i], minutes, instrument: "piano", notes: "", created_at: at(0, 9) }] : [])),
@@ -56,6 +56,8 @@ export function sampleControl() {
     lessons,
     practice,
     booked: new Set(lessons.filter((l) => new Date(l.starts_at) > now).map((l) => l.student_id)),
+    taught: null,
+    edits: [],
     submissions: [
       form("f1", "registration", { firstName: "Adwoa", lastName: "Frimpong", instrument: "Piano", phone: "000 000 0000" }),
       form("f2", "trial-booking", { name: "Kwesi Arthur-Mills", instrument: "Drums", phone: "000 000 0000" }),

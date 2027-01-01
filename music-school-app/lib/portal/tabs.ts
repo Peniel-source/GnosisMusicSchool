@@ -12,4 +12,15 @@ export const adminTabs = [
   { label: "Instructors", href: "/admin/instructors" },
   { label: "Announcements", href: "/admin/announcements" },
   { label: "Website forms", href: "/admin/forms" },
+  { label: "Access", href: "/admin/access" },
+  { label: "Settings", href: "/admin/settings" },
+  { label: "Activity", href: "/admin/activity" },
+];
+
+export const teachTabs = [
+  { label: "Today", href: "/teach" },
+  { label: "My students", href: "/teach/students" },
+  { label: "Calendar", href: "/teach/calendar" },
+  { label: "Messages", href: "/teach/messages" },
+  { label: "My profile", href: "/teach/profile" },
 ];

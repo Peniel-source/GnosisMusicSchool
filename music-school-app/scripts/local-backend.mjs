@@ -31,8 +31,11 @@ const refreshTokens = new Map(); // token -> user id
 const photos = new Map(); // storage path -> { type, body }
 let db;
 
+/** The files to run on a new database, in order. */
+export const SQL_FILES = ["schema.sql", "instructors.sql", "forms.sql", "staff.sql"];
+
 /** What a new Supabase project has before you run your own SQL. */
-const PLATFORM = `
+export const PLATFORM = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth; create schema storage;
   create table auth.users (
@@ -57,7 +60,7 @@ async function prepare(fresh) {
   await db.exec("set timezone = 'UTC'");
   const { rows } = await db.query("select to_regclass('auth.users') is not null as ready");
   if (!rows[0].ready) await db.exec(PLATFORM);
-  for (const file of ["schema.sql", "instructors.sql", "forms.sql"]) await db.exec(readFileSync(`${root}supabase/${file}`, "utf8"));
+  for (const file of SQL_FILES) await db.exec(readFileSync(`${root}supabase/${file}`, "utf8"));
   await db.query("insert into auth.users (email, raw_user_meta_data) values ($1, '{\"full_name\":\"School Admin\"}') on conflict (email) do nothing", [ADMIN_EMAIL]);
   await db.query("update public.profiles set role = 'admin' where email = $1", [ADMIN_EMAIL]);
 }
@@ -147,7 +150,7 @@ function as(token, work) {
 }
 
 const name = (word) => {
-  if (!/^[a-z_]+$/.test(word)) throw Object.assign(new Error(`Unexpected name: ${word}`), { code: "PGRST100" });
+  if (!/^[a-z_][a-z0-9_]*$/.test(word)) throw Object.assign(new Error(`Unexpected name: ${word}`), { code: "PGRST100" });
   return `"${word}"`;
 };
 
@@ -162,6 +165,10 @@ async function rest(table, method, url, body, token, headers, reply) {
   const test = (column, expression) => {
     const [, op, value] = /^(\w+)\.(.*)$/s.exec(expression) ?? [];
     if (op === "is" && /^(null|true|false)$/.test(value)) return `t.${name(column)} is ${value}`;
+    if (op === "in") {
+      values.push(JSON.stringify(value.slice(1, -1).split(",").map((v) => v.replace(/^"|"$/g, ""))));
+      return `t.${name(column)}::text in (select json_array_elements_text($${values.length}::text::json))`;
+    }
     if (!OPERATORS[op]) throw Object.assign(new Error(`Not part of the local stand-in: ${expression}`), { code: "PGRST100" });
     values.push(value);
     return `t.${name(column)} ${OPERATORS[op]} $${values.length}::text${op.includes("like") ? "" : `::${name(type[column] ?? "text")}`}`;

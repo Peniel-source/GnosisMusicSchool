@@ -11,7 +11,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
   const { profile } = await requireStudent();
   const firstName = profile.full_name.split(" ")[0];
   return (
-    <PortalShell title={firstName ? `${firstName}'s studio` : "Your studio"} tabs={studentTabs} home="/portal">
+    <PortalShell title={firstName ? `${firstName}'s studio` : "Your studio"} area="Studio" tabs={studentTabs} home="/portal">
       {children}
     </PortalShell>
   );

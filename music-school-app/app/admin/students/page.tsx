@@ -4,7 +4,7 @@ import { Card, Empty, Field, inputClass } from "@/components/portal/ui";
 import ActionForm from "@/components/portal/ActionForm";
 import StudentFields from "@/components/portal/StudentFields";
 import { roadmapLabel, roadmapOptions } from "@/lib/portal/progress";
-import { getInstructors } from "@/lib/instructors-server";
+import { listAssignments, listTeachers } from "@/lib/portal/people";
 import type { Profile } from "@/lib/portal/types";
 import { createStudent } from "../actions";
 
@@ -27,17 +27,24 @@ export default async function StudentsPage({
   const sp = await searchParams;
   const showAll = sp.show === "all";
 
-  let query = supabase.from("profiles").select("*").order("full_name");
+  let query = supabase.from("profiles").select("*").eq("role", "student").order("full_name");
   if (!showAll) query = query.eq("active", true);
   if (sp.q) query = query.or(`full_name.ilike.%${sp.q.replace(/[%,()]/g, "")}%,email.ilike.%${sp.q.replace(/[%,()]/g, "")}%`);
   const { data } = await query;
   const people = (data ?? []) as Profile[];
-  const instructors = await getInstructors();
+  const [assignments, teachers] = await Promise.all([listAssignments(supabase), listTeachers(supabase)]);
+  const learning = (p: Profile) =>
+    p.instruments
+      .map((slug) => {
+        const who = assignments.find((a) => a.student_id === p.id && a.instrument === slug)?.instructor;
+        return `${roadmapLabel(slug)} with ${teachers.find((t) => t.slug === who)?.shortName ?? "no instructor yet"}`;
+      })
+      .join(", ");
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <Card
-        title={`${showAll ? "Everyone" : "Active"} (${people.length})`}
+        title={`${showAll ? "All students" : "Active students"} (${people.length})`}
         className="lg:col-span-3"
         action={
           <Link href={showAll ? "/admin/students" : "/admin/students?show=all"} className="text-sm font-semibold text-primary">
@@ -58,10 +65,9 @@ export default async function StudentsPage({
                 <Link href={`/admin/students/${p.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-muted/40 -mx-2 px-2 rounded-lg">
                   <span className="font-semibold text-foreground min-w-40">{p.full_name || "Unnamed"}</span>
                   <span className="flex-1 text-sm text-muted-foreground">
-                    {[p.instruments.map(roadmapLabel).join(", "), instructors.find((i) => i.slug === p.instructor)?.shortName].filter(Boolean).join(" · ")}
+                    {learning(p)}
                   </span>
-                  {p.role === "admin" && <span className="text-xs font-bold uppercase tracking-wider text-primary">Admin</span>}
-                  {!p.active && <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Inactive</span>}
+                  {!p.active && <span className="text-sm font-semibold text-muted-foreground">Inactive</span>}
                 </Link>
               </li>
             ))}
@@ -79,7 +85,7 @@ export default async function StudentsPage({
           <Field label="Email">
             <input type="email" name="email" required defaultValue={sp.email} className={inputClass} />
           </Field>
-          <StudentFields defaults={{ full_name: sp.name, phone: sp.phone, instruments: guessRoadmaps(sp.instrument) }} />
+          <StudentFields teachers={teachers} defaults={{ full_name: sp.name, phone: sp.phone, instruments: guessRoadmaps(sp.instrument) }} />
         </ActionForm>
       </Card>
     </div>

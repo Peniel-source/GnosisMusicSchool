@@ -1,6 +1,6 @@
-# Turning on the student + admin portal
+# Turning on the portals
 
-The portal (`/portal` for students, `/admin` for staff) stays off and shows
+The portals (`/portal` for students, `/teach` for instructors, `/admin` for super admins) stays off and shows
 "coming soon" until these steps are done. It takes about 10 minutes.
 
 ## 1. Create the Supabase project (free)
@@ -15,6 +15,15 @@ The portal (`/portal` for students, `/admin` for staff) stays off and shows
 4. One more new query with everything from [`forms.sql`](./forms.sql), then
    **Run**. Website forms (registrations, trial bookings, contact messages,
    RSVPs) are then saved there and listed in **Admin > Website forms**.
+5. One last query with everything from [`staff.sql`](./staff.sql), then
+   **Run**. This adds instructor logins, private notes, settings and the
+   activity list.
+
+### Updating a database that is already in use
+Run `schema.sql` again, then `staff.sql`, **before** putting the new website
+code live. Both can be run more than once. Students, lessons and progress stay
+as they are. `staff.sql` moves the old private notes into a table students
+can't read, and links each student to the instructor they already had.
 
 ## 2. Set up sign-in emails
 1. **Authentication > Sign In / Providers**: make sure **Email** is on, and
@@ -65,7 +74,27 @@ cheaper way to test.
    "No rows returned" is normal. Check it with
    `select email, role from public.profiles;`
 3. Go to `https://<your-site>/portal/login`, enter your email, and you'll land
-   in `/admin`. From there you can add students and other admins.
+   in `/admin`. From there you can add students, instructors and other super admins.
+4. Open **Access** and invite a second super admin, so the school isn't locked
+   out if one email stops working. The last super admin can't be removed.
+
+## Who can do what
+| | Super admin (`/admin`) | Instructor (`/teach`) | Student (`/portal`) |
+| --- | --- | --- | --- |
+| Students | All: add, edit, delete | Only the ones they teach | Themselves |
+| Lessons and attendance | All | Their own lessons | See their own |
+| Private notes | All, and can mark some office only | On their students, not office-only ones | Never |
+| Messages | To everyone | To their own students | Read |
+| Public instructor profile | Edit and approve | Suggest changes | |
+| Fees, website forms, access, settings, activity | Yes | No | No |
+
+The database enforces these rules, not just the pages. `npm run test:rules` checks them.
+
+## How instructors get in
+Add the instructor under **Instructors**, then invite them under **Access** with
+their email. They sign in at `/portal/login` like everyone else. Give them
+students on each student's page, one instructor per instrument. If they leave,
+hand their students to someone else and pause their login, both under **Access**.
 
 ## How students get in
 Add the student in **Admin > Students** (or from a registration under

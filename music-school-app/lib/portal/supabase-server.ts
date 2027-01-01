@@ -25,7 +25,7 @@ export async function createServerSupabase() {
 
 /**
  * Supabase client with the service role key. Bypasses row level security, so
- * only use it on the server after checking the caller is an admin.
+ * only use it on the server after checking the caller is a super admin.
  */
 export function createServiceSupabase() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY ?? "";

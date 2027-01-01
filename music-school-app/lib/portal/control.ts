@@ -16,6 +16,10 @@ export interface ControlData {
   formsError: string | null;
   quiet: { id: string; name: string }[];
   unbooked: { id: string; name: string }[];
+  /** Students with an instrument nobody teaches them yet. */
+  unassigned: { id: string; name: string }[];
+  /** Instructors who suggested a change to their public profile. */
+  edits: { slug: string; name: string }[];
   students: { id: string; name: string; detail: string }[];
   attendance: { attended: number; absent: number };
   practised: number;
@@ -57,6 +61,8 @@ export function buildControl({
   lessons,
   practice,
   booked,
+  taught,
+  edits,
   submissions,
   formsError,
   instructorName,
@@ -70,6 +76,9 @@ export function buildControl({
   practice: { student_id: string; practiced_on: string; minutes: number; instrument: string }[];
   /** Students with a lesson still to come. */
   booked: Set<string>;
+  /** "student|instrument" for everything someone teaches. null when that isn't set up. */
+  taught: Set<string> | null;
+  edits: string[];
   submissions: Submission[];
   formsError: string | null;
   instructorName: (slug: string) => string;
@@ -125,6 +134,8 @@ export function buildControl({
     formsError,
     quiet: students.filter((s) => !recent.has(s.id)).map(short),
     unbooked: students.filter((s) => !booked.has(s.id)).map(short),
+    unassigned: taught ? students.filter((s) => s.instruments.some((i) => !taught.has(`${s.id}|${i}`))).map(short) : [],
+    edits: edits.map((slug) => ({ slug, name: instructorName(slug) || slug })),
     students: students.map((s) => ({ ...short(s), detail: s.instruments.map(roadmapLabel).join(", ") })),
     attendance: {
       attended: lessons.filter((l) => l.status === "attended").length,

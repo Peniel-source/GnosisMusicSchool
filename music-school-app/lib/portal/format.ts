@@ -36,3 +36,17 @@ export function ghanaLocalToIso(local: string) {
 export function daysAgoInGhana(n: number) {
   return new Date(Date.now() - n * 86400000).toLocaleDateString("en-CA", { timeZone: TZ });
 }
+
+/** 9 * 60 + 30 as "9:30am". */
+export function formatClock(minutes: number) {
+  const m = minutes % 60;
+  return `${Math.floor(minutes / 60) % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${minutes % 1440 < 720 ? "am" : "pm"}`;
+}
+
+/** "9am to 12pm" */
+export const formatSlot = (s: { starts: number; ends: number }) => `${formatClock(s.starts)} to ${formatClock(s.ends)}`;
+
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** An ISO time as the value of a datetime-local input, in Ghana time. */
+export const isoToGhanaLocal = (iso: string) => new Date(iso).toISOString().slice(0, 16);
