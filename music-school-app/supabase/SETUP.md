@@ -15,12 +15,15 @@ The portals (`/portal` for students, `/teach` for instructors, `/admin` for supe
 4. One more new query with everything from [`forms.sql`](./forms.sql), then
    **Run**. Website forms (registrations, trial bookings, contact messages,
    RSVPs) are then saved there and listed in **Admin > Website forms**.
-5. One last query with everything from [`staff.sql`](./staff.sql), then
+5. Another query with everything from [`staff.sql`](./staff.sql), then
    **Run**. This adds instructor logins, private notes, settings and the
    activity list.
 
+6. Then everything from [`email.sql`](./email.sql), then **Run**. This adds the
+   switches and the log for email notifications.
+
 ### Updating a database that is already in use
-Run `schema.sql` again, then `staff.sql`, **before** putting the new website
+Run `schema.sql` again, then `staff.sql`, then `email.sql`, **before** putting the new website
 code live. Both can be run more than once. Students, lessons and progress stay
 as they are. `staff.sql` moves the old private notes into a table students
 can't read, and links each student to the instructor they already had.
@@ -63,6 +66,28 @@ Then **Deploys > Trigger deploy**. Each production deploy uses Netlify
 credits (15 each on the free plan); Deploy Previews of pull requests are a
 cheaper way to test.
 
+### Email notifications (Brevo)
+The website sends its own emails (new enrolments, lesson changes, reminders)
+through the Brevo account that already sends the sign-in codes. Sign-in codes go
+out through Supabase's SMTP settings, which the website can't use, so it needs
+its own key. Add these where the website is hosted (Vercel **Project > Settings >
+Environment Variables**, for Production), then deploy again:
+
+| Variable | Value |
+| --- | --- |
+| `BREVO_API_KEY` | Brevo **SMTP & API > API keys > Generate a new API key**. Not the SMTP key. Never share it. |
+| `EMAIL_FROM` | The sender already used for the sign-in codes, as `Gnosis Music Academy <address>`. It has to be listed in Brevo under **Senders**. |
+| `CRON_SECRET` | Any long random text. Lets Vercel, and nobody else, start the morning emails. |
+| `SITE_URL` | Optional: the site's address for links in emails, once it has its own domain. |
+
+If the test below fails with a message about an unknown IP address, Brevo is set to
+accept API keys only from addresses you approve. Vercel's addresses change, so that
+limit can't be used with this site.
+
+Then open **Control room > Emails** and press **Send me a test**. Morning emails
+go out once a day between 6am and 7am (`vercel.json`). Brevo's free plan has a
+daily limit that sign-in codes share.
+
 ## 4. Make yourself an admin
 1. Supabase **Authentication > Users > Add user > Create new user**: your
    email, any password (it's never used, sign-in is by email link), tick
@@ -87,6 +112,14 @@ cheaper way to test.
 | Messages | To everyone | To their own students | Read |
 | Public instructor profile | Edit and approve | Suggest changes | |
 | Fees, website forms, access, settings, activity | Yes | No | No |
+
+### Changing what a student learns
+Change it on the student's page in the control room. Their studio, roadmap and
+practice log follow, and so do the instructors' portals. Swapping one instrument
+for another moves the upcoming lessons to the new one and its instructor.
+Removing one cancels its upcoming lessons. Past lessons and progress are kept, so
+adding an instrument back brings its ticks back. Open pages update by themselves
+within a minute.
 
 The database enforces these rules, not just the pages. `npm run test:rules` checks them.
 

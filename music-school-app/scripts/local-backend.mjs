@@ -20,6 +20,7 @@ export const PORT = 54321;
 export const URL_BASE = `http://localhost:${PORT}`;
 export const ANON_KEY = "local-anon-key";
 export const SERVICE_KEY = "local-service-key";
+export const MAIL_KEY = "local-mail-key";
 export const ADMIN_EMAIL = "admin@gnosis.test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -32,7 +33,7 @@ const photos = new Map(); // storage path -> { type, body }
 let db;
 
 /** The files to run on a new database, in order. */
-export const SQL_FILES = ["schema.sql", "instructors.sql", "forms.sql", "staff.sql"];
+export const SQL_FILES = ["schema.sql", "instructors.sql", "forms.sql", "staff.sql", "email.sql"];
 
 /** What a new Supabase project has before you run your own SQL. */
 export const PLATFORM = `
@@ -215,6 +216,7 @@ async function rest(table, method, url, body, token, headers, reply) {
       const sets = Object.keys(body).map((c) => `${name(c)} = (json_populate_record(null::public.${name(table)}, $1::text::json)).${name(c)}`);
       sql = `update public.${name(table)} t set ${sets.join(", ")}${build()}`;
     } else sql = `delete from public.${name(table)} t${build()}`;
+    if (prefer.includes("ignore-duplicates")) sql += ` on conflict${q.get("on_conflict") ? ` (${q.get("on_conflict").split(",").map(name).join(", ")})` : ""} do nothing`;
     if (!prefer.includes("return=representation")) {
       await tx.query(sql, values);
       return { status: method === "POST" ? 201 : 204, json: "" };
@@ -247,11 +249,21 @@ async function storage(path, method, body, token, headers, reply) {
 
 /* ── The test mailbox ── */
 
+/** Answers like Brevo's sending address, and keeps the emails instead. */
+function takeMail(body, key, reply) {
+  if (key !== MAIL_KEY) return reply(401, { code: "unauthorized", message: "Key not found" });
+  const all = (body.messageVersions ?? [body]).map((v) => ({ ...body, ...v }));
+  if (!body.sender?.email || all.some((m) => !m.to?.length || !m.subject || !m.htmlContent)) return reply(400, { code: "missing_parameter", message: "An email needs a sender, a recipient, a subject and a text" });
+  if (all.some((m) => m.to[0].email.startsWith("bounce"))) return reply(400, { code: "invalid_parameter", message: "email is not valid in to" });
+  for (const m of all) mail.unshift({ id: randomUUID(), to: m.to.map((t) => t.email).join(", "), subject: m.subject, html: m.htmlContent, text: m.textContent, replyTo: m.replyTo?.email, at: Date.now() });
+  reply(201, { messageId: randomUUID() });
+}
+
 const escape = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const mailbox = () => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="3"><title>Test mailbox</title>
 <style>body{font:17px/1.5 system-ui;margin:0;background:#f6fbfb;color:#0a2a2e}main{max-width:40rem;margin:auto;padding:3rem 1.2rem}h1{font-size:2.4rem;letter-spacing:-.03em;margin:0}article{background:#fff;border:1px solid #cfe3e3;border-radius:1.2rem;padding:1.4rem 1.6rem;margin-top:1.2rem}h2{margin:.2rem 0 1rem;font-size:1.35rem}a{display:inline-block;background:#f8bb4d;color:#2b1c02;font-weight:600;padding:.7rem 1.4rem;border-radius:9rem;text-decoration:none}.used{opacity:.5}b{letter-spacing:.2em;font-size:1.3rem}small{color:#48666a}</style>
-<main><h1>Test mailbox</h1><p>Sign-in emails from the local site land here. Nothing is really sent. The school's own login is <strong>${ADMIN_EMAIL}</strong>.</p>
-${mail.map((m) => `<article class="${m.used ? "used" : ""}"><small>To ${escape(m.to)}, ${new Date(m.at).toISOString().slice(11, 16)} GMT${m.used ? ", used" : ""}</small><h2>Sign in to Gnosis</h2>${m.used ? "" : `<p><a href="${escape(m.link)}">Tap here to sign in</a></p>`}<p>Or enter this code on the sign-in page: <b>${m.code}</b></p></article>`).join("") || "<article>No emails yet.</article>"}</main></html>`;
+<main><h1>Test mailbox</h1><p>Every email from the local site lands here. Nothing is really sent. The school's own login is <strong>${ADMIN_EMAIL}</strong>.</p>
+${mail.map((m) => m.html ? `<article><small>To ${escape(m.to)}, ${new Date(m.at).toISOString().slice(11, 16)} GMT</small><h2>${escape(m.subject)}</h2><a href="/mail/${m.id}">Read it</a></article>` : `<article class="${m.used ? "used" : ""}"><small>To ${escape(m.to)}, ${new Date(m.at).toISOString().slice(11, 16)} GMT${m.used ? ", used" : ""}</small><h2>Sign in to Gnosis</h2>${m.used ? "" : `<p><a href="${escape(m.link)}">Tap here to sign in</a></p>`}<p>Or enter this code on the sign-in page: <b>${m.code}</b></p></article>`).join("") || "<article>No emails yet.</article>"}</main></html>`;
 
 export async function startBackend({ fresh = false } = {}) {
   await prepare(fresh);
@@ -265,6 +277,11 @@ export async function startBackend({ fresh = false } = {}) {
       const url = new URL(req.url, URL_BASE);
       if (req.method === "OPTIONS") return reply(204);
       if (url.pathname === "/") return reply(200, mailbox(), { "content-type": "text/html; charset=utf-8" });
+      if (url.pathname === "/mail.json") return reply(200, mail.filter((m) => m.html));
+      if (url.pathname.startsWith("/mail/")) {
+        const found = mail.find((m) => m.html && m.id === url.pathname.slice(6));
+        return found ? reply(200, found.html, { "content-type": "text/html; charset=utf-8", "content-security-policy": "sandbox allow-popups allow-top-navigation-by-user-activation" }) : reply(404, { message: "Not found" });
+      }
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const bytes = Buffer.concat(chunks);
@@ -273,6 +290,7 @@ export async function startBackend({ fresh = false } = {}) {
       const body = bytes.length ? JSON.parse(bytes.toString()) : {};
       if (url.pathname.startsWith("/auth/v1")) return await auth(url.pathname.slice(8), req.method, url, body, token, reply);
       if (url.pathname.startsWith("/rest/v1/")) return await rest(url.pathname.slice(9), req.method, url, body, token, req.headers, reply);
+      if (url.pathname === "/v3/smtp/email") return takeMail(body, req.headers["api-key"], reply);
       reply(404, { message: "Not found" });
     } catch (error) {
       console.error(`[local backend] ${req.method} ${req.url}: ${error.message}`);

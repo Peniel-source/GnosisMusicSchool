@@ -4,7 +4,7 @@ import StringsBand from "@/components/story/StringsBand";
 import { requireInstructor } from "@/lib/portal/auth";
 import { daysAgoInGhana, formatClock, formatDate, isoToGhanaLocal } from "@/lib/portal/format";
 import { roadmapLabel } from "@/lib/portal/progress";
-import { getPupils } from "@/lib/portal/teaching";
+import { getPupils, withNames } from "@/lib/portal/teaching";
 import type { Lesson } from "@/lib/portal/types";
 import { shapeFor } from "@/lib/strings/shape";
 
@@ -35,7 +35,7 @@ export default async function TodayPage() {
       .lt("starts_at", `${daysAgoInGhana(-14)}T00:00:00Z`)
       .order("starts_at"),
   ]);
-  const lessons = (data ?? []) as (Lesson & { student: { full_name: string } | null })[];
+  const lessons = await withNames((data ?? []) as (Lesson & { student: { full_name: string } | null })[]);
 
   const row = (l: (typeof lessons)[number]): RunningLesson => {
     const pupil = pupils.find((p) => p.id === l.student_id);

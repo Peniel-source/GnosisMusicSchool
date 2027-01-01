@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import PortalTabs from "./PortalTabs";
 import PortalBar from "./PortalBar";
+import StayFresh from "./StayFresh";
 
 export interface PortalTab {
   label: string;
@@ -31,6 +32,7 @@ export default function PortalShell({
 }) {
   return (
     <>
+    <StayFresh />
     <PortalBar area={area} home={home} switchTo={both ? (home === "/teach" ? { href: "/admin", label: "Control room" } : { href: "/teach", label: "My teaching" }) : undefined} />
     <div className="pt-8 lg:pt-10 pb-20 min-h-screen bg-background paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

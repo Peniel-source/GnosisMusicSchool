@@ -14,6 +14,7 @@ export const adminTabs = [
   { label: "Website forms", href: "/admin/forms" },
   { label: "Access", href: "/admin/access" },
   { label: "Settings", href: "/admin/settings" },
+  { label: "Emails", href: "/admin/emails" },
   { label: "Activity", href: "/admin/activity" },
 ];
 

@@ -64,6 +64,7 @@ export default async function StudentPage({
           </p>
           <ActionForm action={updateStudent.bind(null, student.id)} submitLabel="Save changes">
             <StudentFields teachers={teachers} defaults={{ ...student, taughtBy: Object.fromEntries(assignments.map((a) => [a.instrument, a.instructor])) }} />
+            <p className="text-sm text-muted-foreground">Swap one instrument for another and upcoming lessons go with it. Remove one and its upcoming lessons are cancelled.</p>
             <label className="flex items-center gap-2 text-sm text-foreground">
               <input type="checkbox" name="active" defaultChecked={student.active} className="h-4 w-4 accent-[var(--primary)]" />
               Active (can sign in)

@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { requireStaff } from "./auth";
 import { formatSlot, ghanaLocalToIso } from "./format";
 import { listSlots } from "./people";
-import { milestoneKey } from "./progress";
+import { milestoneKey, roadmapLabel } from "./progress";
 import { slugToRoadmap } from "@/lib/roadmap";
 import { getSettings } from "@/lib/settings-server";
-import type { FormState, LessonStatus } from "./types";
+import { lessonCancelled, lessonMoved, lessonRestored, lessonsBooked, messagePosted } from "@/lib/email/events";
+import type { FormState, Lesson, LessonStatus } from "./types";
 
 /**
  * What both the super admin and instructors do with students. Each runs as
@@ -37,7 +38,7 @@ export async function addLessons(_prev: FormState, formData: FormData): Promise<
   // "student|instrument" from an instructor's list, or two separate fields.
   const [pairStudent, pairInstrument] = text(formData, "lesson_for").split("|");
   const student_id = pairStudent || text(formData, "student_id");
-  const instrument = pairInstrument ?? text(formData, "instrument");
+  let instrument = pairInstrument ?? text(formData, "instrument");
   const when = text(formData, "starts_at");
   const repeat = Math.min(Math.max(Math.round(Number(formData.get("repeat_weeks"))) || 1, 1), 26);
   const location = text(formData, "location");
@@ -45,6 +46,14 @@ export async function addLessons(_prev: FormState, formData: FormData): Promise<
   if (!LOCAL_TIME.test(when)) return { error: "Pick a date and time." };
   if (!LOCATIONS.includes(location)) return { error: "Pick a location." };
   if (instrument && !slugToRoadmap(instrument)) return { error: "Pick an instrument." };
+
+  // Only what the student learns, or the lesson would show in portals where nothing else about it does.
+  const { data: student } = await supabase.from("profiles").select("full_name, instruments").eq("id", student_id).eq("role", "student").maybeSingle();
+  if (!student) return { error: profile.role === "admin" ? "That student couldn't be found." : "You can only do this for your own students." };
+  const learns = student.instruments as string[], who = student.full_name || "This student";
+  if (!instrument && learns.length === 1) instrument = learns[0];
+  if (!instrument && learns.length > 1) return { error: `${who} learns ${learns.map(roadmapLabel).join(" and ")}. Pick which one this is for.` };
+  if (instrument && !learns.includes(instrument)) return { error: `${who} isn't learning ${roadmapLabel(instrument)}. Add it on their page first.` };
 
   let instructor = profile.teaches_as ?? "";
   if (profile.role === "admin" && !pairStudent) {
@@ -58,17 +67,17 @@ export async function addLessons(_prev: FormState, formData: FormData): Promise<
   }
 
   const first = new Date(ghanaLocalToIso(when));
-  const { error } = await supabase.from("lessons").insert(
-    Array.from({ length: repeat }, (_, i) => ({
-      student_id,
-      starts_at: new Date(first.getTime() + i * 7 * 86400000).toISOString(),
-      instrument,
-      instructor,
-      location,
-      notes: text(formData, "notes", 1000),
-    })),
-  );
+  const lessons = Array.from({ length: repeat }, (_, i) => ({
+    student_id,
+    starts_at: new Date(first.getTime() + i * 7 * 86400000).toISOString(),
+    instrument,
+    instructor,
+    location,
+    notes: text(formData, "notes", 1000),
+  }));
+  const { error } = await supabase.from("lessons").insert(lessons);
   if (error) return { error: plain(error) };
+  lessonsBooked(lessons, profile.id);
   refresh();
 
   const slots = instructor ? await listSlots(supabase, instructor) : [];
@@ -80,27 +89,36 @@ export async function addLessons(_prev: FormState, formData: FormData): Promise<
 }
 
 export async function setLessonStatus(id: string, status: LessonStatus) {
-  const { supabase } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
   if (!STATUSES.includes(status) || !UUID.test(id)) return;
-  await supabase.from("lessons").update({ status }).eq("id", id);
+  const { data: before } = await supabase.from("lessons").select("status").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("lessons").update({ status }).eq("id", id).select("*");
+  const lesson = data?.[0] as Lesson | undefined;
+  if (lesson && status === "cancelled" && before?.status === "scheduled") lessonCancelled(lesson, profile.id);
+  if (lesson && status === "scheduled" && before?.status === "cancelled") lessonRestored(lesson, profile.id);
   refresh();
 }
 
 /** Moves a lesson, or changes the note the student sees. */
 export async function updateLesson(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
   const when = text(formData, "starts_at");
   if (!UUID.test(id) || !LOCAL_TIME.test(when)) return { error: "Pick a date and time." };
-  const { data, error } = await supabase.from("lessons").update({ starts_at: ghanaLocalToIso(when), notes: text(formData, "notes", 1000) }).eq("id", id).select("id");
+  const { data: before } = await supabase.from("lessons").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from("lessons").update({ starts_at: ghanaLocalToIso(when), notes: text(formData, "notes", 1000) }).eq("id", id).select("*");
   if (error || !data?.length) return { error: error ? plain(error) : "You can only change your own lessons." };
+  const lesson = data[0] as Lesson;
+  if (before && lesson.status === "scheduled" && new Date(before.starts_at).getTime() !== new Date(lesson.starts_at).getTime()) lessonMoved(before as Lesson, lesson, profile.id);
   refresh();
   return { error: null, ok: "Saved. The student sees it now." };
 }
 
 export async function deleteLesson(id: string) {
-  const { supabase } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
   if (!UUID.test(id)) return;
-  await supabase.from("lessons").delete().eq("id", id);
+  const { data } = await supabase.from("lessons").delete().eq("id", id).select("*");
+  const lesson = data?.[0] as Lesson | undefined;
+  if (lesson?.status === "scheduled") lessonCancelled(lesson, profile.id);
   refresh();
 }
 
@@ -145,13 +163,10 @@ export async function postAnnouncement(toOwnStudents: boolean, _prev: FormState,
   if (!title) return { error: "Add a title." };
   const own = toOwnStudents || profile.role === "instructor";
   if (own && !profile.teaches_as) return { error: "Your login isn't linked to an instructor yet. Ask the school to link it under Access." };
-  const { error } = await supabase.from("announcements").insert({
-    title,
-    body: text(formData, "body", 4000),
-    created_by: profile.id,
-    ...(own && { instructor: profile.teaches_as }),
-  });
+  const body = text(formData, "body", 4000);
+  const { error } = await supabase.from("announcements").insert({ title, body, created_by: profile.id, ...(own && { instructor: profile.teaches_as }) });
   if (error) return { error: plain(error) };
+  messagePosted({ title, body, instructor: own ? profile.teaches_as : null });
   refresh();
   return { error: null, ok: own ? "Sent. Your students see it in their studio." : "Posted. Every student sees it in their studio." };
 }

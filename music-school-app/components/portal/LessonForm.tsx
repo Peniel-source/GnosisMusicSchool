@@ -50,9 +50,9 @@ export default function LessonForm({
         </Field>
         {!mine && (
           <Field label="Instrument">
-            <select name="instrument" className={inputClass} defaultValue={fixedStudent?.instruments[0] ?? ""}>
-              <option value="">Not set</option>
-              {roadmapOptions.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
+            <select key={fixedStudent?.instruments.join()} name="instrument" className={inputClass} defaultValue={fixedStudent?.instruments[0] ?? ""}>
+              {!fixedStudent?.instruments.length && <option value="">{fixedStudent ? "Not set" : "The one they learn"}</option>}
+              {roadmapOptions.filter((r) => !fixedStudent || fixedStudent.instruments.includes(r.slug)).map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
             </select>
           </Field>
         )}

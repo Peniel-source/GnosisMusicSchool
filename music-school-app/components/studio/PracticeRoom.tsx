@@ -22,7 +22,8 @@ export default function PracticeRoom({
   onPlaying: (on: boolean) => void;
 }) {
   const [seconds, setSeconds] = useState(0);
-  const [instrument, setInstrument] = useState(instruments[0]?.slug ?? "");
+  const [picked, setPicked] = useState("");
+  const instrument = (instruments.find((i) => i.slug === picked) ?? instruments[0])?.slug ?? "";
   const [state, send, saving] = useActionState(async (prev: { error: string | null; ok?: boolean }, form: FormData) => {
     const result = await save(prev, form);
     if (!result.error) setSeconds(0);
@@ -53,7 +54,7 @@ export default function PracticeRoom({
         <h2 className="studio-title">Practice room</h2>
         <p aria-live="off" className="mt-3 text-[clamp(3.4rem,7vw,5.2rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">{clock(seconds)}</p>
         {instruments.length > 1 && (
-          <select aria-label="Instrument" value={instrument} onChange={(e) => setInstrument(e.target.value)} className="mt-3 self-start rounded-lg border border-border bg-background px-3 py-2 text-sm">
+          <select aria-label="Instrument" value={instrument} onChange={(e) => setPicked(e.target.value)} className="mt-3 self-start rounded-lg border border-border bg-background px-3 py-2 text-sm">
             {instruments.map((i) => <option key={i.slug} value={i.slug}>{i.label}</option>)}
           </select>
         )}

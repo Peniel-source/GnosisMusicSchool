@@ -9,7 +9,7 @@ import { requireInstructor } from "@/lib/portal/auth";
 import { formatClock, formatSlot, todayInGhana, WEEKDAYS } from "@/lib/portal/format";
 import { listSlots } from "@/lib/portal/people";
 import { roadmapLabel } from "@/lib/portal/progress";
-import { getPupils, lessonChoices } from "@/lib/portal/teaching";
+import { getPupils, lessonChoices, withNames } from "@/lib/portal/teaching";
 import { getSettings } from "@/lib/settings-server";
 import { cn } from "@/lib/utils";
 import { addSlot, removeSlot } from "../actions";
@@ -44,7 +44,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     getSettings(),
     supabase.from("lessons").select("*, student:profiles(full_name)").eq("instructor", slug).gte("starts_at", `${iso(monday)}T00:00:00Z`).lt("starts_at", `${iso(monday + 7 * DAY)}T00:00:00Z`).order("starts_at"),
   ]);
-  const lessons = ((data ?? []) as LessonWithStudent[]).map((l) => {
+  const lessons = (await withNames((data ?? []) as LessonWithStudent[])).map((l) => {
     const at = new Date(l.starts_at);
     return { ...l, date: l.starts_at.slice(0, 10), start: at.getUTCHours() * 60 + at.getUTCMinutes() };
   });

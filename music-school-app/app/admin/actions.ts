@@ -7,7 +7,9 @@ import { requireAdmin } from "@/lib/portal/auth";
 import { createServiceSupabase } from "@/lib/portal/supabase-server";
 import { allRoadmapSlugs } from "@/lib/roadmap";
 import { listAssignments, listTeachers } from "@/lib/portal/people";
-import type { FormState } from "@/lib/portal/types";
+import { studentsGiven, studentsLeft, studiesChanged, welcomed } from "@/lib/email/events";
+import { roadmapLabel } from "@/lib/portal/progress";
+import type { FormState, Lesson } from "@/lib/portal/types";
 
 function text(formData: FormData, name: string, max = 500) {
   return String(formData.get(name) ?? "").trim().slice(0, max);
@@ -19,35 +21,58 @@ function instrumentsFrom(formData: FormData) {
 }
 
 /**
- * Saves who teaches the student on each instrument. When an instrument changes
- * hands, its lessons still to come go to the new instructor.
+ * Saves what the student learns and who teaches each instrument, and brings the
+ * lessons still to come in line, so every portal shows the same. Swapping one
+ * instrument for another takes its lessons along. Removing one cancels them.
  */
-async function saveTeachers(supabase: SupabaseClient, student_id: string, formData: FormData) {
+async function saveStudies(supabase: SupabaseClient, student_id: string, formData: FormData, old: string[]) {
   const teachers = new Set((await listTeachers(supabase)).map((t) => t.slug));
-  const wanted = new Map(instrumentsFrom(formData).map((slug) => [slug, text(formData, `teacher:${slug}`)] as const).filter(([, t]) => teachers.has(t)));
+  const now = instrumentsFrom(formData);
+  const wanted = new Map(now.map((slug) => [slug, text(formData, `teacher:${slug}`)] as const).filter(([, t]) => teachers.has(t)));
   const before = await listAssignments(supabase, { student: student_id });
-  const gone = before.filter((a) => !wanted.has(a.instrument)).map((a) => a.instrument);
-  const changed = [...wanted].filter(([instrument, instructor]) => before.find((a) => a.instrument === instrument)?.instructor !== instructor);
+  const had = (instrument: string) => before.find((a) => a.instrument === instrument)?.instructor ?? "";
 
+  const removed = old.filter((i) => !now.includes(i)), added = now.filter((i) => !old.includes(i));
+  const swap = removed.length === 1 && added.length === 1;
+  const changed = now.filter((i) => (wanted.get(i) ?? "") !== had(i));
+  const notes: string[] = [];
+  const upcoming = (values: Partial<Lesson>, match: Partial<Lesson>) =>
+    supabase.from("lessons").update(values).match({ student_id, status: "scheduled", ...match }).gte("starts_at", new Date().toISOString()).select("id");
+  const lessons = (n: number, instrument: string, one: string, many: string) => `${n} upcoming ${roadmapLabel(instrument)} ${n === 1 ? `lesson ${one}` : `lessons ${many}`}`;
+
+  for (const instrument of removed) {
+    const { data, error } = await upcoming(swap ? { instrument: added[0], instructor: wanted.get(added[0]) ?? "" } : { status: "cancelled" }, { instrument });
+    if (error) return { error: error.message };
+    if (data.length && swap) notes.push(`${lessons(data.length, instrument, "is", "are")} now ${roadmapLabel(added[0])}.`);
+    else if (data.length) notes.push(`${lessons(data.length, instrument, "was", "were")} cancelled.`);
+  }
+  const affected = notes.length > 0;
+  for (const instrument of changed) {
+    const instructor = wanted.get(instrument) ?? "";
+    const { data, error } = await upcoming({ instructor }, { instrument, instructor: had(instrument) });
+    if (error) return { error: error.message };
+    if (data.length) notes.push(instructor ? `${lessons(data.length, instrument, "goes", "go")} to the new instructor.` : `${lessons(data.length, instrument, "has", "have")} no instructor yet.`);
+  }
+
+  const gone = before.filter((a) => !wanted.has(a.instrument)).map((a) => a.instrument);
   if (gone.length) {
     const { error } = await supabase.from("student_instructors").delete().eq("student_id", student_id).in("instrument", gone);
-    if (error) return { error: error.message, moved: 0 };
+    if (error) return { error: error.message };
   }
-  let moved = 0;
-  for (const [instrument, instructor] of changed) {
-    const { error } = await supabase.from("student_instructors").upsert({ student_id, instrument, instructor });
-    if (error) return { error: error.message, moved };
-    const previous = before.find((a) => a.instrument === instrument)?.instructor;
-    if (!previous) continue;
-    const { data } = await supabase
-      .from("lessons")
-      .update({ instructor })
-      .match({ student_id, instrument, instructor: previous, status: "scheduled" })
-      .gte("starts_at", new Date().toISOString())
-      .select("id");
-    moved += data?.length ?? 0;
+  const given = changed.flatMap((instrument) => (wanted.has(instrument) ? [{ student_id, instrument, instructor: wanted.get(instrument)! }] : []));
+  if (given.length) {
+    const { error } = await supabase.from("student_instructors").upsert(given);
+    if (error) return { error: error.message };
   }
-  return { error: null, moved };
+  return {
+    error: null,
+    notes,
+    given,
+    left: before.filter((a) => wanted.get(a.instrument) !== a.instructor),
+    different: removed.length + added.length + changed.length > 0,
+    /** Lessons were switched or cancelled, which the student always hears about. */
+    affected,
+  };
 }
 
 function refresh() {
@@ -60,7 +85,7 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
   const { supabase, profile: me } = await requireAdmin();
   const service = createServiceSupabase();
   if (!service) {
-    return { error: "Adding students needs SUPABASE_SERVICE_ROLE_KEY set in Netlify. See the setup steps in the README." };
+    return { error: "Adding students needs SUPABASE_SERVICE_ROLE_KEY on the website's host. See supabase/SETUP.md." };
   }
   const email = text(formData, "email").toLowerCase();
   const fullName = text(formData, "full_name", 120);
@@ -80,8 +105,10 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
   if (error) {
     return { error: /already been registered|already exists/i.test(error.message) ? "A student with that email already exists." : error.message };
   }
-  const saved = await saveTeachers(supabase, data.user.id, formData);
-  if (saved.error) return { error: `${fullName} was added, but their instructor wasn't saved: ${saved.error}` };
+  welcomed(data.user.id);
+  const saved = await saveStudies(supabase, data.user.id, formData, []);
+  if (saved.error !== null) return { error: `${fullName} was added, but their instructor wasn't saved: ${saved.error}` };
+  studentsGiven(saved.given);
   // Added from a website form: that enrolment is now dealt with.
   const form = text(formData, "form", 36);
   if (/^[0-9a-f-]{36}$/i.test(form)) await supabase.from("form_submissions").update({ status: "handled" }).eq("id", form);
@@ -91,6 +118,11 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
 
 export async function updateStudent(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase } = await requireAdmin();
+  const { data: before } = await supabase.from("profiles").select("instruments").eq("id", id).eq("role", "student").maybeSingle();
+  if (!before) return { error: "That student couldn't be found." };
+  // Lessons and instructors first: if a step fails, saving again still knows what changed.
+  const saved = await saveStudies(supabase, id, formData, before.instruments);
+  if (saved.error !== null) return { error: saved.error };
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -102,8 +134,9 @@ export async function updateStudent(id: string, _prev: FormState, formData: Form
     .eq("id", id)
     .eq("role", "student");
   if (error) return { error: error.message };
-  const saved = await saveTeachers(supabase, id, formData);
-  if (saved.error) return { error: saved.error };
+  studentsGiven(saved.given);
+  studentsLeft(saved.left);
+  if (saved.different) studiesChanged([id], saved.notes.join(" "), saved.affected);
   refresh();
-  return { error: null, ok: saved.moved ? `Saved. ${saved.moved} upcoming ${saved.moved === 1 ? "lesson" : "lessons"} moved to the new instructor.` : "Saved." };
+  return { error: null, ok: ["Saved.", ...saved.notes].join(" ") };
 }

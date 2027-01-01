@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import EmailChoice from "@/components/portal/EmailChoice";
 import ActionForm from "@/components/portal/ActionForm";
 import DeleteButton from "@/components/portal/DeleteButton";
 import PhotoField from "@/components/portal/PhotoField";
@@ -44,6 +45,7 @@ export default async function MyProfilePage() {
           <p className="text-sm text-muted-foreground">Your name, role and instruments are set by the school.</p>
         </Card>
       </ActionForm>
+      <EmailChoice />
     </div>
   );
 }

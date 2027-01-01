@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { emailSetup } from "@/lib/email/send";
 import type { Profile } from "@/lib/portal/types";
 
 /** After adding someone: their sign-in address, ready to send. */
@@ -15,7 +16,7 @@ export default async function Welcome({ person }: { person: Pick<Profile, "full_
     <div className="stage flex flex-wrap items-center justify-between gap-5 rounded-3xl p-6 sm:p-7">
       <div className="max-w-xl">
         <p className="text-2xl font-semibold tracking-tight">{person.full_name} is in</p>
-        <p className="mt-1.5 text-foreground/80">Send them their sign-in address: <strong className="font-semibold text-foreground">{address}</strong>. They sign in with {person.email}.</p>
+        <p className="mt-1.5 text-foreground/80">Send them their sign-in address: <strong className="font-semibold text-foreground">{address}</strong>. They sign in with {person.email}.{emailSetup().ready && " We email it to them too, unless welcome emails are off."}</p>
       </div>
       <a href={`https://wa.me/${digits}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brass px-6 py-3 font-semibold text-brass-foreground transition-colors hover:bg-brass-light">
         Send on WhatsApp

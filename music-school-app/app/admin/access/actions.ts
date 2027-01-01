@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/portal/auth";
 import { listTeachers } from "@/lib/portal/people";
 import { createServiceSupabase } from "@/lib/portal/supabase-server";
+import { studentsGiven, studiesChanged, welcomed } from "@/lib/email/events";
 import type { FormState } from "@/lib/portal/types";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -43,6 +44,7 @@ export async function invite(_prev: FormState, formData: FormData): Promise<Form
   if (error) return { error: /already been registered|already exists/i.test(error.message) ? "That email already has a login, as a student or as staff. Use another email for this one." : error.message };
   const { error: failed } = await supabase.from("profiles").update(access).eq("id", data.user.id);
   if (failed) return { error: `The login was made, but without staff access: ${plain(failed)}` };
+  welcomed(data.user.id);
   refresh();
   redirect(`/admin/access?added=${data.user.id}`);
 }
@@ -78,8 +80,10 @@ export async function handOver(from: string, _prev: FormState, formData: FormDat
   // Lessons first: if the second step fails, pressing the button again finishes the job.
   const lessons = await supabase.from("lessons").update({ instructor: to.slug }).eq("instructor", from).eq("status", "scheduled").gte("starts_at", new Date().toISOString()).select("id");
   if (lessons.error) return { error: lessons.error.message };
-  const students = await supabase.from("student_instructors").update({ instructor: to.slug }).eq("instructor", from).select("student_id");
+  const students = await supabase.from("student_instructors").update({ instructor: to.slug }).eq("instructor", from).select("student_id, instrument, instructor");
   if (students.error) return { error: students.error.message };
+  studentsGiven(students.data);
+  studiesChanged([...new Set(students.data.map((s) => s.student_id as string))]);
   refresh();
   const n = new Set(students.data.map((s) => s.student_id)).size, l = lessons.data.length;
   redirect(`/admin/access?to=${to.slug}&students=${n}&lessons=${l}`);

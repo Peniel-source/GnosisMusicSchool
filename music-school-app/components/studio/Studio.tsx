@@ -26,11 +26,13 @@ export default function Studio({
   /** Called once the opening has been watched or skipped. */
   onSeen: () => void;
 }) {
-  const [chosen, setChosen] = useState(0);
+  const [picked, setPicked] = useState("");
   const [playing, setPlaying] = useState(false);
   const [pluck, setPluck] = useState(0);
   const opening = useRef<OpeningHandle>(null);
 
+  // The school can change the instruments while this page is open.
+  const chosen = Math.max(0, data.instruments.findIndex((i) => i.slug === picked));
   const instrument = data.instruments[chosen];
   const minutes = data.week.reduce((n, d) => n + d.minutes, 0);
   const days = data.week.filter((d) => d.minutes > 0).length;
@@ -53,7 +55,7 @@ export default function Studio({
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-8">
               {data.instruments.length > 1 && data.instruments.map((i, n) => (
-                <button key={i.slug} type="button" aria-pressed={n === chosen} onClick={() => { setChosen(n); ring(60 + n * 4); }}
+                <button key={i.slug} type="button" aria-pressed={n === chosen} onClick={() => { setPicked(i.slug); ring(60 + n * 4); }}
                   className={cn("rounded-full border px-4 py-2 text-sm font-medium transition-colors", n === chosen ? "border-primary bg-primary text-primary-foreground" : "border-foreground/30 bg-background/50 hover:border-foreground")}>
                   {i.label}
                 </button>

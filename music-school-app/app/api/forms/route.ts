@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServiceSupabase } from "@/lib/portal/supabase-server";
+import { formReceived } from "@/lib/email/events";
 import { getSettings } from "@/lib/settings-server";
 import { FORM_NAMES, type FormName } from "@/lib/portal/forms";
 
 /**
  * Saves a website form submission to Supabase (table form_submissions) so it
- * shows up in Admin > Website forms. The browser also sends the same data to
- * Netlify Forms, which keeps its own copy and can email the school.
+ * shows up in Admin > Website forms, and emails the school. The browser also
+ * sends the same data to Netlify Forms, in case the site is hosted there.
  *
  * Answers { stored: true } when saved, { stored: false } when Supabase isn't
  * set up yet (the form still counts as sent if Netlify accepted it).
@@ -58,5 +59,6 @@ export async function POST(request: NextRequest) {
     console.error("form_submissions insert failed:", error.message);
     return NextResponse.json({ stored: false, error: "Could not save" }, { status: 500 });
   }
+  formReceived(formName, data);
   return NextResponse.json({ stored: true });
 }

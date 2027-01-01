@@ -2,6 +2,7 @@ import { requireStudent } from "@/lib/portal/auth";
 import { roadmapLabel } from "@/lib/portal/progress";
 import { formatDateTime } from "@/lib/portal/format";
 import { getInstructors } from "@/lib/instructors-server";
+import EmailChoice from "@/components/portal/EmailChoice";
 import { Card, Empty, StatusBadge } from "@/components/portal/ui";
 import type { Lesson } from "@/lib/portal/types";
 
@@ -50,6 +51,7 @@ export default async function LessonsPage() {
       >
         {past.length ? <LessonList lessons={past} instructorName={instructorName} /> : <Empty>Your past lessons will show here.</Empty>}
       </Card>
+      <EmailChoice />
     </div>
   );
 }

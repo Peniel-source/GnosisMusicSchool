@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { daysAgoInGhana } from "./format";
 import { listAssignments } from "./people";
 import { milestoneKey, roadmapLabel, summarise } from "./progress";
+import { createServiceSupabase } from "./supabase-server";
 import type { MilestoneProgress, PracticeLog, Profile } from "./types";
 
 /** One of an instructor's students, with how they are getting on. */
@@ -53,6 +54,18 @@ export async function getPupils(supabase: SupabaseClient, slug: string): Promise
       nextLesson: (lessons.data ?? []).find((l) => l.student_id === p.id)?.starts_at ?? null,
     };
   });
+}
+
+/**
+ * Fills in names on an instructor's own lessons with students they don't
+ * otherwise teach, such as when standing in. Pass only lessons that are theirs.
+ */
+export async function withNames<T extends { student_id: string; student?: { full_name: string } | null }>(lessons: T[]): Promise<T[]> {
+  const missing = [...new Set(lessons.filter((l) => !l.student).map((l) => l.student_id))];
+  const service = missing.length ? createServiceSupabase() : null;
+  if (!service) return lessons;
+  const { data } = await service.from("profiles").select("id, full_name").in("id", missing);
+  return lessons.map((l) => (l.student ? l : { ...l, student: data?.find((p) => p.id === l.student_id) ?? null }));
 }
 
 /** An instructor's students as choices for the booking form. */

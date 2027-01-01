@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireInstructor } from "@/lib/portal/auth";
 import { readProfileChanges } from "@/lib/portal/profile-edits";
+import { profileSuggested } from "@/lib/email/events";
 import type { FormState } from "@/lib/portal/types";
 
 function refresh() {
@@ -46,6 +47,7 @@ export async function suggestProfile(_prev: FormState, formData: FormData): Prom
   if (!Object.keys(read.changes).length) return { error: "Nothing is different from what is on the website now." };
   const { error } = await supabase.from("instructor_edits").upsert({ instructor: slug, changes: read.changes, submitted_at: new Date().toISOString(), declined: null });
   if (error) return { error: error.message };
+  profileSuggested(slug);
   refresh();
   return { error: null, ok: "Sent to the school. The website changes once they approve it." };
 }

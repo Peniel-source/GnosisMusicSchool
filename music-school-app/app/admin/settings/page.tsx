@@ -1,4 +1,5 @@
 import ActionForm from "@/components/portal/ActionForm";
+import Toggle from "@/components/portal/Toggle";
 import { Card, Field, inputClass } from "@/components/portal/ui";
 import { requireAdmin } from "@/lib/portal/auth";
 import { readSettings, type Day } from "@/lib/settings";
@@ -37,11 +38,7 @@ export default async function SettingsPage() {
         <ul className="grid gap-x-10 md:grid-cols-2">
           {SWITCHES.map(([name, label, hint]) => (
             <li key={name} className="border-t border-border py-4">
-              <label className="flex cursor-pointer items-start justify-between gap-5">
-                <span><span className="block font-semibold">{label}</span><span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span></span>
-                <input type="checkbox" role="switch" name={name} defaultChecked={s.switches[name]} className="peer sr-only" />
-                <span aria-hidden className="relative mt-0.5 h-7 w-12 shrink-0 rounded-full bg-foreground/25 transition-colors after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
-              </label>
+              <Toggle name={name} label={label} hint={hint} on={s.switches[name]} />
             </li>
           ))}
         </ul>

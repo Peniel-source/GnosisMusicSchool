@@ -135,6 +135,20 @@ const log = await as(boss, "select subject, verb, actor_name, about, detail from
 check("staff changes are logged with who and whom", log.some((a) => a.subject === "lessons" && a.verb === "changed" && a.actor_name === "Elijah" && a.about === "Ama" && a.detail.status === "attended"), log);
 check("students' own ticks are not logged", !log.some((a) => a.actor_name === "Ama"));
 check("note text is never logged", !JSON.stringify(log).includes("Good ear"));
+// ── Emails ──
+await db.query("insert into email_log (kind, recipient, once_key) values ('Reminder', 'ama@x.test', 'reminder:1')");
+await sees("super admin reads the email log", boss, "email_log", 1);
+await sees("student never sees the email log", ama, "email_log", 0);
+await sees("instructor never sees it", elijah, "email_log", 0);
+await refused("nobody writes to it from the site", boss, "delete from email_log returning id");
+await refused("visitor can't read email settings", null, "select * from email_settings");
+await sees("student can't either", ama, "email_settings", 0);
+await refused("instructor can't change them", elijah, "update email_settings set data = '{}' returning id");
+await allowed("super admin can", boss, `update email_settings set data = '{"schoolTo":"x@x.test"}' returning id`);
+await allowed("student turns updates off", ama, "insert into email_preferences values ($1, false) returning updates", [ama]);
+await refused("but not for someone else", ama, "insert into email_preferences values ($1, false) returning updates", [kofi]);
+await sees("and sees only their own choice", kofi, "email_preferences", 0);
+check("one email per key", (await all("insert into email_log (kind, recipient, once_key) values ('Reminder', 'ama@x.test', 'reminder:1') on conflict (once_key) do nothing returning id")).length === 0);
 // ── Pausing ──
 await allowed("super admin pauses an instructor", boss, "update profiles set active = false where id = $1 returning id", [elijah]);
 await sees("a paused instructor loses their students at once", elijah, "profiles", 1);

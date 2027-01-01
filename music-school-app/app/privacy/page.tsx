@@ -117,7 +117,11 @@ const sections: LegalSection[] = [
             <strong>Our instructors</strong>, who see the details they need to teach a student or run a trial lesson.
           </li>
           <li>
-            <strong>Netlify</strong>, which hosts this website and stores form submissions on our behalf.
+            <strong>Vercel</strong>, which hosts this website, and <strong>Supabase</strong>, which stores form
+            submissions and student accounts on our behalf.
+          </li>
+          <li>
+            <strong>Brevo</strong>, which sends our emails, such as sign-in codes, confirmations and lesson reminders.
           </li>
           <li>
             <strong>Paystack</strong>, which processes online payments. Paystack&apos;s own privacy policy applies to the
